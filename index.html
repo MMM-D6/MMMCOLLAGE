@@ -5211,7 +5211,7 @@ function spenStyleSet(){   /* 样式栏改了：钢笔开着就改正在画的�
 $('spbm').addEventListener('click',()=>{if(!surf)return;surf.pickBead=!surf.pickBead;spenToUI();});   /* 下一次点左边素材库：不贴上去，而是选成排列的素材 */
 $('sptool').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;penTool=b.dataset.v;if(pen&&pen.sv)pen.tool=penTool;spenUI();});
 $('spok').addEventListener('click',()=>{if(surf&&surf.pen)spenCommit();});
-function closeSurf(){surfPaint.c=null;if(surf.pen)spenEnd();const g=surf.g;surf=null;$('spbar').hidden=true;$('mzbar').hidden=true;$('pcbar').hidden=true;$('erbar').hidden=true;$('surf').hidden=true;applyFaces(g);updatePanel();txUI();}
+function closeSurf(){surfPaint.c=null;TL.lastT=0;TL.key='';if(surf.pen)spenEnd();const g=surf.g;surf=null;$('spbar').hidden=true;$('mzbar').hidden=true;$('pcbar').hidden=true;$('erbar').hidden=true;$('surf').hidden=true;applyFaces(g);updatePanel();txUI();}
 function surfSnap(){markDirty();surf.undo.push(JSON.stringify(surf.g.userData.faces));if(surf.undo.length>60)surf.undo.shift();surf.redo=[];}
 function surfUndo(quiet){   /* quiet：动作作废时退回去，不算一步，不留给重做 */
   const s=surf.undo.pop();if(!s)return;
@@ -5871,7 +5871,17 @@ function overlap(a,b){
   const p=xyBox(a),q=xyBox(b);
   return p.x0<q.x1&&q.x0<p.x1&&p.y0<q.y1&&q.y0<p.y1;
 }
-const lgap=(a,b)=>(a.userData.t+b.userData.t)/2+10;
+let zxMap=new WeakMap(),zxT=0;
+function zExt(g){   /* 素材实际往前、往后伸出多少（按变形后的真实形状：柱形、球形、鼓起、骨架、立体网格、3D 模型都算），不只是名义厚度 */
+  const now=performance.now();if(now-zxT>40){zxMap=new WeakMap();zxT=now;}   /* 同一次重排里算一次就够 */
+  let r=zxMap.get(g);if(r)return r;
+  const b=new THREE.Box3();g.updateMatrixWorld(true);
+  for(let i=0;i<3;i++){const m=g.children[i];if(m&&m.visible&&m.geometry&&m.geometry.attributes.position){m.geometry.computeBoundingBox();b.expandByObject(m);}}   /* 变形后顶点变了，包围盒要重算，不然用的是旧形状 */
+  const h=g.userData.t/2||0;
+  r=b.isEmpty()?{f:h,b:h}:{f:Math.max(h,b.max.z-g.position.z),b:Math.max(h,g.position.z-b.min.z)};
+  zxMap.set(g,r);return r;
+}
+const lgap=(u,d)=>zExt(u).b+zExt(d).f+10;   /* u 在 d 前面时，两者中心至少差多少：u 的背面和 d 的正面之间留 10，不穿插 */
 function anchor0(g,below){return{g,below};}
 function smartPlace(A,hint){   /* A 在 pieces 里的位置就是它应有的层次；按重叠关系算出它的 Z，再让开挡路的 */
   if(!isLayer(A))return;
@@ -5880,10 +5890,10 @@ function smartPlace(A,hint){   /* A 在 pieces 里的位置就是它应有的层
   const upper=pieces.slice(k+1).filter(q=>L.includes(q)&&overlap(A,q));
   let z=A.position.z;
   const lo=lower.length?Math.max(...lower.map(q=>q.position.z+lgap(A,q))):-Infinity;   /* 至少要在这些的前面 */
-  const hi=upper.length?Math.min(...upper.map(q=>q.position.z-lgap(A,q))):Infinity;    /* 最多只能到这些的后面 */
+  const hi=upper.length?Math.min(...upper.map(q=>q.position.z-lgap(q,A))):Infinity;    /* 最多只能到这些的后面 */
   if(lower.length)z=lo;                                 /* 贴着它盖住的那一层放 */
   else if(upper.length)z=Math.min(z,hi);                /* 只有要被它挡住的：退到它们后面就行 */
-  else if(hint&&hint.g!==A)z=hint.g.position.z+(hint.below?-1:1)*lgap(A,hint.g);   /* 谁都不重叠：照列表放到拖到的那张前面或后面 */
+  else if(hint&&hint.g!==A)z=hint.g.position.z+(hint.below?-lgap(hint.g,A):lgap(A,hint.g));   /* 谁都不重叠：照列表放到拖到的那张前面或后面 */
   if(!A.userData.locked)A.position.z=z;
   /* 让开：只处理被 A 挡了路的（以及被它们再挡到的），别的素材原来怎样就怎样 */
   const moved=new Set([A]);
@@ -5896,7 +5906,7 @@ function smartPlace(A,hint){   /* A 在 pieces 里的位置就是它应有的层
   for(let j=k-1;j>=0;j--){
     const q=pieces[j];if(!L.includes(q)||q.userData.locked)continue;
     let need=Infinity;
-    moved.forEach(r=>{if(pieces.indexOf(r)>j&&overlap(q,r))need=Math.min(need,r.position.z-lgap(q,r));});
+    moved.forEach(r=>{if(pieces.indexOf(r)>j&&overlap(q,r))need=Math.min(need,r.position.z-lgap(r,q));});
     if(q.position.z>need){q.position.z=need;moved.add(q);}
   }
 }
@@ -5905,7 +5915,7 @@ function keepOrder(A){   /* 场景栏拖动后：前后严格照列表来，像�
   const L=pieces.filter(q=>isLayer(q)&&!q.userData.hidden),k=L.indexOf(A);if(k<0)return;
   const gap=(q,r)=>overlap(q,r)?lgap(q,r):1;
   if(k>0)A.position.z=Math.max(A.position.z,...L.slice(0,k).map(q=>q.position.z+gap(A,q)));   /* 在列表里它下面的，都要在它后面 */
-  else if(L.length>1)A.position.z=Math.min(A.position.z,...L.slice(1).map(q=>q.position.z-gap(A,q)));   /* 拖到最底：在所有的后面 */
+  else if(L.length>1)A.position.z=Math.min(A.position.z,...L.slice(1).map(q=>q.position.z-gap(q,A)));   /* 拖到最底：在所有的后面 */
   for(let j=k+1;j<L.length;j++){   /* 它上面的：如果被它挡到了，依次往前让一点 */
     const q=L[j];if(q.userData.locked)continue;
     const need=Math.max(...L.slice(0,j).map(r=>r.position.z+gap(q,r)));
@@ -6323,12 +6333,13 @@ const HELP=[
  ['立体钢笔（串）','调整','属性抽屉“串”：顺序（AB 交替、AAB）、大小、疏密、离表面、朝向、闭合成一圈、显示管子。拖点改线，拖到素材上会贴着它；长按点删掉；双击线加点。'],
  ['场景和图层','场景抽屉','列出场景里所有素材，从前到后。点一行选中，再点一次取消；拖动排前后；眼睛是显示隐藏，锁是锁定；双击名字改名。'],
  ['场景和图层','整理按钮','按前后排序、一键整理（整体居中落地）、压紧层次、组合、解组、合并选中。'],
+ ['场景和图层','压紧层次（防穿模）','2D 里叠好的素材，前后间距按每张素材实际伸出的厚度来算（立体网格、骨架、3D 模型都算），转起来不会互相穿插。旧作品或改过形状、厚度之后，点一次“压紧层次”重新排一遍。'],
  ['场景和图层','多选','点下方“多选”（变黑是开着），再点场景里的素材或场景抽屉里的行，一张张加选或减选，选好可以一起拖、组合、合并。用完再点一下关掉。'],
  ['文件和备份','保存','“文件 ▾ → 保存（存到文件夹）”：起个名字，点“存到文件”，在弹出的面板里选“存储到文件”，再选文件夹。作品是 .collage 文件，素材、字体、视角、延时录像都在里面。App 自己不留作品，没存到文件夹的改动，关掉 App 就没了。'],
  ['文件和备份','打开','“文件 ▾ → 打开（从文件夹）”，在“文件”里选 .collage 作品。'],
  ['文件和备份','新作品','“文件 ▾ → 新作品”：清空场景开始新的。'],
  ['文件和备份','App 存了什么','只存素材库（素材、分类、抽屉、搭配）和几项设置。打开 App 时会自动检查，系统没清掉的旧数据多了就自动整理掉。“文件 ▾”里能看到 App 占了多少空间。'],
- ['录像和动画','延时录像','录的是画面正中的正方形（屏幕上的虚线框，框外稍暗），1080×1080。打开 App 就自动在录：场景有变化时存一帧，最多每 3 秒一帧（“录像 ▾”里可以改成 1 秒或 10 秒），最多留 1200 帧，超过就隔一帧删一帧，整个过程都在、只是更快。可以跟随你的视角或用固定机位，导出 30 秒或全长视频。“停止录延时”会记住，下次打开也不录。要删掉一段、只留一段或加速，用“剪辑延时录像”。'],
+ ['录像和动画','延时录像','用一台正方形的镜头直接拍，1080×1080，不是截屏幕：跟随视角时拍到的范围就是屏幕上的虚线框（框外稍暗）。编辑表面时不录，关掉后马上补一帧。导出时每两帧之间柔和过渡，不会一下一下跳。打开 App 就自动在录：场景有变化时存一帧，最多每 3 秒一帧（“录像 ▾”里可以改成 1 秒或 10 秒），最多留 1200 帧，超过就隔一帧删一帧，整个过程都在、只是更快。可以跟随你的视角或用固定机位（画面最稳，转视角不影响录像），导出 30 秒或全长视频。“停止录延时”会记住，下次打开也不录。要删掉一段、只留一段或加速，用“剪辑延时录像”。'],
  ['录像和动画','剪辑延时录像','“录像 ▾ → 剪辑延时录像…”全屏打开，像 Premiere：先切，再删。手指左右拉时间轴找画面，黄线（播放头）固定在正中；最上面的全貌条显示整段录像，点或拖它直接跳过去；时间轴上方有时间刻度；点“✂ 在这里切”在黄线处切一刀；点一段选中它（白框，可以选好几段），“删除选中的段”删掉，后面的自动接上；“选中的段加速”按选的倍数（×1.5 到 ×16）抽帧；顶上显示剪完的总时长。“上一刀、下一刀”跳到切点，“一帧”逐帧走，“播放”从黄线往后放。两根手指捏合时间轴放大缩小，放到最大一格就是一帧。可以撤销、重做，点“完成”才算数。'],
  ['录像和动画','旋转动画','“录像 ▾ → 旋转动画”：镜头转一圈，或在几个记下的视角之间平滑过渡，导出 MP4。'],
 ];
@@ -6377,36 +6388,18 @@ $('tlrec').addEventListener('click',()=>{TL.on=!TL.on;TL.key='';tlSaveSet();tlRe
 $('tlgap').addEventListener('change',()=>{TL.gap=+$('tlgap').value||3;tlSaveSet();});
 $('tlcut').addEventListener('click',()=>tlClip());
 function tlKey(){
-  if(surf)return'surf'+surf.face+JSON.stringify(surf.g.userData.faces);
   return JSON.stringify([pieces.map(ser),$('lsun').value,$('lamb').value,$('laz').value,$('lel').value,$('lfollow').checked]);
 }
 function tlCapture(){
-  if(!TL.on||TL.busy||TL.exporting||drawing||document.hidden||(surf&&surf.live))return;   /* 正在画一笔时不录，免得卡一下 */
+  if(!TL.on||TL.busy||TL.exporting||drawing||document.hidden||surf)return;   /* 编辑表面时不录：关掉表面编辑后马上补一帧立体的，画面不会在平面图和立体之间来回跳 */
   if(performance.now()-TL.lastT<TL.gap*1000)return;   /* 不录太密，也不频繁比较（比较要把整个场景转成文字） */
   if(!TL.frames.length&&!pieces.length)return;   /* 场景还是空的，不录 */
   TL.lastT=performance.now();
   const k=tlKey();if(k===TL.key)return;
   TL.key=k;
-  const x=TL.cv.getContext('2d');x.fillStyle=BG;x.fillRect(0,0,TL.w,TL.h);
-  let src,pad=0;
-  if(surf){   /* 编辑表面时录这一面的平面图 */
-    src=faceCanvas(surf.g,surf.face,1);pad=40;
-    if(surf.face==='back'){const c=document.createElement('canvas');c.width=src.width;c.height=src.height;const y=c.getContext('2d');y.translate(c.width,0);y.scale(-1,1);y.drawImage(src,0,0);src=c;}
-  }else{      /* 立体场景：先把操纵器和骨架标记藏起来，画一帧，再放回去 */
-    const tv=tc.visible,tv2=tc2.visible,bv=sel?sel.children[3].visible:false;
-    tc.visible=false;tc2.visible=false;if(sel)sel.children[3].visible=false;
-    if(TL.fixed){   /* 固定机位：临时把镜头挪到机位拍一帧，再原样放回去 */
-      const cp=camera.position.clone(),cq=camera.quaternion.clone();
-      camera.position.fromArray(TL.pose.pos);camera.lookAt(new THREE.Vector3().fromArray(TL.pose.target));camera.updateMatrixWorld();
-      renderer.render(scene,camera);
-      camera.position.copy(cp);camera.quaternion.copy(cq);camera.updateMatrixWorld();
-    }else renderer.render(scene,camera);
-    src=cv;
-    tc.visible=tv;tc2.visible=tv2;if(sel)sel.children[3].visible=bv;
-  }
-  if(src===cv){   /* 立体场景：裁出画面正中的正方形（和屏幕上的虚线框一样） */
-    const sq=Math.min(src.width,src.height);x.drawImage(src,(src.width-sq)/2,(src.height-sq)/2,sq,sq,0,0,TL.w,TL.h);
-  }else{const f=Math.min((TL.w-pad*2)/src.width,(TL.h-pad*2)/src.height),dw=src.width*f,dh=src.height*f;x.drawImage(src,(TL.w-dw)/2,(TL.h-dh)/2,dw,dh);}
+  /* 用一台正方形的镜头直接画一帧（不是截屏幕再裁）：跟随就是你现在的角度，固定就是记下的机位 */
+  const p=TL.fixed?{pos:new THREE.Vector3().fromArray(TL.pose.pos),tgt:new THREE.Vector3().fromArray(TL.pose.target)}:{pos:camera.position.clone(),tgt:orbit.target.clone()};
+  const x=TL.cv.getContext('2d');x.drawImage(rotFrame(p,TL.w,TL.h,1,grid.visible),0,0);
   TL.busy=true;
   TL.cv.toBlob(b=>{
     TL.busy=false;if(!b)return;
@@ -6418,7 +6411,7 @@ function tlCapture(){
 setInterval(tlCapture,300);
 function tlSquare(){   /* 屏幕上的录制范围：正中的正方形虚线框，录像开着、不在编辑表面时显示 */
   const q=$('tlsq'),w=stage.clientWidth,h=stage.clientHeight,s=Math.min(w,h);
-  q.hidden=!TL.on||!!surf;q.style.width=q.style.height=s+'px';q.style.left=(w-s)/2+'px';q.style.top=(h-s)/2+'px';
+  q.hidden=!TL.on||!!surf||TL.fixed;q.style.width=q.style.height=s+'px';q.style.left=(w-s)/2+'px';q.style.top=(h-s)/2+'px';
 }
 setInterval(tlSquare,500);
 /* 剪辑延时录像（像 Premiere）：全屏打开。先在时间轴上“切”成几段，再点选不要的段“删除”，剩下的自动接上。
@@ -6623,11 +6616,23 @@ async function tlExport(sec){   /* sec：最长多少秒；不给就是全长 */
     if(sec&&list.length>sec*TLFPS){           /* 超过时长：均匀抽帧 */
       const n=sec*TLFPS,all=list;list=Array.from({length:n},(_,i)=>all[Math.floor(i*all.length/n)]);
     }
-    await mp4Write(list.length,TLFPS,TL.w,TL.h,async i=>{   /* 以前录的 16:9 帧：放进正方形里，上下留边 */
-      const bm=await createImageBitmap(list[i]);if(bm.width===TL.w&&bm.height===TL.h)return bm;
-      const c=document.createElement('canvas');c.width=TL.w;c.height=TL.h;const y=c.getContext('2d');y.fillStyle=BG;y.fillRect(0,0,TL.w,TL.h);
-      const f=Math.min(TL.w/bm.width,TL.h/bm.height);y.drawImage(bm,(TL.w-bm.width*f)/2,(TL.h-bm.height*f)/2,bm.width*f,bm.height*f);bm.close&&bm.close();return c;
-    },'timelapse',tlInfo);
+    /* 柔和过渡：每帧占两格（每秒 30 格，速度不变），第二格是这一帧和下一帧各一半叠在一起，不会一下一下跳 */
+    const c=document.createElement('canvas');c.width=TL.w;c.height=TL.h;const y=c.getContext('2d'),bms=new Map();
+    const bmp=async k=>{
+      if(!bms.has(k)){bms.set(k,await createImageBitmap(list[k]));for(const [kk,v] of bms)if(kk<k-1){v.close&&v.close();bms.delete(kk);}}
+      return bms.get(k);
+    };
+    const put=(bm,a)=>{   /* 铺满正方形；以前录的长方形帧裁掉两边，不留边 */
+      const f=Math.max(TL.w/bm.width,TL.h/bm.height);y.globalAlpha=a;y.drawImage(bm,(TL.w-bm.width*f)/2,(TL.h-bm.height*f)/2,bm.width*f,bm.height*f);
+    };
+    try{
+      await mp4Write(list.length*2,TLFPS*2,TL.w,TL.h,async o=>{
+        const i=o>>1;y.globalAlpha=1;y.fillStyle=BG;y.fillRect(0,0,TL.w,TL.h);
+        put(await bmp(i),1);
+        if(o&1&&i+1<list.length)put(await bmp(i+1),0.5);
+        y.globalAlpha=1;return c;
+      },'timelapse',tlInfo);
+    }finally{bms.forEach(v=>v.close&&v.close());}
   }catch(err){tlInfo(tlFail(err));await new Promise(r=>setTimeout(r,2500));}
   TL.exporting=false;tlInfo();
 }
@@ -6717,14 +6722,14 @@ function rotPreview(){
   };
   step();
 }
-function rotFrame(p,W,H){   /* 按这个机位画一帧（不动屏幕上的画面），返回画好的 W×H 画布 */
-  const SS=2,RW=W*SS,RH=H*SS;
+function rotFrame(p,W,H,SS=2,gridOn=ROT.grid){   /* 按这个机位画一帧（不动屏幕上的画面），返回画好的 W×H 画布；SS：先放大几倍画 */
+  const RW=W*SS,RH=H*SS;
   if(!ROT.rt||ROT.rt.width!==RW){if(ROT.rt)ROT.rt.dispose();ROT.rt=new THREE.WebGLRenderTarget(RW,RH);ROT.px=new Uint8Array(RW*RH*4);
     ROT.big=document.createElement('canvas');ROT.big.width=RW;ROT.big.height=RH;ROT.out=document.createElement('canvas');ROT.out.width=W;ROT.out.height=H;}
   const cp=camera.position.clone(),cq=camera.quaternion.clone(),ca=camera.aspect,gv=grid.visible,t1=tc.visible,t2=tc2.visible,hid=[];
   scene.traverse(o=>{if(o.userData&&o.userData.viz&&o.visible)hid.push(o);});   /* 骨架点、网格变形的点这些辅助标记 */
   try{
-    tc.visible=false;tc2.visible=false;hid.forEach(o=>{o.visible=false;});grid.visible=ROT.grid&&+$('gop').value>0;
+    tc.visible=false;tc2.visible=false;hid.forEach(o=>{o.visible=false;});grid.visible=gridOn&&+$('gop').value>0;
     camera.position.copy(p.pos);camera.lookAt(p.tgt);camera.aspect=W/H;camera.updateProjectionMatrix();camera.updateMatrixWorld();
     renderer.setRenderTarget(ROT.rt);renderer.clear();renderer.render(scene,camera);
     renderer.readRenderTargetPixels(ROT.rt,0,0,RW,RH,ROT.px);
