@@ -128,7 +128,8 @@ aside p{margin:0;color:var(--muted);font-size:11px}
 #clipv .cvh{display:flex;align-items:center;gap:10px}#clipv .cvh b{font-size:15px}#clipv .cvh span{flex:1;font-size:12px;color:#bbb}
 #cvimg{flex:1;min-height:0;width:100%;object-fit:contain;background:#000;border-radius:6px}
 #clipv .cvt{display:flex;flex-wrap:wrap;gap:6px;align-items:center}#clipv .cvt .sp{width:10px}
-#cvbar{width:100%;height:118px;display:block;touch-action:none;border-radius:6px}
+#cvbar{width:100%;height:90px;display:block;touch-action:none;border-radius:6px}
+#cvov{width:100%;height:34px;display:block;touch-action:none;border-radius:6px}
 #clipv .sh{font-size:11px;color:#999;margin:0}
 #clipv .b{color:var(--ink)}#clipv .b.go{color:#fff;background:#3a3a3a;border-color:#3a3a3a}#clipv .b.danger{color:#b3261e}#clipv .b:disabled{opacity:.35}
 #sheetb label.f{display:grid;grid-template-columns:44px 1fr;align-items:center;gap:8px;font-size:12px}
@@ -6011,7 +6012,7 @@ const HELP=[
  ['文件和备份','新作品','“文件 ▾ → 新作品”：清空场景开始新的。'],
  ['文件和备份','App 存了什么','只存素材库（素材、分类、抽屉、搭配）和几项设置。打开 App 时会自动检查，系统没清掉的旧数据多了就自动整理掉。“文件 ▾”里能看到 App 占了多少空间。'],
  ['录像和动画','延时录像','打开 App 就自动在录：场景有变化时存一帧，最多每 3 秒一帧（“录像 ▾”里可以改成 1 秒或 10 秒），最多留 1200 帧，超过就隔一帧删一帧，整个过程都在、只是更快。可以跟随你的视角或用固定机位，导出 30 秒或全长视频。“停止录延时”会记住，下次打开也不录。要删掉一段、只留一段或加速，用“剪辑延时录像”。'],
- ['录像和动画','剪辑延时录像','“录像 ▾ → 剪辑延时录像…”全屏打开，像 Premiere：先切，再删。拖时间轴移动黄线（播放头），大预览跟着变；点“✂ 在这里切”在黄线处切一刀；点一段选中它（白框，可以选好几段），“删除选中的段”删掉，后面的自动接上；“选中的段加速 ×2”隔一帧留一帧。“上一刀、下一刀”跳到切点，“一帧”逐帧走，“播放”从黄线往后放。两根手指捏合时间轴放大缩小，放到最大一格就是一帧。可以撤销、重做，点“完成”才算数。'],
+ ['录像和动画','剪辑延时录像','“录像 ▾ → 剪辑延时录像…”全屏打开，像 Premiere：先切，再删。手指左右拉时间轴找画面，黄线（播放头）固定在正中；最上面的全貌条显示整段录像，点或拖它直接跳过去；时间轴上方有时间刻度；点“✂ 在这里切”在黄线处切一刀；点一段选中它（白框，可以选好几段），“删除选中的段”删掉，后面的自动接上；“选中的段加速 ×2”隔一帧留一帧。“上一刀、下一刀”跳到切点，“一帧”逐帧走，“播放”从黄线往后放。两根手指捏合时间轴放大缩小，放到最大一格就是一帧。可以撤销、重做，点“完成”才算数。'],
  ['录像和动画','旋转动画','“录像 ▾ → 旋转动画”：镜头转一圈，或在几个记下的视角之间平滑过渡，导出 MP4。'],
 ];
 (function(){
@@ -6096,14 +6097,16 @@ function tlCapture(){
 }
 setInterval(tlCapture,300);
 /* 剪辑延时录像（像 Premiere）：全屏打开。先在时间轴上“切”成几段，再点选不要的段“删除”，剩下的自动接上。
-   时间轴：点或拖是移动播放头（黄线），大预览跟着变；点一段是选中或取消选中它（白框，可以选好几段）；
-   两根手指捏合放大缩小、拖动平移，放到最大一格就是一帧。
+   下面有两条：
+   全貌条：整段录像缩成一条，方框是下面时间轴正在看的范围；点或拖它直接跳过去。
+   时间轴：上面是时间刻度；黄线（播放头）固定在正中，手指左右拉动时间轴来找画面；点一段是选中或取消选中它（白框，可以选好几段）；
+   两根手指捏合放大缩小，放到最大一格就是一帧。
    在副本上改，点“完成”才换进作品，点“取消”就是不改。帧只是引用，剪来剪去不占多少内存。 */
 function tlClip(){
   if(TL.exporting)return;
   if(!TL.frames.length){alert('还没有录好的帧。录像开着时，场景有变化就会录。');return;}
-  let segs=[TL.frames.slice()],sel=new Set(),cur=0,hist=[],fut=[],url=null,play=null,v0=0,span=TL.frames.length;   /* segs：一段段帧；sel：选中的段（编号）；v0、span：时间轴上看得到的范围 */
-  const TH=96,SLOT=Math.round(TH*TL.w/TL.h),thumbs=new Map(),want=new Set();
+  let segs=[TL.frames.slice()],sel=new Set(),cur=0,hist=[],fut=[],url=null,play=null,span=Math.min(TL.frames.length,150);   /* segs：一段段帧；sel：选中的段；span：时间轴一屏看几帧 */
+  const TH=52,RU=18,SLOT=Math.round(TH*TL.w/TL.h),OH=34,thumbs=new Map(),want=new Set();
   const total=()=>segs.reduce((n,s)=>n+s.length,0);
   const segAt=i=>{let o=0;for(let k=0;k<segs.length;k++){if(i<o+segs[k].length)return[k,i-o,o];o+=segs[k].length;}return[segs.length-1,0,o];};   /* 第 i 帧在哪一段、段里第几帧、段的起点 */
   const frame=i=>{const[k,j]=segAt(i);return segs[k]&&segs[k][j];};
@@ -6115,40 +6118,61 @@ function tlClip(){
     '<div class="cvt"><button class="b" data-v="prev" type="button">⏮ 上一刀</button><button class="b" data-v="back" type="button">◀ 一帧</button><button class="b go" data-v="play" type="button">▶ 播放</button><button class="b" data-v="fwd" type="button">一帧 ▶</button><button class="b" data-v="next" type="button">下一刀 ⏭</button>'+
     '<span class="sp"></span><button class="b" data-v="cut" type="button">✂ 在这里切</button><button class="b danger" data-v="del" type="button">删除选中的段</button><button class="b" data-v="fast" type="button">选中的段加速 ×2</button><button class="b" data-v="undo" type="button">撤销</button><button class="b" data-v="redo" type="button">重做</button>'+
     '<span class="sp"></span><button class="b" data-v="zin" type="button">放大</button><button class="b" data-v="zout" type="button">缩小</button><button class="b" data-v="zall" type="button">看全部</button></div>'+
-    '<canvas id="cvbar"></canvas><p class="sh">先移动黄线到要切的地方，点“✂ 在这里切”；切好以后点选不要的段（白框，可以选好几段），点“删除选中的段”，后面的会自动接上。两根手指捏合时间轴放大缩小。</p>';
+    '<canvas id="cvov"></canvas><canvas id="cvbar"></canvas><p class="sh">手指左右拉时间轴找画面，黄线停在哪里就是哪一帧；点“✂ 在这里切”切一刀；点不要的段（白框，可以选好几段）再点“删除选中的段”，后面的自动接上。最上面的全貌条可以直接点、拖着跳。两根手指捏合时间轴放大缩小。</p>';
   document.body.appendChild(V);
-  const img=V.querySelector('#cvimg'),bar=V.querySelector('#cvbar'),info=V.querySelector('#cvinfo');
-  const W=()=>bar.clientWidth||800,H=TH+22,slots=()=>Math.max(4,Math.floor(W()/SLOT));
-  const clampView=()=>{const n=total();span=Math.max(Math.min(slots(),n),Math.min(n,span));v0=Math.max(0,Math.min(n-span,v0));};
-  const fx=i=>(i-v0)/span*W(),xf=x=>Math.max(0,Math.min(total()-1,Math.floor(v0+x/W()*span)));
+  const img=V.querySelector('#cvimg'),bar=V.querySelector('#cvbar'),ov=V.querySelector('#cvov'),info=V.querySelector('#cvinfo');
+  const W=()=>bar.clientWidth||800,H=RU+TH+20,minSpan=()=>Math.max(2,Math.floor(W()/SLOT));
+  const v0=()=>cur-span/2;   /* 黄线固定在正中：看得到的是 cur 前后各半屏 */
+  const fx=i=>(i-v0())/span*W();
+  const clampSpan=()=>{span=Math.max(Math.min(minSpan(),total()),Math.min(Math.max(total(),minSpan()),span));};
   function thumb(f){
     const t=thumbs.get(f);if(t)return t;
-    if(!want.has(f)&&window.createImageBitmap){want.add(f);createImageBitmap(f,{resizeHeight:TH*2,resizeQuality:'low'}).then(bm=>{thumbs.set(f,bm);if(thumbs.size>500){const k=thumbs.keys().next().value;const o=thumbs.get(k);o.close&&o.close();thumbs.delete(k);want.delete(k);}draw();}).catch(()=>{});}
+    if(f&&!want.has(f)&&window.createImageBitmap){want.add(f);createImageBitmap(f,{resizeHeight:TH*2,resizeQuality:'low'}).then(bm=>{thumbs.set(f,bm);if(thumbs.size>600){const k=thumbs.keys().next().value;const o=thumbs.get(k);o.close&&o.close();thumbs.delete(k);want.delete(k);}draw();}).catch(()=>{});}
     return null;
   }
-  function draw(){
-    const w=W(),dpr=devicePixelRatio||1;if(bar.width!==Math.round(w*dpr)||bar.height!==Math.round(H*dpr)){bar.width=Math.round(w*dpr);bar.height=Math.round(H*dpr);}
-    const x=bar.getContext('2d');x.setTransform(dpr,0,0,dpr,0,0);x.fillStyle='#111';x.fillRect(0,0,w,H);
-    const n=total();if(!n)return;
-    const pf=w/span,st=starts();
-    segs.forEach((s,k)=>{   /* 一段一段画：段里铺小图，段和段之间留缝 */
-      const L=Math.max(0,fx(st[k])),R=Math.min(w,fx(st[k]+s.length));if(R<=0||L>=w)return;
-      x.save();x.beginPath();x.rect(L+1,2,Math.max(1,R-L-2),TH);x.clip();
-      const tile=(sx,tw,f)=>{const bm=thumb(frame(f));if(bm)x.drawImage(bm,sx,2,tw-1,TH);else{x.fillStyle='#333';x.fillRect(sx,2,tw-1,TH);}};
-      if(pf>=SLOT){for(let f=Math.max(st[k],Math.floor(v0));f<Math.min(st[k]+s.length,v0+span+1);f++)tile(fx(f),pf,f);}   /* 放得够大：一帧一格，和帧号对齐 */
-      else{const cnt=Math.max(1,Math.ceil((R-L)/SLOT));for(let i=0;i<cnt;i++){const sx=L+i*SLOT;tile(sx,SLOT,Math.min(st[k]+s.length-1,Math.max(st[k],Math.floor(v0+(sx-0+SLOT/2)/pf))));}}   /* 缩小时：一格放它中间那一帧 */
+  const fit=(c,h)=>{const w=c.clientWidth||800,dpr=devicePixelRatio||1;if(c.width!==Math.round(w*dpr)||c.height!==Math.round(h*dpr)){c.width=Math.round(w*dpr);c.height=Math.round(h*dpr);}const x=c.getContext('2d');x.setTransform(dpr,0,0,dpr,0,0);return[x,w];};
+  function drawStrip(x,w,top,h,X,pf){   /* 在 top 起画一条小图：X(i) 是第 i 帧的横坐标，pf 是每帧多宽 */
+    const st=starts(),tw=Math.round(h*TL.w/TL.h);
+    segs.forEach((s,k)=>{
+      const L=Math.max(0,X(st[k])),R=Math.min(w,X(st[k]+s.length));if(R<=0||L>=w)return;
+      x.save();x.beginPath();x.rect(L+1,top,Math.max(1,R-L-2),h);x.clip();
+      const tile=(sx,ww,f)=>{const bm=thumb(frame(f));if(bm)x.drawImage(bm,sx,top,ww-1,h);else{x.fillStyle='#333';x.fillRect(sx,top,ww-1,h);}};
+      if(pf>=tw){for(let f=Math.max(st[k],Math.floor(st[k]+(L-X(st[k]))/pf));f<st[k]+s.length&&X(f)<w;f++)tile(X(f),pf,f);}   /* 一帧一格 */
+      else for(let sx=L;sx<R;sx+=tw){const f=Math.min(st[k]+s.length-1,Math.max(st[k],Math.floor(st[k]+(sx+tw/2-X(st[k]))/pf)));tile(sx,tw,f);}   /* 一格放它中间那一帧 */
       x.restore();
-      x.strokeStyle=sel.has(k)?'#fff':'#555';x.lineWidth=sel.has(k)?4:1;x.strokeRect(L+1+x.lineWidth/2,2+x.lineWidth/2,Math.max(1,R-L-2-x.lineWidth),TH-x.lineWidth);
-      if(sel.has(k)){x.fillStyle='rgba(255,255,255,.18)';x.fillRect(L+1,2,R-L-2,TH);}
-      x.fillStyle='#aaa';x.font='11px sans-serif';x.fillText('第 '+(k+1)+' 段 · '+sec(s.length),L+6,TH+16);
+      const on=sel.has(k);x.strokeStyle=on?'#fff':'#555';x.lineWidth=on?3:1;x.strokeRect(L+1+x.lineWidth/2,top+x.lineWidth/2,Math.max(1,R-L-2-x.lineWidth),h-x.lineWidth);
+      if(on){x.fillStyle='rgba(255,255,255,.2)';x.fillRect(L+1,top,R-L-2,h);}
     });
-    if(pf>=SLOT){x.fillStyle='rgba(255,255,255,.9)';x.font='10px sans-serif';for(let i=Math.floor(v0);i<v0+span;i++)x.fillText(String(i+1),fx(i)+3,TH-4);}   /* 一格一帧时标帧号 */
-    const px=fx(cur);x.fillStyle='#ffd23f';x.fillRect(px-1.5,0,3,H);   /* 黄线在这一帧的左边：切就切在这里 */
+  }
+  function draw(){
+    const n=total();
+    /* 全貌条 */
+    let[x,w]=fit(ov,OH);x.fillStyle='#111';x.fillRect(0,0,w,OH);
+    if(n){const pf=w/n;drawStrip(x,w,2,OH-4,i=>i*pf,pf);
+      const a=Math.max(0,v0()*pf),b2=Math.min(w,(v0()+span)*pf);x.strokeStyle='#ffd23f';x.lineWidth=2;x.strokeRect(a+1,1,Math.max(3,b2-a-2),OH-2);   /* 下面时间轴正在看的范围 */
+      x.fillStyle='#ffd23f';x.fillRect(cur*pf-1,0,2,OH);}
+    /* 时间轴：刻度 + 小图 + 段名 */
+    [x,w]=fit(bar,H);x.fillStyle='#111';x.fillRect(0,0,w,H);
+    if(!n)return;
+    const pf=w/span;
+    const step=[1,3,5,15,30,75,150,300,900,1800,4500].find(s=>s*pf>=70)||9000;   /* 刻度间隔（帧），保证不挤 */
+    x.fillStyle='#888';x.font='10px sans-serif';x.strokeStyle='#666';x.lineWidth=1;
+    for(let f=Math.max(0,Math.floor(v0()/step)*step);f<=n&&f<v0()+span+step;f+=step){
+      const px=fx(f);if(px<-40||px>w+40)continue;
+      x.beginPath();x.moveTo(px+.5,RU-7);x.lineTo(px+.5,RU);x.stroke();
+      if(f%TLFPS===0||step>=TLFPS)x.fillText((f/TLFPS).toFixed(f%TLFPS?1:0)+'s',px+3,RU-8);   /* 放得很大时只在整秒写字，其他是短刻度 */
+      const minor=step/5;if(minor>=1&&Number.isInteger(minor))for(let m=1;m<5;m++){const mx=fx(f+m*minor);x.beginPath();x.moveTo(mx+.5,RU-3);x.lineTo(mx+.5,RU);x.stroke();}
+    }
+    drawStrip(x,w,RU,TH,fx,pf);
+    const st=starts();x.fillStyle='#aaa';x.font='11px sans-serif';
+    segs.forEach((s,k)=>{const L=Math.max(4,fx(st[k])+4);if(L<w&&fx(st[k]+s.length)>0)x.fillText('第 '+(k+1)+' 段 · '+sec(s.length),L,RU+TH+14);});
+    if(pf>=SLOT){x.fillStyle='rgba(255,255,255,.9)';x.font='10px sans-serif';for(let i=Math.max(0,Math.floor(v0()));i<Math.min(n,v0()+span+1);i++)x.fillText(String(i+1),fx(i)+3,RU+TH-4);}
+    const px=fx(cur);x.fillStyle='#ffd23f';x.fillRect(px-1.5,0,3,H);x.beginPath();x.moveTo(px-6,0);x.lineTo(px+6,0);x.lineTo(px,7);x.fill();   /* 黄线固定在正中，在这一帧的左边：切就切在这里 */
   }
   function show(){
     const n=total();
     if(!n){img.removeAttribute('src');info.textContent='一帧都不剩了';draw();return;}
-    cur=Math.max(0,Math.min(n-1,cur));clampView();if(cur<v0)v0=cur;if(cur>=v0+span)v0=cur-span+1;clampView();
+    cur=Math.max(0,Math.min(n-1,Math.round(cur)));clampSpan();
     if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(frame(cur));img.src=url;
     const[k,j]=segAt(cur);
     info.textContent='第 '+(cur+1)+' / '+n+' 帧 · '+sec(cur)+' / '+sec(n)+' · 第 '+(k+1)+' 段第 '+(j+1)+' 帧 · 共 '+segs.length+' 段 · 选中 '+sel.size+' 段';
@@ -6158,7 +6182,6 @@ function tlClip(){
   }
   const keep=()=>{hist.push([segs.map(s=>s.slice()),new Set(sel),cur]);fut=[];};   /* 改之前留一份，给撤销用 */
   const stop=()=>{if(play){clearInterval(play);play=null;V.querySelector('[data-v=play]').textContent='▶ 播放';}};
-  const zoom=k=>{const r=(cur-v0)/span;span=Math.round(span*k);clampView();v0=Math.round(cur-r*span);show();};
   const close=apply=>{
     stop();ro.disconnect();if(url)URL.revokeObjectURL(url);thumbs.forEach(t=>t.close&&t.close());V.remove();
     if(apply){const F=[].concat(...segs);if(F.length!==TL.frames.length||F.some((f,i)=>f!==TL.frames[i])){TL.frames=F;TL.key='';markDirty();}}
@@ -6185,26 +6208,33 @@ function tlClip(){
     }
     else if(v==='del'){   /* 删掉选中的段，后面的接上 */
       if(sel.size===segs.length&&!confirm('这样会把所有帧都删掉，确定吗？'))return;
-      keep();const first=Math.min(...sel);let at=starts()[first];segs=segs.filter((s,k)=>!sel.has(k));sel=new Set();cur=Math.min(at,Math.max(0,total()-1));show();
+      keep();const at=starts()[Math.min(...sel)];segs=segs.filter((s,k)=>!sel.has(k));sel=new Set();cur=Math.min(at,Math.max(0,total()-1));show();
     }
     else if(v==='fast'){keep();segs=segs.map((s,k)=>sel.has(k)?s.filter((f,i)=>i%2===0):s);show();}
     else if(v==='undo'){if(!hist.length)return;fut.push([segs,sel,cur]);[segs,sel,cur]=hist.pop();show();}
     else if(v==='redo'){if(!fut.length)return;hist.push([segs,sel,cur]);[segs,sel,cur]=fut.pop();show();}
-    else if(v==='zin')zoom(0.5);else if(v==='zout')zoom(2);else if(v==='zall'){span=total();v0=0;show();}
+    else if(v==='zin'){span=Math.round(span/2);show();}else if(v==='zout'){span=span*2;show();}else if(v==='zall'){span=total();show();}
   });
-  /* 时间轴手势：点一下 = 移动黄线并选中或取消这一段；拖 = 移动黄线；两根手指 = 放大缩小、平移 */
-  const P=new Map();let pin=null,tap=null;
+  /* 时间轴手势：一根手指左右拉 = 移动画面（黄线不动）；点一下 = 选中或取消那一段；两根手指 = 放大缩小 */
+  const P=new Map();let pin=null,drag=null;
   bar.addEventListener('pointerdown',e=>{bar.setPointerCapture(e.pointerId);P.set(e.pointerId,e.clientX);stop();
-    const r=bar.getBoundingClientRect();
-    if(P.size===2){tap=null;const[x1,x2]=[...P.values()];pin={d:Math.abs(x1-x2)||1,s:span,f:v0+((x1+x2)/2-r.left)/W()*span};}
-    else{tap={x:e.clientX,t:performance.now()};cur=xf(e.clientX-r.left);show();}});
-  bar.addEventListener('pointermove',e=>{if(!P.has(e.pointerId))return;P.set(e.pointerId,e.clientX);const r=bar.getBoundingClientRect();
-    if(pin&&P.size===2){const[x1,x2]=[...P.values()],m=((x1+x2)/2-r.left)/W();span=Math.round(pin.s*pin.d/(Math.abs(x1-x2)||1));clampView();v0=Math.round(pin.f-m*span);clampView();show();}
-    else if(!pin){if(tap&&Math.abs(e.clientX-tap.x)>8)tap=null;cur=xf(e.clientX-r.left);show();}});
+    if(P.size===2){drag=null;const[x1,x2]=[...P.values()];pin={d:Math.abs(x1-x2)||1,s:span};}
+    else drag={x:e.clientX,c:cur,t:performance.now(),moved:false};});
+  bar.addEventListener('pointermove',e=>{if(!P.has(e.pointerId))return;P.set(e.pointerId,e.clientX);
+    if(pin&&P.size===2){const[x1,x2]=[...P.values()];span=Math.round(pin.s*pin.d/(Math.abs(x1-x2)||1));show();}
+    else if(drag){const dx=e.clientX-drag.x;if(Math.abs(dx)>6)drag.moved=true;if(drag.moved){cur=drag.c-dx/W()*span;show();}}});
   const up=e=>{
-    if(tap&&P.size===1&&e.type==='pointerup'&&performance.now()-tap.t<400){const[k]=segAt(cur);if(sel.has(k))sel.delete(k);else sel.add(k);show();}
-    P.delete(e.pointerId);if(P.size<2)pin=null;if(!P.size)tap=null;};
+    if(drag&&!drag.moved&&e.type==='pointerup'&&performance.now()-drag.t<400){   /* 点一下：选中或取消手指下面那一段 */
+      const r=bar.getBoundingClientRect(),f=Math.floor(v0()+(e.clientX-r.left)/W()*span);
+      if(f>=0&&f<total()){const[k]=segAt(f);if(sel.has(k))sel.delete(k);else sel.add(k);show();}
+    }
+    P.delete(e.pointerId);if(P.size<2)pin=null;if(!P.size)drag=null;};
   bar.addEventListener('pointerup',up);bar.addEventListener('pointercancel',up);
+  /* 全貌条：点或拖，黄线直接跳到那里 */
+  let ovd=false;const ovGo=e=>{const r=ov.getBoundingClientRect();cur=(e.clientX-r.left)/(ov.clientWidth||1)*total();show();};
+  ov.addEventListener('pointerdown',e=>{ov.setPointerCapture(e.pointerId);ovd=true;stop();ovGo(e);});
+  ov.addEventListener('pointermove',e=>{if(ovd)ovGo(e);});
+  ov.addEventListener('pointerup',()=>{ovd=false;});ov.addEventListener('pointercancel',()=>{ovd=false;});
   const ro=new ResizeObserver(()=>show());ro.observe(bar);
   show();
 }
