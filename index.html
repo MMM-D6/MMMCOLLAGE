@@ -617,12 +617,15 @@ body.touch #help{width:420px;font-size:13px;max-height:calc(100% - 96px)}   /* �
     </div>
     <div id="pcbar" hidden>
       <div class="seg" id="pctool"><button type="button" data-v="draw" aria-pressed="true">铅笔</button><button type="button" data-v="erase" aria-pressed="false">橡皮</button></div>
-      <div class="seg" id="pcet"><button type="button" data-v="pc" aria-pressed="true">擦铅笔</button><button type="button" data-v="mat" aria-pressed="false">擦素材</button></div>
-      <input id="pcc" type="color" value="#1e1e1e" aria-label="铅笔颜色" style="width:34px;height:26px;flex:none">
-      <label class="sl" style="grid-template-columns:auto 84px"><span>粗细</span><input id="pcw" type="range" min="1" max="120" step="1" value="6"></label>
-      <label class="sl" style="grid-template-columns:auto 84px"><span>不透明度</span><input id="pco" type="range" min="5" max="100" step="1" value="100"></label>
+      <label class="pce" style="font-size:12px">擦哪一层 <select id="pcly" class="b"></select></label>
+      <label class="sl pce" style="grid-template-columns:auto 84px"><span>大小</span><input id="pcew" type="range" min="2" max="300" step="1" value="30"></label>
+      <label class="sl pce" style="grid-template-columns:auto 84px"><span>力度</span><input id="pceo" type="range" min="5" max="100" step="1" value="40"></label>
+      <label class="sl pce" style="grid-template-columns:auto 84px"><span>柔和</span><input id="pces" type="range" min="0" max="100" step="1" value="70"></label>
+      <input class="pcd" id="pcc" type="color" value="#1e1e1e" aria-label="铅笔颜色" style="width:34px;height:26px;flex:none">
+      <label class="sl pcd" style="grid-template-columns:auto 84px"><span>粗细</span><input id="pcw" type="range" min="1" max="120" step="1" value="6"></label>
+      <label class="sl pcd" style="grid-template-columns:auto 84px"><span>不透明度</span><input id="pco" type="range" min="5" max="100" step="1" value="100"></label>
       <label class="chk"><input id="pcpz" type="checkbox" checked> 压感</label>
-      <label class="chk"><input id="pcgr" type="checkbox" checked> 铅笔质感</label>
+      <label class="chk pcd"><input id="pcgr" type="checkbox" checked> 铅笔质感</label>
       <button class="b go" type="button" id="pcok">完成铅笔</button>
     </div>
     <div id="mzbar" hidden>
@@ -1277,9 +1280,10 @@ function applyLook(g){   /* 不透明度。有贴花的面：素材的不透明�
   for(let i=0;i<3;i++){
     const mt=g.children[i].material,baked=i<2&&F[i?'back':'front'].length>0;
     mt.opacity=baked?1:o;mt.transparent=o<1||glass||(baked&&F[i?'back':'front'].some(d=>d.o!=null&&d.o<1));
+    if(i<2&&F.holes&&F.holes.length)mt.transparent=true;   /* 素材本身擦过（可能半透明）：要按透明度混，不能只看是不是过半 */
     if(i===2&&glass)mt.opacity=o*0.55;   /* 玻璃的侧面（厚度那一圈）也是半透明的 */
     if(i<2)adjU(mt).dcOp.value=o;   /* 有贴花的面：底图的不透明度在着色器里算，贴花用自己的 */
-    if(i<2){const at=isModel(g)?0:(g.userData.shape==='flat'?0.5:0.12)*o,u=adjU(mt);u.amCut.value=isModel(g)?0:(g.userData.shape==='flat'?0.5:0.12);mt.alphaTest=u.amOn.value>0.5?0:at;if(u.amOn.value>0.5)mt.transparent=true;}   /* 透明度分区：轮廓在着色器里裁，渐变不会在 50% 处被切断 */   /* 鼓起的形状靠网格本身定轮廓，裁切放宽，免得边缘出小洞；模型不裁 */
+    if(i<2){const at=isModel(g)?0:(F.holes&&F.holes.length?0.01:(g.userData.shape==='flat'?0.5:0.12))*o,u=adjU(mt);u.amCut.value=isModel(g)?0:(g.userData.shape==='flat'?0.5:0.12);mt.alphaTest=u.amOn.value>0.5?0:at;if(u.amOn.value>0.5)mt.transparent=true;}   /* 透明度分区：轮廓在着色器里裁，渐变不会在 50% 处被切断 */   /* 鼓起的形状靠网格本身定轮廓，裁切放宽，免得边缘出小洞；模型不裁 */
     mt.needsUpdate=true;
   }
 }
@@ -1287,6 +1291,7 @@ function disposePiece(g){
   disposeRig(g);for(let i=0;i<3;i++)g.children[i].material.dispose();
   ['front','back'].forEach(f=>{if(g.userData.ftex[f])g.userData.ftex[f].dispose();});
   if(g.userData.adjTex)g.userData.adjTex.dispose();
+  if(g.userData.htex)g.userData.htex.dispose();
   if(g.userData.amTex)g.userData.amTex.dispose();
   if(g.children[5])g.children[5].children.forEach(c=>{if(c.userData.tube){c.geometry.dispose();c.material.dispose();}});   /* 串的管子 */
 }
@@ -4909,7 +4914,8 @@ function drawDecals(x,list,noTile,reach){   /* reach：平铺要铺多远（底�
   for(const d of list){
     if(d.mz||d.pc)continue;   /* 马赛克要看下面的图、铅笔有自己的画布，只在 decalLayer 里画 */
     if(d.path){x.save();if(d.bm)x.globalCompositeOperation=d.bm;x.globalAlpha*=d.o==null?1:d.o;x.translate(d.x,-d.y);x.rotate(-d.r*RAD);x.scale(d.s*d.f,d.s);pathDraw(x,d);x.restore();continue;}
-    const dm=d.text?txDm(d.text):mats[d.mat];if(!dm)continue;   /* 文字贴花：画成图再当图片贴 */
+    let dm=d.text?txDm(d.text):mats[d.mat];if(!dm)continue;   /* 文字贴花：画成图再当图片贴 */
+    if(d.er&&d.er.length)dm=erDm(d,dm,x);   /* 用橡皮擦过：用擦好的那张 */
     x.save();if(d.bm)x.globalCompositeOperation=d.bm;x.globalAlpha*=d.o==null?1:d.o;x.translate(d.x,-d.y);x.rotate(-d.r*RAD);x.scale(d.s*d.f,d.s);
     if(d.tile&&!noTile){   /* 平铺：按密度排成网格，一张张画。密度 1 是刚好相接，越大越挤（会互相叠住），越小越疏 */
       const g=1/(d.den||1),sx=dm.w*g,sy=dm.h*g,R=(reach+Math.hypot(d.x,d.y))/Math.max(d.s,0.02);
@@ -5024,7 +5030,6 @@ function decalLayer(g,face,W,H,k){   /* 只有这一面的贴花（各用各的�
     }
   }
   y.globalCompositeOperation='destination-in';y.drawImage(m.img,0,0,W,H);
-  holesCut(y,g,W,H,k);
   return L;
 }
 function faceCanvas(g,face,baseAlpha,maxT){   /* 底图（按 baseAlpha 的不透明度）+ 这一面的贴花（各用各的不透明度），贴花只留在底图轮廓内；maxT：编辑时预览用，按屏幕上显示的大小画，不用画满 */
@@ -5034,8 +5039,8 @@ function faceCanvas(g,face,baseAlpha,maxT){   /* 底图（按 baseAlpha 的不�
   const L=decalLayer(g,face,c.width,c.height,k);
   const x=c.getContext('2d');
   x.globalAlpha=baseAlpha;x.drawImage(m.img,0,0,c.width,c.height);
+  holesCut(x,g,c.width,c.height,k);   /* 先擦底图，再盖贴花 */
   x.globalAlpha=1;x.drawImage(L,0,0);
-  holesCut(x,g,c.width,c.height,k);
   return c;
 }
 function applyFaces(g){   /* 把两面的贴图换成最新的；没有贴花的面用回原图 */
@@ -5230,7 +5235,7 @@ function surfPaint(){
     x.strokeStyle='#1e1e1e';x.lineWidth=1;x.setLineDash(S.mz.tool==='erase'?[4,3]:[]);x.stroke();x.setLineDash([]);
   }
   if(S.pc&&S.pcp){   /* 铅笔、橡皮的圈 */
-    x.beginPath();x.arc(S.pcp[0],S.pcp[1],Math.max(1,pcStyle.w*spenUnit()/2*S.z),0,Math.PI*2);
+    x.beginPath();x.arc(S.pcp[0],S.pcp[1],Math.max(1,(pcStyle.tool==='erase'?pcStyle.ew:pcStyle.w)*spenUnit()/2*S.z),0,Math.PI*2);
     x.strokeStyle='#1e1e1e';x.lineWidth=1;x.setLineDash(pcStyle.tool==='erase'?[4,3]:[]);x.stroke();x.setLineDash([]);
   }
   spenUI();mzUI();pcUI();txUI();
@@ -5407,9 +5412,10 @@ $('mzok').addEventListener('click',()=>mzEnd());
 /* ---------- 表面铅笔和橡皮 ----------
    铅笔：画在一张“铅笔贴花”上 {pc:{st 笔画}, x:0,y:0,r:0,s:1,f:1,o:1}，坐标和这一面的贴花一样。打开铅笔后，接着画的笔画都进最上面那张铅笔贴花；
      上面又加了别的贴花，再画就是新的一张。每一笔 {c 颜色, w 半径, o 不透明度, g 铅笔质感, pz 压感, p [[x,y,压力]...]}，同一笔叠着画不会变深。
-   橡皮两种：擦铅笔（只擦这一面的铅笔线，素材和贴花不动）；擦素材（擦过的地方整块变透明，两面都穿透，像挖了个洞）。
-     擦素材的笔画存在 faces.holes 里，坐标按正面算（在背面擦时左右换过来）；不会真的改素材的图，撤销就回来。 */
-let pcStyle={tool:'draw',et:'pc',c:'#1e1e1e',w:6,o:100,pz:true,gr:true};
+   橡皮像软气笔：一次只擦一层（素材本身、某一张贴花、某一张铅笔贴花），可以调大小、力度（一笔擦掉多少，多擦几次越来越透）、柔和（边缘过渡）。
+     橡皮笔画 {e:1, w 半径, o 力度, h 硬度 0～1, pz, p}：擦素材本身的存在 faces.holes 里（坐标按正面算，在背面擦时左右换过来，两面都穿透）；
+     擦贴花的存在那张贴花的 er 里（贴花自己的坐标）；擦铅笔贴花的和铅笔笔画放在一起。都不改原图，撤销就回来。 */
+let pcStyle={tool:'draw',c:'#1e1e1e',w:6,o:100,pz:true,gr:true,ew:30,eo:40,es:70,tg:'base'};   /* ew 橡皮大小、eo 力度、es 柔和（%），tg 擦哪一层：'base' 或贴花的编号 */
 const pcCache=new WeakMap();let pcTmp=null,pcOut=null,pcGrainC=null;
 const mkCv=(W,H)=>{const c=document.createElement('canvas');c.width=W;c.height=H;return c;};
 function pcGrain(x){   /* 铅笔质感：一块随机深浅的颗粒，铺满后只留笔画的地方 */
@@ -5423,9 +5429,44 @@ function pcStroke(x,s){   /* 在已经变换好（这一面的坐标，y 向上�
   if(!s.pz){x.lineWidth=2*s.w;x.beginPath();P.forEach(([a,b],i)=>i?x.lineTo(a,-b):x.moveTo(a,-b));x.stroke();return;}
   for(let i=1;i<P.length;i++){x.lineWidth=2*s.w*f((P[i-1][2]+P[i][2])/2);x.beginPath();x.moveTo(P[i-1][0],-P[i-1][1]);x.lineTo(P[i][0],-P[i][1]);x.stroke();}
 }
+const dabCache=new Map();
+function dabSprite(h){   /* 一个圆点：中间实，往外渐渐透明；h 是硬度（实心的部分占多少） */
+  const q=Math.round(h*20)/20;let c=dabCache.get(q);if(c)return c;
+  c=mkCv(64,64);const x=c.getContext('2d'),g=x.createRadialGradient(32,32,0,32,32,32);
+  g.addColorStop(0,'rgba(0,0,0,1)');g.addColorStop(Math.min(0.99,q),'rgba(0,0,0,1)');g.addColorStop(1,'rgba(0,0,0,0)');
+  x.fillStyle=g;x.fillRect(0,0,64,64);dabCache.set(q,c);return c;
+}
+function softStroke(x,s){   /* 用一串软圆点画一笔（像气笔），在已经变换好的画布上，y 向上 */
+  const P=s.p,spr=dabSprite(s.h==null?1:s.h),f=pr=>s.pz?0.25+0.75*(pr==null?0.5:pr):1;
+  const dab=(a,b,r)=>x.drawImage(spr,a-r,-b-r,2*r,2*r);
+  dab(P[0][0],P[0][1],s.w*f(P[0][2]));
+  for(let i=1;i<P.length;i++){
+    const[a0,b0,p0]=P[i-1],[a1,b1,p1]=P[i],L=Math.hypot(a1-a0,b1-b0),r=s.w*f(((p0==null?0.5:p0)+(p1==null?0.5:p1))/2),n=Math.max(1,Math.ceil(L/Math.max(r*0.2,0.01)));
+    for(let j=1;j<=n;j++){const t=j/n;dab(a0+(a1-a0)*t,b0+(b1-b0)*t,r);}
+  }
+}
+let erTmp=null;
+function eraseInto(cv,W,H,setT,list){   /* 橡皮：每一笔先画成软的形状，再按力度从画布上擦掉（只影响这张画布） */
+  if(!list||!list.length)return;
+  if(!erTmp||erTmp.width!==W||erTmp.height!==H)erTmp=mkCv(W,H);
+  const t=erTmp.getContext('2d'),x=cv.getContext('2d');
+  for(const s of list){
+    t.setTransform(1,0,0,1,0,0);t.globalCompositeOperation='source-over';t.globalAlpha=1;t.clearRect(0,0,W,H);setT(t);softStroke(t,s);
+    x.save();x.setTransform(1,0,0,1,0,0);x.globalCompositeOperation='destination-out';x.globalAlpha=s.o==null?1:s.o;x.drawImage(erTmp,0,0);x.restore();
+  }
+}
+const erCache=new WeakMap();
+function erDm(d,dm,x){   /* 擦过的贴花：按现在要画的大小，把图画好再擦掉擦过的地方；没变就用上次的 */
+  const T=x.getTransform(),sc=Math.max(0.05,Math.hypot(T.a,T.b)*Math.abs(d.s)),pw=Math.max(8,Math.min(2048,Math.round(dm.w*sc))),ph=Math.max(8,Math.min(2048,Math.round(dm.h*sc)));
+  const last=d.er[d.er.length-1],key=pw+'|'+ph+'|'+d.er.length+'|'+last.p.length+'|'+(d.text?JSON.stringify(d.text):d.mat);
+  let C=erCache.get(d);if(C&&C.key===key)return C.dm;
+  const cv=mkCv(pw,ph);cv.getContext('2d').drawImage(dm.img,0,0,pw,ph);
+  eraseInto(cv,pw,ph,c=>{c.translate(pw/2,ph/2);c.scale(pw/dm.w,ph/dm.h);},d.er);
+  C={key,dm:{img:cv,w:dm.w,h:dm.h}};erCache.set(d,C);return C.dm;
+}
 function pcApply(cv,s,W,H,k,face){   /* 把一笔画进铅笔贴花自己的画布 */
   const x=cv.getContext('2d'),tr=c=>{c.setTransform(1,0,0,1,0,0);c.translate(W/2,H/2);c.scale(face==='back'?-k:k,k);};
-  if(s.e){x.save();tr(x);x.globalCompositeOperation='destination-out';x.strokeStyle=x.fillStyle='#000';pcStroke(x,s);x.restore();return;}
+  if(s.e){eraseInto(cv,W,H,tr,[s]);return;}
   if(!pcTmp||pcTmp.width!==W||pcTmp.height!==H)pcTmp=mkCv(W,H);
   const t=pcTmp.getContext('2d');t.setTransform(1,0,0,1,0,0);t.globalCompositeOperation='source-over';t.clearRect(0,0,W,H);
   t.save();tr(t);t.strokeStyle=t.fillStyle=s.c;pcStroke(t,s);t.restore();
@@ -5441,10 +5482,8 @@ function pcLayer(d,W,H,k,face){   /* 一张铅笔贴花画好的样子：画好�
   if(st.length)pcApply(pcOut,st[st.length-1],W,H,k,face);
   return pcOut;
 }
-function holesCut(x,g,W,H,k){   /* 擦素材：把擦过的地方挖成透明（坐标按正面算，画布是底图的方向） */
-  const L=g.userData.faces.holes;if(!L||!L.length)return;
-  x.save();x.setTransform(1,0,0,1,0,0);x.translate(W/2,H/2);x.scale(k,k);x.globalCompositeOperation='destination-out';x.strokeStyle=x.fillStyle='#000';
-  L.forEach(s=>pcStroke(x,s));x.restore();
+function holesCut(x,g,W,H,k){   /* 擦素材本身：把底图擦过的地方变透明（坐标按正面算，画布是底图的方向）；只擦底图，贴花不受影响 */
+  eraseInto(x.canvas,W,H,c=>{c.translate(W/2,H/2);c.scale(k,k);},g.userData.faces.holes);
 }
 function holeTex(g){   /* 有挖洞时，这张素材用自己的一份底图（挖好洞的）；没有就用回共用的 */
   if(g.userData.htex){g.userData.htex.dispose();g.userData.htex=null;}
@@ -5455,19 +5494,37 @@ function holeTex(g){   /* 有挖洞时，这张素材用自己的一份底图（
   t.needsUpdate=true;g.userData.htex=t;return t;
 }
 const hasSurf=g=>!!(g.userData.faces.front.length||g.userData.faces.back.length||(g.userData.faces.holes&&g.userData.faces.holes.length));
-function pcStart(){if(!surf)return;if(surf.pen)spenEnd();if(surf.mz)mzEnd();surf.pc={};surf.sel=-1;surfDraw();}
+function pcStart(){if(!surf)return;if(surf.pen)spenEnd();if(surf.mz)mzEnd();pcStyle.tg=surf.sel>=0?surf.sel:'base';surf.pc={};surf.sel=-1;surfDraw();}   /* 先选中了哪张贴花，橡皮就默认擦它 */
+function pcTarget(){   /* 橡皮擦哪一层：'base'、贴花编号，或 null（这层不能擦） */
+  const L=surfList(),t=pcStyle.tg;if(t==='base')return'base';
+  const d=L[+t];if(!d)return'base';return d.path||d.mz?null:+t;
+}
+function pcLayers(){   /* 橡皮的“擦哪一层”选单 */
+  const L=surfList(),o=[['base','素材本身']];let n=0;
+  L.forEach((d,i)=>{if(d.path||d.mz)return;o.push([String(i),d.pc?'铅笔 '+(++n):d.text?'文字：'+String(d.text.txt||'').slice(0,8):'贴花：'+((mats[d.mat]&&mats[d.mat].name)||i+1)]);});
+  const sel=$('pcly'),sig=o.map(x=>x.join(':')).join('|');
+  if(sel.dataset.sig!==sig){sel.innerHTML='';o.forEach(([v,t])=>{const op=document.createElement('option');op.value=v;op.textContent=t;sel.append(op);});sel.dataset.sig=sig;}
+  sel.value=String(pcStyle.tg);if(sel.value!==String(pcStyle.tg)){pcStyle.tg='base';sel.value='base';}
+}
 function pcEnd(){if(!surf||!surf.pc)return;if(surf.pcd)pcUp();surf.pc=null;surf.pcp=null;surfDraw();}
 function pcDown(e){
   const p=surfPt(e),u=spenUnit(),w=Math.max(0.3,pcStyle.w*u/2),pr=e.pointerType==='pen'&&e.pressure>0?e.pressure:0.5,R=v=>Math.round(v*100)/100;
-  surf.pcp=[p.sx,p.sy];surfSnap();
+  surf.pcp=[p.sx,p.sy];
+  if(pcStyle.tool==='erase'&&pcTarget()==null){$('shint').textContent='这一层不能用橡皮（钢笔路径、马赛克），换一层再擦';return;}
+  surfSnap();
   const F=surf.g.userData.faces,L=surfList();
   if(pcStyle.tool==='draw'){
     let d=L[L.length-1];if(!d||!d.pc){d={pc:{st:[]},x:0,y:0,r:0,s:1,f:1,o:1,tile:false};L.push(d);}   /* 最上面不是铅笔贴花：新开一张 */
-    const s={c:pcStyle.c,w:R(w),o:pcStyle.o/100,g:pcStyle.gr?1:0,pz:pcStyle.pz?1:0,p:[[R(p.x),R(p.y),R(pr)]]};d.pc.st.push(s);surf.pcd=[[s,1]];
-  }else if(pcStyle.et==='pc'){
-    surf.pcd=L.filter(d=>d.pc).map(d=>{const s={e:1,w:R(w),pz:pcStyle.pz?1:0,p:[[R(p.x),R(p.y),R(pr)]]};d.pc.st.push(s);return[s,1];});
-  }else{
-    const sx=surf.face==='back'?-1:1,s={w:R(w),pz:pcStyle.pz?1:0,p:[[R(p.x*sx),R(p.y),R(pr)]]};(F.holes||(F.holes=[])).push(s);surf.pcd=[[s,sx]];
+    const s={c:pcStyle.c,w:R(w),o:pcStyle.o/100,g:pcStyle.gr?1:0,pz:pcStyle.pz?1:0,p:[[R(p.x),R(p.y),R(pr)]]};d.pc.st.push(s);surf.pcd=[[s,(a,b)=>[a,b]]];
+  }else{   /* 橡皮：只擦选中的那一层 */
+    const ew=Math.max(0.3,pcStyle.ew*u/2),E=()=>({e:1,w:0,o:pcStyle.eo/100,h:Math.max(0,1-pcStyle.es/100),pz:pcStyle.pz?1:0,p:[]}),tg=pcTarget();
+    if(tg==='base'){const sx=surf.face==='back'?-1:1,s=E();s.w=R(ew);(F.holes||(F.holes=[])).push(s);surf.pcd=[[s,(a,b)=>[a*sx,b]]];}
+    else{
+      const d=L[tg],s=E();
+      if(d.pc){s.w=R(ew);d.pc.st.push(s);surf.pcd=[[s,(a,b)=>[a,b]]];}
+      else{s.w=R(ew/Math.abs(d.s));(d.er||(d.er=[])).push(s);surf.pcd=[[s,(a,b)=>mzLocal(d,a,b)]];}   /* 贴花：记在它自己的坐标里 */
+    }
+    surf.pcd.forEach(([s,f])=>{const q=f(p.x,p.y);s.p.push([R(q[0]),R(q[1]),R(pr)]);});
   }
   surfSoon();
 }
@@ -5475,7 +5532,7 @@ function pcMove(e){
   const p=surfPt(e);surf.pcp=[p.sx,p.sy];
   if(surf.pcd){
     const pr=e.pointerType==='pen'&&e.pressure>0?e.pressure:0.5,R=v=>Math.round(v*100)/100;
-    surf.pcd.forEach(([s,sx])=>{const l=s.p[s.p.length-1],x=p.x*sx;if(Math.hypot(x-l[0],p.y-l[1])>s.w*0.12)s.p.push([R(x),R(p.y),R(pr)]);});
+    surf.pcd.forEach(([s,f])=>{const l=s.p[s.p.length-1],q=f(p.x,p.y);if(Math.hypot(q[0]-l[0],q[1]-l[1])>s.w*0.12)s.p.push([R(q[0]),R(q[1]),R(pr)]);});
   }
   surfSoon();
 }
@@ -5483,13 +5540,15 @@ function pcUp(){if(!surf.pcd)return;surf.pcd=null;surfDraw();}
 function pcUI(){
   const on=!!(surf&&surf.pc);$('spcb').setAttribute('aria-pressed',String(on));$('pcbar').hidden=!on;if(!on)return;
   {const b=$('sbar');$('pcbar').style.top=(b.offsetTop+b.offsetHeight+6)+'px';}
-  press('pctool',pcStyle.tool);press('pcet',pcStyle.et);$('pcet').style.display=pcStyle.tool==='erase'?'':'none';
-  $('shint').hidden=false;$('shint').textContent='铅笔：在表面上画 ｜ 橡皮“擦铅笔”只擦铅笔线，“擦素材”把擦过的地方变透明（两面都穿透）｜ 两指捏合缩放、拖动平移 ｜ 撤销一笔一笔退 ｜ “完成铅笔”收起';
+  press('pctool',pcStyle.tool);const er=pcStyle.tool==='erase';
+  $('pcbar').querySelectorAll('.pcd').forEach(n=>{n.style.display=er?'none':'';});$('pcbar').querySelectorAll('.pce').forEach(n=>{n.style.display=er?'':'none';});
+  if(er)pcLayers();
+  $('shint').hidden=false;$('shint').textContent=er?'橡皮：像软气笔，只擦选中的那一层 ｜ “力度”小时一次擦掉一点，多擦几次越来越透 ｜ “柔和”越大边缘过渡越自然 ｜ 擦素材本身时两面都穿透 ｜ 撤销一笔一笔退':'铅笔：在表面上画 ｜ 两指捏合缩放、拖动平移 ｜ 撤销一笔一笔退 ｜ “完成铅笔”收起';
 }
-function pcSet(){pcStyle=Object.assign(pcStyle,{c:$('pcc').value,w:+$('pcw').value,o:+$('pco').value,pz:$('pcpz').checked,gr:$('pcgr').checked});}
-['pcc','pcw','pco','pcpz','pcgr'].forEach(id=>$(id).addEventListener('input',pcSet));
+function pcSet(){pcStyle=Object.assign(pcStyle,{c:$('pcc').value,w:+$('pcw').value,o:+$('pco').value,pz:$('pcpz').checked,gr:$('pcgr').checked,ew:+$('pcew').value,eo:+$('pceo').value,es:+$('pces').value});}
+['pcc','pcw','pco','pcpz','pcgr','pcew','pceo','pces'].forEach(id=>$(id).addEventListener('input',pcSet));
+$('pcly').addEventListener('change',()=>{pcStyle.tg=$('pcly').value==='base'?'base':+$('pcly').value;});
 $('pctool').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;pcStyle.tool=b.dataset.v;pcUI();});
-$('pcet').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;pcStyle.et=b.dataset.v;pcUI();});
 $('pcok').addEventListener('click',()=>pcEnd());
 
 function surfZoom(e,k){   /* 视图放大缩小，两指中间那一点不动；最多放大到 60 倍 */
@@ -5540,7 +5599,7 @@ function surfAct(a){
   if(a==='pen'){if(surf.pen)spenEnd();else spenStart(-1);return;}
   if(a==='text'){   /* 加一段文字贴花，放在中间，直接打字 */
     if(surf.pen)spenEnd();
-    if(surf.mz)mzEnd();
+    if(surf.mz)mzEnd();if(surf.pc)pcEnd();
     surfSnap();surfList().push({text:Object.assign({},txLast,{txt:'文字',sz:60*spenUnit()}),x:0,y:0,s:1,r:0,f:1,tile:false});
     surf.sel=surfList().length-1;surfDraw();setTimeout(()=>{$('txt').focus();$('txt').select();},0);return;
   }
@@ -6113,7 +6172,7 @@ const HELP=[
  ['编辑表面','平铺','选中贴花打开“平铺”，铺满整个表面，可以调密度、随机方向、随机翻面，做印花布料。'],
  ['编辑表面','字体','字体可以选 iPad 自带的几种，也可以“导入字体文件”（.ttf .otf .woff，从“文件”里选），导入的字体会存进作品。'],
  ['编辑表面','文字','点“文字”加一段文字，字体、字号、颜色、渐变、描边、阴影、竖排、弧形在文字面板里改。也可以在素材抽屉最下面“新建文字”，做成单独的一张素材。'],
- ['编辑表面','铅笔和橡皮','点“铅笔”，用 Pencil 在表面上画：可以调颜色、粗细、不透明度，“压感”按重变粗、按轻变细，“铅笔质感”让线条带颗粒。“橡皮”有两种：“擦铅笔”只擦铅笔线；“擦素材”把擦过的地方变透明，两面都穿透，像挖了个洞（不改原图，可以撤销）。撤销一笔一笔退，“完成铅笔”收起。'],
+ ['编辑表面','铅笔和橡皮','点“铅笔”，用 Pencil 在表面上画：可以调颜色、粗细、不透明度，“压感”按重变粗、按轻变细，“铅笔质感”让线条带颗粒。“橡皮”像软气笔，一次只擦一层：在“擦哪一层”里选素材本身、某张贴花或某张铅笔贴花（进铅笔前先选中一张贴花，就默认擦它）；可以调大小、力度（一次擦掉多少，多擦几次越来越透）、柔和（边缘过渡）。擦素材本身时两面都穿透。不改原图，可以撤销。撤销一笔一笔退，“完成铅笔”收起。'],
  ['编辑表面','马赛克','点“马赛克”，用 Pencil 刷。像素化或瓷砖两种，橡皮擦掉，可以调画笔大小、格子大小、柔边。'],
  ['编辑表面','钢笔（画线和形状）','点“钢笔”，用 Pencil 点出路径，可以描边、填充，也可以沿路径排列素材（水钻、珍珠）或沿路径排字。'],
  ['抠图和变形','钢笔抠图','选中素材，“编辑 ▾”里点“钢笔抠图”，会进 2D。用 Pencil 点：点一下是直角点，按住拖是曲线点；点第一个点闭合。“抠出新素材”保留原图，“剪下来”从原图上剪掉。抠的是你现在看到的样子，变形过的也可以。'],
