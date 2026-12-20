@@ -1,0 +1,25 @@
+立体拼贴 网页 App：放到 GitHub Pages，在 iPad 上装到主屏幕
+
+一、放到网上（只需要做一次）
+1. 登录 GitHub，右上角 + → New repository（新建仓库）。
+   名字随便取，比如 collage；选 Public（公开）；点 Create repository。
+2. 在新仓库页面点 “uploading an existing file”（上传已有文件），
+   把这个文件夹里的 6 个文件（index.html、sw.js、manifest.webmanifest、三个 icon 图）一起拖进去，点 Commit changes。
+   （这份说明不用传。）
+3. 仓库上方 Settings（设置）→ 左边 Pages → Source 选 “Deploy from a branch”，
+   Branch 选 main、文件夹选 / (root)，点 Save。
+4. 等一两分钟，同一页上方会出现网址，形如 https://你的用户名.github.io/collage/
+
+二、装到 iPad
+1. 用 iPad 上的 Safari 打开上面的网址（第一次要联网）。
+2. 点地址栏旁边的“分享”按钮 → “添加到主屏幕”（Add to Home Screen）→ 添加。
+3. 以后从主屏幕的图标打开，全屏、没网也能用。
+
+三、以后更新程序
+把新的 index.html 传到同一个仓库，覆盖旧的（Upload files → Commit changes）。
+iPad 联网打开 App 时会拿到新版本；如果没变，把 App 完全关掉再打开一次。
+
+注意
+- 素材和作品只存在你自己的 iPad 里，不会传到 GitHub，别人打开这个网址看到的是空的。
+- 网页 App 的素材库和 Safari 浏览器里的素材库是分开的两份：固定从主屏幕图标打开。
+- 想备份素材库：素材库 ▾ → 导出整个内置素材库（zip），存到“文件”里。
