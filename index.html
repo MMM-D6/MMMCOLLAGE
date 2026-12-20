@@ -125,7 +125,7 @@ aside p{margin:0;color:var(--muted);font-size:11px}
 #sheetb .chips{display:flex;flex-wrap:wrap;gap:6px}
 #sheetb .err{color:#b3261e}
 #clipv{position:fixed;inset:0;z-index:60;background:#1b1b1b;color:#eee;display:flex;flex-direction:column;gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom))}
-#clipv .cvh{display:flex;align-items:center;gap:10px}#clipv .cvh b{font-size:15px}#clipv .cvh span{flex:1;font-size:12px;color:#bbb}
+#clipv .cvh{display:flex;align-items:center;gap:10px}#cvdur{font-size:14px;color:#ffd23f}#cvsp{padding:6px 8px}#clipv .cvh b{font-size:15px}#clipv .cvh span{flex:1;font-size:12px;color:#bbb}
 #cvimg{flex:1;min-height:0;width:100%;object-fit:contain;background:#000;border-radius:6px}
 #clipv .cvt{display:flex;flex-wrap:wrap;gap:6px;align-items:center}#clipv .cvt .sp{width:10px}
 #cvbar{width:100%;height:90px;display:block;touch-action:none;border-radius:6px}
@@ -269,12 +269,12 @@ hr{border:0;border-top:1px solid var(--line);margin:2px 0;width:100%}
 #sbar{position:absolute;top:10px;left:50%;transform:translateX(-50%);display:flex;flex-wrap:wrap;gap:6px;justify-content:center;
   background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:6px;width:max-content;max-width:calc(100% - 28px)}
 .b[aria-pressed="true"],.b.go{background:var(--ink);color:#fff;border-color:var(--ink)}
-#spbar .spg,#mzbar .spg{display:flex;gap:8px;align-items:center;padding-left:8px;border-left:1px solid var(--line)}
+#spbar .spg,#mzbar .spg,#pcbar .spg{display:flex;gap:8px;align-items:center;padding-left:8px;border-left:1px solid var(--line)}
 #spbm img{height:20px;max-width:40px;object-fit:contain;vertical-align:middle}
 #spbm img[hidden]{display:none}
-#spbar,#mzbar{position:absolute;top:58px;left:50%;transform:translateX(-50%);display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;
+#spbar,#mzbar,#pcbar{position:absolute;top:58px;left:50%;transform:translateX(-50%);display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;
   background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:6px 8px;width:max-content;max-width:calc(100% - 28px);font-size:12px}
-#spbar[hidden],#mzbar[hidden]{display:none}
+#spbar[hidden],#mzbar[hidden],#pcbar[hidden]{display:none}
 #spbar input[type=color],#mzbar input[type=color]{width:28px;height:22px;padding:0;border:1px solid var(--line);border-radius:4px;background:none}
 #txp{position:absolute;top:10px;right:10px;z-index:6;width:236px;max-height:calc(100% - 20px);overflow:auto;display:flex;flex-direction:column;gap:7px;
   background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px;font-size:12px;box-shadow:0 4px 18px rgba(0,0,0,.08)}
@@ -591,6 +591,7 @@ body.touch #help{width:420px;font-size:13px;max-height:calc(100% - 96px)}   /* �
       <label class="f" style="width:150px"><span>混合</span><select id="sbm"></select></label>
       <button class="b" type="button" data-s="text">文字</button>
       <button class="b" type="button" data-s="mosaic" id="smzb" aria-pressed="false">马赛克</button>
+      <button class="b" type="button" data-s="pencil" id="spcb" aria-pressed="false">铅笔</button>
       <button class="b" type="button" data-s="pen" id="spenb" aria-pressed="false">钢笔</button>
     </div>
     <div id="spbar" hidden>
@@ -613,6 +614,16 @@ body.touch #help{width:420px;font-size:13px;max-height:calc(100% - 96px)}   /* �
       </span>
       <span class="spg"><label class="chk"><input id="sptx" type="checkbox"> 沿路径排字</label></span>
       <button class="b go" type="button" id="spok">完成这条路径</button>
+    </div>
+    <div id="pcbar" hidden>
+      <div class="seg" id="pctool"><button type="button" data-v="draw" aria-pressed="true">铅笔</button><button type="button" data-v="erase" aria-pressed="false">橡皮</button></div>
+      <div class="seg" id="pcet"><button type="button" data-v="pc" aria-pressed="true">擦铅笔</button><button type="button" data-v="mat" aria-pressed="false">擦素材</button></div>
+      <input id="pcc" type="color" value="#1e1e1e" aria-label="铅笔颜色" style="width:34px;height:26px;flex:none">
+      <label class="sl" style="grid-template-columns:auto 84px"><span>粗细</span><input id="pcw" type="range" min="1" max="120" step="1" value="6"></label>
+      <label class="sl" style="grid-template-columns:auto 84px"><span>不透明度</span><input id="pco" type="range" min="5" max="100" step="1" value="100"></label>
+      <label class="chk"><input id="pcpz" type="checkbox" checked> 压感</label>
+      <label class="chk"><input id="pcgr" type="checkbox" checked> 铅笔质感</label>
+      <button class="b go" type="button" id="pcok">完成铅笔</button>
     </div>
     <div id="mzbar" hidden>
       <div class="seg" id="mztool">
@@ -1357,7 +1368,7 @@ function makePiece(d){
   g.position.fromArray(d.pos);g.quaternion.fromArray(d.quat);g.scale.fromArray(d.scale);
   g.visible=!g.userData.hidden;
   applyT(g);applyLook(g);
-  if(g.userData.faces.front.length||g.userData.faces.back.length)applyFaces(g);
+  if(hasSurf(g))applyFaces(g);
   f.material.onBeforeCompile=adjHook;b.material.onBeforeCompile=adjHook;if(g.userData.adj)adjApply(g);if(g.userData.fx){fxApply(g);applyLook(g);}if(g.userData.am)amApply(g);
   scene.add(g);pieces.push(g);return g;
 }
@@ -2612,7 +2623,7 @@ function applyField(id){
   else if(id==='th'||id==='thr'){g.userData.t=Math.max(0,v);applyT(g);setVal(id==='th'?'thr':'th',g.userData.t);}
   else if(id==='op'){
     g.userData.opacity=Math.max(0.05,Math.min(1,v/100));
-    if(g.userData.faces.front.length||g.userData.faces.back.length)applyFaces(g);else applyLook(g);   /* 有贴花时要重画贴图 */
+    if(hasSurf(g))applyFaces(g);else applyLook(g);   /* 有贴花时要重画贴图 */
   }
 }
 ['px','py','pz','rx','ry','rz','sw','sh','th','thr','op','sc','jsw','jbe','jtw'].forEach(id=>{
@@ -4896,7 +4907,7 @@ const BLENDS=[['source-over','正常 Normal'],['multiply','正片叠底 Multiply
 function drawDecals(x,list,noTile,reach){   /* reach：平铺要铺多远（底图中心到最远角的距离） */
   reach=reach||400;
   for(const d of list){
-    if(d.mz)continue;   /* 马赛克要看下面的图，只在 decalLayer 里画 */
+    if(d.mz||d.pc)continue;   /* 马赛克要看下面的图、铅笔有自己的画布，只在 decalLayer 里画 */
     if(d.path){x.save();if(d.bm)x.globalCompositeOperation=d.bm;x.globalAlpha*=d.o==null?1:d.o;x.translate(d.x,-d.y);x.rotate(-d.r*RAD);x.scale(d.s*d.f,d.s);pathDraw(x,d);x.restore();continue;}
     const dm=d.text?txDm(d.text):mats[d.mat];if(!dm)continue;   /* 文字贴花：画成图再当图片贴 */
     x.save();if(d.bm)x.globalCompositeOperation=d.bm;x.globalAlpha*=d.o==null?1:d.o;x.translate(d.x,-d.y);x.rotate(-d.r*RAD);x.scale(d.s*d.f,d.s);
@@ -4961,6 +4972,7 @@ function beadDraw(x,d){
 function dmOf(d){   /* 贴花的宽高：图片用图的，路径用它的范围（含线宽） */
   if(d.text)return txDm(d.text);
   if(d.mz)return mzDm(d);
+  if(d.pc)return{w:0,h:0};   /* 铅笔贴花点不中，只能撤销或用橡皮 */
   if(!d.path)return mats[d.mat];
   let a=Infinity,b=Infinity,c=-Infinity,e=-Infinity;
   d.path.pts.forEach(p=>[[0,0],[p.ix,p.iy],[p.ox,p.oy]].forEach(([u,v])=>{const X=p.x+u,Y=p.y+v;a=Math.min(a,X);b=Math.min(b,Y);c=Math.max(c,X);e=Math.max(e,Y);}));
@@ -4993,24 +5005,26 @@ function decalLayer(g,face,W,H,k){   /* 只有这一面的贴花（各用各的�
   const L=document.createElement('canvas');L.width=W;L.height=H;
   const y=L.getContext('2d'),list=g.userData.faces[face],reach=Math.hypot(m.w,m.h)/2;
   const put=(cx,dl)=>{cx.save();cx.translate(W/2,H/2);cx.scale(face==='back'?-k:k,k);drawDecals(cx,dl,false,reach);cx.restore();};
-  if(!list.some(d=>d.bm||d.mz))put(y,list);
+  if(!list.some(d=>d.bm||d.mz||d.pc))put(y,list);
   else{   /* 有混合模式（正片叠底这些）的贴花：要和下面的东西混，下面是“调过色的底图 + 已经画好的贴花” */
-    const base=adjBase(g,W,H);
+    let base0=null;const baseC=()=>base0||(base0=adjBase(g,W,H));   /* 调过色的底图：用到才做 */
     const T=document.createElement('canvas');T.width=W;T.height=H;const t=T.getContext('2d');
     const F=document.createElement('canvas');F.width=W;F.height=H;const f=F.getContext('2d');
     for(const d of list){
+      if(d.pc){y.save();y.globalAlpha=d.o==null?1:d.o;y.drawImage(pcLayer(d,W,H,k,face),0,0);y.restore();continue;}   /* 铅笔 */
       if(d.mz){   /* 马赛克：把“底图 + 已经画好的贴花”变成格子，只留刷过的地方 */
-        t.globalCompositeOperation='source-over';t.clearRect(0,0,W,H);t.drawImage(base,0,0);t.drawImage(L,0,0);
+        t.globalCompositeOperation='source-over';t.clearRect(0,0,W,H);t.drawImage(baseC(),0,0);t.drawImage(L,0,0);
         y.save();y.globalAlpha=d.o==null?1:d.o;y.drawImage(mzLayer(T,d,W,H,k,face),0,0);y.restore();continue;
       }
       if(!d.bm){put(y,[d]);continue;}
-      t.globalCompositeOperation='source-over';t.clearRect(0,0,W,H);t.drawImage(base,0,0);t.drawImage(L,0,0);put(t,[d]);   /* 混好的样子 */
+      t.globalCompositeOperation='source-over';t.clearRect(0,0,W,H);t.drawImage(baseC(),0,0);t.drawImage(L,0,0);put(t,[d]);   /* 混好的样子 */
       f.clearRect(0,0,W,H);put(f,[Object.assign({},d,{bm:null,o:1})]);   /* 这张贴花占的地方 */
       t.globalCompositeOperation='destination-in';t.drawImage(F,0,0);
       y.globalCompositeOperation='destination-out';y.drawImage(F,0,0);y.globalCompositeOperation='source-over';y.drawImage(T,0,0);
     }
   }
   y.globalCompositeOperation='destination-in';y.drawImage(m.img,0,0,W,H);
+  holesCut(y,g,W,H,k);
   return L;
 }
 function faceCanvas(g,face,baseAlpha,maxT){   /* 底图（按 baseAlpha 的不透明度）+ 这一面的贴花（各用各的不透明度），贴花只留在底图轮廓内；maxT：编辑时预览用，按屏幕上显示的大小画，不用画满 */
@@ -5021,14 +5035,15 @@ function faceCanvas(g,face,baseAlpha,maxT){   /* 底图（按 baseAlpha 的不�
   const x=c.getContext('2d');
   x.globalAlpha=baseAlpha;x.drawImage(m.img,0,0,c.width,c.height);
   x.globalAlpha=1;x.drawImage(L,0,0);
+  holesCut(x,g,c.width,c.height,k);
   return c;
 }
 function applyFaces(g){   /* 把两面的贴图换成最新的；没有贴花的面用回原图 */
-  const m=mats[g.userData.mat];
+  const m=mats[g.userData.mat],ht=holeTex(g);
   ['front','back'].forEach((face,i)=>{
     const mt=g.children[i].material,old=g.userData.ftex[face];
-    /* 底图和贴花分成两张贴图：底图照常（调色只作用在它上面），贴花在着色器里盖上去，不受调色影响 */
-    mt.map=m.tex;const u=adjU(mt);
+    /* 底图和贴花分成两张贴图：底图照常（调色只作用在它上面），贴花在着色器里盖上去，不受调色影响；挖了洞就用挖好洞的底图 */
+    mt.map=ht||m.tex;const u=adjU(mt);
     if(g.userData.faces[face].length){
       const t=new THREE.CanvasTexture(decalLayer(g,face));t.anisotropy=4;g.userData.ftex[face]=t;u.dcMap.value=t;u.dcOn.value=1;
     }else{g.userData.ftex[face]=null;u.dcOn.value=0;}
@@ -5050,7 +5065,7 @@ let spStyle={sc:'#1e1e1e',sw:6,fc:null,st:true,fi:false,fcol:'#ffffff',bd:false,
 function spenUnit(){const m=mats[surf.g.userData.mat];return Math.max(m.w,m.h)/600;}   /* 粗细 1 格 = 底图长边的 1/600 */
 function spenStart(di){   /* di：改哪条已有的路径（-1 是画新的） */
   if(!surf)return;
-  if(surf.mz)mzEnd();   /* 钢笔和马赛克画笔不同时开 */
+  if(surf.mz)mzEnd();if(surf.pc)pcEnd();   /* 钢笔、马赛克画笔、铅笔不同时开 */
   let pts=[],closed=false;
   if(di>=0){   /* 把这条路径的位置、旋转、缩放算进点里，拿出来改 */
     surfSnap();
@@ -5147,7 +5162,7 @@ function spenStyleSet(){   /* 样式栏改了：钢笔开着就改正在画的�
 $('spbm').addEventListener('click',()=>{if(!surf)return;surf.pickBead=!surf.pickBead;spenToUI();});   /* 下一次点左边素材库：不贴上去，而是选成排列的素材 */
 $('sptool').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;penTool=b.dataset.v;if(pen&&pen.sv)pen.tool=penTool;spenUI();});
 $('spok').addEventListener('click',()=>{if(surf&&surf.pen)spenCommit();});
-function closeSurf(){surfPaint.c=null;if(surf.pen)spenEnd();const g=surf.g;surf=null;$('spbar').hidden=true;$('mzbar').hidden=true;$('surf').hidden=true;applyFaces(g);updatePanel();txUI();}
+function closeSurf(){surfPaint.c=null;if(surf.pen)spenEnd();const g=surf.g;surf=null;$('spbar').hidden=true;$('mzbar').hidden=true;$('pcbar').hidden=true;$('surf').hidden=true;applyFaces(g);updatePanel();txUI();}
 function surfSnap(){markDirty();surf.undo.push(JSON.stringify(surf.g.userData.faces));if(surf.undo.length>60)surf.undo.shift();surf.redo=[];}
 function surfUndo(quiet){   /* quiet：动作作废时退回去，不算一步，不留给重做 */
   const s=surf.undo.pop();if(!s)return;
@@ -5193,7 +5208,7 @@ function surfPaint(){
   const x=sv.getContext('2d');x.setTransform(dpr,0,0,dpr,0,0);x.clearRect(0,0,W,H);
   const m=mats[S.g.userData.mat];
   x.save();x.translate(S.cx,S.cy);x.scale(S.z,S.z);x.globalAlpha=0.22;drawDecals(x,surfList(),true);x.restore();   /* 被裁掉的部分淡淡显示 */
-  const T=Math.round(Math.min(1536,Math.max(256,Math.max(m.w,m.h)*S.z*dpr))),key=S.face+'|'+T+'|'+S.g.userData.id+'|'+JSON.stringify(S.g.userData.faces[S.face])+JSON.stringify(S.g.userData.adj||null);
+  const T=Math.round(Math.min(1536,Math.max(256,Math.max(m.w,m.h)*S.z*dpr))),key=S.face+'|'+T+'|'+S.g.userData.id+'|'+JSON.stringify(S.g.userData.faces[S.face])+JSON.stringify(S.g.userData.faces.holes||null)+JSON.stringify(S.g.userData.adj||null);
   if(!surfPaint.c||surfPaint.k!==key){surfPaint.c=faceCanvas(S.g,S.face,1,T);surfPaint.k=key;}   /* 只是平移、缩放视图时贴花没变：用上次画好的，不重画 */
   const bc=surfPaint.c;   /* 编辑时底图按不透明显示，方便看清 */
   x.save();x.translate(S.cx,S.cy);x.scale(S.face==='back'?-1:1,1);
@@ -5214,7 +5229,11 @@ function surfPaint(){
     x.beginPath();x.arc(S.mzp[0],S.mzp[1],Math.max(1,mzStyle.bs*spenUnit()/2*S.z),0,Math.PI*2);
     x.strokeStyle='#1e1e1e';x.lineWidth=1;x.setLineDash(S.mz.tool==='erase'?[4,3]:[]);x.stroke();x.setLineDash([]);
   }
-  spenUI();mzUI();txUI();
+  if(S.pc&&S.pcp){   /* 铅笔、橡皮的圈 */
+    x.beginPath();x.arc(S.pcp[0],S.pcp[1],Math.max(1,pcStyle.w*spenUnit()/2*S.z),0,Math.PI*2);
+    x.strokeStyle='#1e1e1e';x.lineWidth=1;x.setLineDash(pcStyle.tool==='erase'?[4,3]:[]);x.stroke();x.setLineDash([]);
+  }
+  spenUI();mzUI();pcUI();txUI();
   $('stile').setAttribute('aria-pressed',String(S.sel>=0&&!!surfList()[S.sel].tile));
   $('swarp').setAttribute('aria-pressed',String(!!S.warp));
   if(document.activeElement!==$('sden'))$('sden').value=S.sel>=0?Math.round((surfList()[S.sel].den||1)*100):100;
@@ -5228,6 +5247,7 @@ sv.addEventListener('pointerdown',e=>{
   if(!surf)return;
   if(e.button!==0)return;
   sv.setPointerCapture(e.pointerId);
+  if(surf.pc){pcDown(e);return;}
   if(surf.mz){mzDown(e);return;}
   if(surf.pen){
     if(pen.closed&&!pen.edit&&!penHit(e))spenCommit();   /* 闭合了一个形状后点空白：这个定下来，直接开始画下一个 */
@@ -5257,6 +5277,7 @@ sv.addEventListener('pointerdown',e=>{
 });
 sv.addEventListener('pointermove',e=>{
   if(surf&&surf.pan){const P=surf.pan;surf.px=P.px+e.clientX-P.x;surf.py=P.py+e.clientY-P.y;surfDraw();return;}
+  if(surf&&surf.pc){pcMove(e);return;}
   if(surf&&surf.mz){mzMove(e);return;}
   if(surf&&surf.pen){if(pen.drag)penMove(e);return;}
   if(!surf||!surf.drag||surf.sel<0)return;
@@ -5274,14 +5295,14 @@ sv.addEventListener('pointermove',e=>{
   else d.r=D.r0+(Math.atan2(p.y-d.y,p.x-d.x)-D.a0)/RAD;
   surfDraw();
 });
-sv.addEventListener('pointerup',()=>{if(surf){surf.drag=null;surf.pan=null;}if(surf&&surf.mz)mzUp();if(surf&&surf.pen){pen.drag=null;surfDraw();}});
+sv.addEventListener('pointerup',()=>{if(surf){surf.drag=null;surf.pan=null;}if(surf&&surf.pc)pcUp();if(surf&&surf.mz)mzUp();if(surf&&surf.pen){pen.drag=null;surfDraw();}});
 sv.addEventListener('dblclick',e=>{   /* 钢笔时：双击点切换直角/曲线；平时：双击一条路径进去改它 */
   if(!surf)return;
   if(surf.pen){penDbl(e);return;}
   const L=surfList();
   if(surf.sel>=0&&L[surf.sel].text){$('txt').focus();$('txt').select();return;}   /* 双击文字贴花：去改字 */if(surf.sel>=0&&L[surf.sel].path)spenStart(surf.sel);
 });
-sv.addEventListener('pointercancel',()=>{if(surf){surf.drag=null;surf.pan=null;}if(surf&&surf.mz)mzUp();});
+sv.addEventListener('pointercancel',()=>{if(surf){surf.drag=null;surf.pan=null;}if(surf&&surf.pc)pcUp();if(surf&&surf.mz)mzUp();});
 sv.addEventListener('pointerleave',()=>{if(surf&&surf.mz&&!surf.mzd){surf.mzp=null;surfSoon();}});
 /* ---------- 马赛克画笔 ----------
    每一笔是一张“马赛克贴花”：{mz:{mode 'px' 像素化 | 'tile' 瓷砖, cell 格子大小, gap 缝（格子的百分比）, gc 缝的颜色, fe 柔边（画笔半径的倍数）,
@@ -5328,7 +5349,7 @@ function mzLayer(src,d,W,H,k,face){   /* src：下面的东西画好的图；返
   return P;
 }
 function surfSoon(){if(surfSoon.q)return;surfSoon.q=requestAnimationFrame(()=>{surfSoon.q=0;if(surf)surfDraw();});}   /* 画的时候一帧最多重画一次 */
-function mzStart(){if(!surf)return;if(surf.pen)spenEnd();surf.mz={tool:'brush'};surf.sel=-1;surfDraw();}
+function mzStart(){if(!surf)return;if(surf.pen)spenEnd();if(surf.pc)pcEnd();surf.mz={tool:'brush'};surf.sel=-1;surfDraw();}
 function mzEnd(){if(!surf||!surf.mz)return;if(surf.mzd)mzUp();surf.mz=null;surf.mzp=null;surfDraw();}
 function mzLocal(d,x,y){const a=d.r*RAD,c=Math.cos(a),s=Math.sin(a),dx=x-d.x,dy=y-d.y;return[(dx*c+dy*s)/(d.s*d.f),(-dx*s+dy*c)/d.s];}   /* 表面坐标 → 贴花自己的坐标 */
 function mzDown(e){
@@ -5383,6 +5404,94 @@ function mzSet(){   /* 样式栏改了：记下来给下一笔用；没开画笔
 $('mzmode').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;press('mzmode',b.dataset.v);mzSet();});
 $('mztool').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!surf||!surf.mz)return;surf.mz.tool=b.dataset.v;surfDraw();});
 $('mzok').addEventListener('click',()=>mzEnd());
+/* ---------- 表面铅笔和橡皮 ----------
+   铅笔：画在一张“铅笔贴花”上 {pc:{st 笔画}, x:0,y:0,r:0,s:1,f:1,o:1}，坐标和这一面的贴花一样。打开铅笔后，接着画的笔画都进最上面那张铅笔贴花；
+     上面又加了别的贴花，再画就是新的一张。每一笔 {c 颜色, w 半径, o 不透明度, g 铅笔质感, pz 压感, p [[x,y,压力]...]}，同一笔叠着画不会变深。
+   橡皮两种：擦铅笔（只擦这一面的铅笔线，素材和贴花不动）；擦素材（擦过的地方整块变透明，两面都穿透，像挖了个洞）。
+     擦素材的笔画存在 faces.holes 里，坐标按正面算（在背面擦时左右换过来）；不会真的改素材的图，撤销就回来。 */
+let pcStyle={tool:'draw',et:'pc',c:'#1e1e1e',w:6,o:100,pz:true,gr:true};
+const pcCache=new WeakMap();let pcTmp=null,pcOut=null,pcGrainC=null;
+const mkCv=(W,H)=>{const c=document.createElement('canvas');c.width=W;c.height=H;return c;};
+function pcGrain(x){   /* 铅笔质感：一块随机深浅的颗粒，铺满后只留笔画的地方 */
+  if(!pcGrainC){pcGrainC=mkCv(96,96);const g=pcGrainC.getContext('2d'),im=g.createImageData(96,96);for(let i=3;i<im.data.length;i+=4)im.data[i]=Math.random()<0.5?255:Math.round(50+Math.random()*150);g.putImageData(im,0,0);}
+  return x.createPattern(pcGrainC,'repeat');
+}
+function pcStroke(x,s){   /* 在已经变换好（这一面的坐标，y 向上）的画布上画一笔；压感时每一小段按压力变粗细 */
+  const P=s.p,f=pr=>s.pz?0.2+0.8*(pr==null?0.5:pr):1;
+  x.lineCap=x.lineJoin='round';
+  if(P.length===1){x.beginPath();x.arc(P[0][0],-P[0][1],s.w*f(P[0][2]),0,Math.PI*2);x.fill();return;}
+  if(!s.pz){x.lineWidth=2*s.w;x.beginPath();P.forEach(([a,b],i)=>i?x.lineTo(a,-b):x.moveTo(a,-b));x.stroke();return;}
+  for(let i=1;i<P.length;i++){x.lineWidth=2*s.w*f((P[i-1][2]+P[i][2])/2);x.beginPath();x.moveTo(P[i-1][0],-P[i-1][1]);x.lineTo(P[i][0],-P[i][1]);x.stroke();}
+}
+function pcApply(cv,s,W,H,k,face){   /* 把一笔画进铅笔贴花自己的画布 */
+  const x=cv.getContext('2d'),tr=c=>{c.setTransform(1,0,0,1,0,0);c.translate(W/2,H/2);c.scale(face==='back'?-k:k,k);};
+  if(s.e){x.save();tr(x);x.globalCompositeOperation='destination-out';x.strokeStyle=x.fillStyle='#000';pcStroke(x,s);x.restore();return;}
+  if(!pcTmp||pcTmp.width!==W||pcTmp.height!==H)pcTmp=mkCv(W,H);
+  const t=pcTmp.getContext('2d');t.setTransform(1,0,0,1,0,0);t.globalCompositeOperation='source-over';t.clearRect(0,0,W,H);
+  t.save();tr(t);t.strokeStyle=t.fillStyle=s.c;pcStroke(t,s);t.restore();
+  if(s.g){t.globalCompositeOperation='destination-in';t.fillStyle=pcGrain(t);t.fillRect(0,0,W,H);t.globalCompositeOperation='source-over';}
+  x.save();x.setTransform(1,0,0,1,0,0);x.globalAlpha=s.o;x.drawImage(pcTmp,0,0);x.restore();   /* 整笔一起按不透明度画上去，自己叠着的地方不会变深 */
+}
+function pcLayer(d,W,H,k,face){   /* 一张铅笔贴花画好的样子：画好的笔画记着不重画，只重画最后一笔（正在画的那笔） */
+  const st=d.pc.st,key=W+'|'+H+'|'+k+'|'+face;let C=pcCache.get(d);
+  if(!C||C.key!==key||C.n>st.length-1){C={key,n:0,cv:mkCv(W,H)};pcCache.set(d,C);}
+  while(C.n<st.length-1){pcApply(C.cv,st[C.n],W,H,k,face);C.n++;}
+  if(!pcOut||pcOut.width!==W||pcOut.height!==H)pcOut=mkCv(W,H);
+  const o=pcOut.getContext('2d');o.setTransform(1,0,0,1,0,0);o.globalCompositeOperation='source-over';o.clearRect(0,0,W,H);o.drawImage(C.cv,0,0);
+  if(st.length)pcApply(pcOut,st[st.length-1],W,H,k,face);
+  return pcOut;
+}
+function holesCut(x,g,W,H,k){   /* 擦素材：把擦过的地方挖成透明（坐标按正面算，画布是底图的方向） */
+  const L=g.userData.faces.holes;if(!L||!L.length)return;
+  x.save();x.setTransform(1,0,0,1,0,0);x.translate(W/2,H/2);x.scale(k,k);x.globalCompositeOperation='destination-out';x.strokeStyle=x.fillStyle='#000';
+  L.forEach(s=>pcStroke(x,s));x.restore();
+}
+function holeTex(g){   /* 有挖洞时，这张素材用自己的一份底图（挖好洞的）；没有就用回共用的 */
+  if(g.userData.htex){g.userData.htex.dispose();g.userData.htex=null;}
+  const L=g.userData.faces.holes;if(!L||!L.length)return null;
+  const m=mats[g.userData.mat],T=Math.min(2048,Math.max(m.img.naturalWidth,m.img.naturalHeight)),k=T/Math.max(m.w,m.h),c=mkCv(Math.round(m.w*k),Math.round(m.h*k));
+  const x=c.getContext('2d');x.drawImage(m.img,0,0,c.width,c.height);holesCut(x,g,c.width,c.height,k);
+  const t=new THREE.CanvasTexture(c);['flipY','encoding','anisotropy','minFilter','magFilter','wrapS','wrapT','generateMipmaps','premultiplyAlpha'].forEach(p=>{if(p in m.tex)t[p]=m.tex[p];});
+  t.needsUpdate=true;g.userData.htex=t;return t;
+}
+const hasSurf=g=>!!(g.userData.faces.front.length||g.userData.faces.back.length||(g.userData.faces.holes&&g.userData.faces.holes.length));
+function pcStart(){if(!surf)return;if(surf.pen)spenEnd();if(surf.mz)mzEnd();surf.pc={};surf.sel=-1;surfDraw();}
+function pcEnd(){if(!surf||!surf.pc)return;if(surf.pcd)pcUp();surf.pc=null;surf.pcp=null;surfDraw();}
+function pcDown(e){
+  const p=surfPt(e),u=spenUnit(),w=Math.max(0.3,pcStyle.w*u/2),pr=e.pointerType==='pen'&&e.pressure>0?e.pressure:0.5,R=v=>Math.round(v*100)/100;
+  surf.pcp=[p.sx,p.sy];surfSnap();
+  const F=surf.g.userData.faces,L=surfList();
+  if(pcStyle.tool==='draw'){
+    let d=L[L.length-1];if(!d||!d.pc){d={pc:{st:[]},x:0,y:0,r:0,s:1,f:1,o:1,tile:false};L.push(d);}   /* 最上面不是铅笔贴花：新开一张 */
+    const s={c:pcStyle.c,w:R(w),o:pcStyle.o/100,g:pcStyle.gr?1:0,pz:pcStyle.pz?1:0,p:[[R(p.x),R(p.y),R(pr)]]};d.pc.st.push(s);surf.pcd=[[s,1]];
+  }else if(pcStyle.et==='pc'){
+    surf.pcd=L.filter(d=>d.pc).map(d=>{const s={e:1,w:R(w),pz:pcStyle.pz?1:0,p:[[R(p.x),R(p.y),R(pr)]]};d.pc.st.push(s);return[s,1];});
+  }else{
+    const sx=surf.face==='back'?-1:1,s={w:R(w),pz:pcStyle.pz?1:0,p:[[R(p.x*sx),R(p.y),R(pr)]]};(F.holes||(F.holes=[])).push(s);surf.pcd=[[s,sx]];
+  }
+  surfSoon();
+}
+function pcMove(e){
+  const p=surfPt(e);surf.pcp=[p.sx,p.sy];
+  if(surf.pcd){
+    const pr=e.pointerType==='pen'&&e.pressure>0?e.pressure:0.5,R=v=>Math.round(v*100)/100;
+    surf.pcd.forEach(([s,sx])=>{const l=s.p[s.p.length-1],x=p.x*sx;if(Math.hypot(x-l[0],p.y-l[1])>s.w*0.12)s.p.push([R(x),R(p.y),R(pr)]);});
+  }
+  surfSoon();
+}
+function pcUp(){if(!surf.pcd)return;surf.pcd=null;surfDraw();}
+function pcUI(){
+  const on=!!(surf&&surf.pc);$('spcb').setAttribute('aria-pressed',String(on));$('pcbar').hidden=!on;if(!on)return;
+  {const b=$('sbar');$('pcbar').style.top=(b.offsetTop+b.offsetHeight+6)+'px';}
+  press('pctool',pcStyle.tool);press('pcet',pcStyle.et);$('pcet').style.display=pcStyle.tool==='erase'?'':'none';
+  $('shint').hidden=false;$('shint').textContent='铅笔：在表面上画 ｜ 橡皮“擦铅笔”只擦铅笔线，“擦素材”把擦过的地方变透明（两面都穿透）｜ 两指捏合缩放、拖动平移 ｜ 撤销一笔一笔退 ｜ “完成铅笔”收起';
+}
+function pcSet(){pcStyle=Object.assign(pcStyle,{c:$('pcc').value,w:+$('pcw').value,o:+$('pco').value,pz:$('pcpz').checked,gr:$('pcgr').checked});}
+['pcc','pcw','pco','pcpz','pcgr'].forEach(id=>$(id).addEventListener('input',pcSet));
+$('pctool').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;pcStyle.tool=b.dataset.v;pcUI();});
+$('pcet').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;pcStyle.et=b.dataset.v;pcUI();});
+$('pcok').addEventListener('click',()=>pcEnd());
+
 function surfZoom(e,k){   /* 视图放大缩小，两指中间那一点不动；最多放大到 60 倍 */
   const r=sv.getBoundingClientRect(),sx=e.clientX-r.left,sy=e.clientY-r.top,S=surf;
   const vz=Math.max(0.3,Math.min(60,S.vz*k)),f=vz/S.vz;if(f===1)return;
@@ -5427,6 +5536,7 @@ function surfAct(a){
   if(a==='fit'){surfFit();return;}
   if(a==='warp'){surf.warp=!surf.warp;surfDraw();return;}
   if(a==='mosaic'){if(surf.mz)mzEnd();else mzStart();return;}
+  if(a==='pencil'){if(surf.pc)pcEnd();else pcStart();return;}
   if(a==='pen'){if(surf.pen)spenEnd();else spenStart(-1);return;}
   if(a==='text'){   /* 加一段文字贴花，放在中间，直接打字 */
     if(surf.pen)spenEnd();
@@ -5818,6 +5928,7 @@ function cmd(c){
   if(mwEdit&&(c==='done'||c==='cancel')){if(c==='done')finishMW();else cancelMW();return;}
   if(surf){
     if(surf.mz&&c==='cancel'){mzEnd();return;}
+    if(surf.pc&&c==='cancel'){pcEnd();return;}
     if(c==='dup'){if(surfCopy())surfPaste(false);}
     else if(c==='done'||c==='cancel')closeSurf();
     else if(c==='del')surfAct('del');
@@ -6002,6 +6113,7 @@ const HELP=[
  ['编辑表面','平铺','选中贴花打开“平铺”，铺满整个表面，可以调密度、随机方向、随机翻面，做印花布料。'],
  ['编辑表面','字体','字体可以选 iPad 自带的几种，也可以“导入字体文件”（.ttf .otf .woff，从“文件”里选），导入的字体会存进作品。'],
  ['编辑表面','文字','点“文字”加一段文字，字体、字号、颜色、渐变、描边、阴影、竖排、弧形在文字面板里改。也可以在素材抽屉最下面“新建文字”，做成单独的一张素材。'],
+ ['编辑表面','铅笔和橡皮','点“铅笔”，用 Pencil 在表面上画：可以调颜色、粗细、不透明度，“压感”按重变粗、按轻变细，“铅笔质感”让线条带颗粒。“橡皮”有两种：“擦铅笔”只擦铅笔线；“擦素材”把擦过的地方变透明，两面都穿透，像挖了个洞（不改原图，可以撤销）。撤销一笔一笔退，“完成铅笔”收起。'],
  ['编辑表面','马赛克','点“马赛克”，用 Pencil 刷。像素化或瓷砖两种，橡皮擦掉，可以调画笔大小、格子大小、柔边。'],
  ['编辑表面','钢笔（画线和形状）','点“钢笔”，用 Pencil 点出路径，可以描边、填充，也可以沿路径排列素材（水钻、珍珠）或沿路径排字。'],
  ['抠图和变形','钢笔抠图','选中素材，“编辑 ▾”里点“钢笔抠图”，会进 2D。用 Pencil 点：点一下是直角点，按住拖是曲线点；点第一个点闭合。“抠出新素材”保留原图，“剪下来”从原图上剪掉。抠的是你现在看到的样子，变形过的也可以。'],
@@ -6025,7 +6137,7 @@ const HELP=[
  ['文件和备份','新作品','“文件 ▾ → 新作品”：清空场景开始新的。'],
  ['文件和备份','App 存了什么','只存素材库（素材、分类、抽屉、搭配）和几项设置。打开 App 时会自动检查，系统没清掉的旧数据多了就自动整理掉。“文件 ▾”里能看到 App 占了多少空间。'],
  ['录像和动画','延时录像','录的是画面正中的正方形（屏幕上的虚线框，框外稍暗），1080×1080。打开 App 就自动在录：场景有变化时存一帧，最多每 3 秒一帧（“录像 ▾”里可以改成 1 秒或 10 秒），最多留 1200 帧，超过就隔一帧删一帧，整个过程都在、只是更快。可以跟随你的视角或用固定机位，导出 30 秒或全长视频。“停止录延时”会记住，下次打开也不录。要删掉一段、只留一段或加速，用“剪辑延时录像”。'],
- ['录像和动画','剪辑延时录像','“录像 ▾ → 剪辑延时录像…”全屏打开，像 Premiere：先切，再删。手指左右拉时间轴找画面，黄线（播放头）固定在正中；最上面的全貌条显示整段录像，点或拖它直接跳过去；时间轴上方有时间刻度；点“✂ 在这里切”在黄线处切一刀；点一段选中它（白框，可以选好几段），“删除选中的段”删掉，后面的自动接上；“选中的段加速 ×2”隔一帧留一帧。“上一刀、下一刀”跳到切点，“一帧”逐帧走，“播放”从黄线往后放。两根手指捏合时间轴放大缩小，放到最大一格就是一帧。可以撤销、重做，点“完成”才算数。'],
+ ['录像和动画','剪辑延时录像','“录像 ▾ → 剪辑延时录像…”全屏打开，像 Premiere：先切，再删。手指左右拉时间轴找画面，黄线（播放头）固定在正中；最上面的全貌条显示整段录像，点或拖它直接跳过去；时间轴上方有时间刻度；点“✂ 在这里切”在黄线处切一刀；点一段选中它（白框，可以选好几段），“删除选中的段”删掉，后面的自动接上；“选中的段加速”按选的倍数（×1.5 到 ×16）抽帧；顶上显示剪完的总时长。“上一刀、下一刀”跳到切点，“一帧”逐帧走，“播放”从黄线往后放。两根手指捏合时间轴放大缩小，放到最大一格就是一帧。可以撤销、重做，点“完成”才算数。'],
  ['录像和动画','旋转动画','“录像 ▾ → 旋转动画”：镜头转一圈，或在几个记下的视角之间平滑过渡，导出 MP4。'],
 ];
 (function(){
@@ -6133,11 +6245,12 @@ function tlClip(){
   const frame=i=>{const[k,j]=segAt(i);return segs[k]&&segs[k][j];};
   const starts=()=>{const r=[];let o=0;segs.forEach(s=>{r.push(o);o+=s.length;});return r;};
   const sec=n=>(n/TLFPS).toFixed(1)+'s';
+  const mmss=n=>{const t=n/TLFPS,m=Math.floor(t/60);return m+':'+(t-m*60).toFixed(1).padStart(4,'0');};   /* 分:秒 */
   const V=el('div','');V.id='clipv';
-  V.innerHTML='<div class="cvh"><b>剪辑延时录像</b><span id="cvinfo"></span><button class="b" type="button" data-v="cancel">取消</button><button class="b go" type="button" data-v="done">完成</button></div>'+
+  V.innerHTML='<div class="cvh"><b>剪辑延时录像</b><b id="cvdur"></b><span id="cvinfo"></span><button class="b" type="button" data-v="cancel">取消</button><button class="b go" type="button" data-v="done">完成</button></div>'+
     '<img id="cvimg" alt="预览">'+
     '<div class="cvt"><button class="b" data-v="prev" type="button">⏮ 上一刀</button><button class="b" data-v="back" type="button">◀ 一帧</button><button class="b go" data-v="play" type="button">▶ 播放</button><button class="b" data-v="fwd" type="button">一帧 ▶</button><button class="b" data-v="next" type="button">下一刀 ⏭</button>'+
-    '<span class="sp"></span><button class="b" data-v="cut" type="button">✂ 在这里切</button><button class="b danger" data-v="del" type="button">删除选中的段</button><button class="b" data-v="fast" type="button">选中的段加速 ×2</button><button class="b" data-v="undo" type="button">撤销</button><button class="b" data-v="redo" type="button">重做</button>'+
+    '<span class="sp"></span><button class="b" data-v="cut" type="button">✂ 在这里切</button><button class="b danger" data-v="del" type="button">删除选中的段</button><select class="b" id="cvsp" aria-label="加速倍数"><option value="1.5">×1.5</option><option value="2" selected>×2</option><option value="3">×3</option><option value="4">×4</option><option value="6">×6</option><option value="8">×8</option><option value="16">×16</option></select><button class="b" data-v="fast" type="button">选中的段加速</button><button class="b" data-v="undo" type="button">撤销</button><button class="b" data-v="redo" type="button">重做</button>'+
     '<span class="sp"></span><button class="b" data-v="zin" type="button">放大</button><button class="b" data-v="zout" type="button">缩小</button><button class="b" data-v="zall" type="button">看全部</button></div>'+
     '<canvas id="cvov"></canvas><canvas id="cvbar"></canvas><p class="sh">手指左右拉时间轴找画面，黄线停在哪里就是哪一帧；点“✂ 在这里切”切一刀；点不要的段（白框，可以选好几段）再点“删除选中的段”，后面的自动接上。最上面的全貌条可以直接点、拖着跳。两根手指捏合时间轴放大缩小。</p>';
   document.body.appendChild(V);
@@ -6196,7 +6309,8 @@ function tlClip(){
     cur=Math.max(0,Math.min(n-1,Math.round(cur)));clampSpan();
     if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(frame(cur));img.src=url;
     const[k,j]=segAt(cur);
-    info.textContent='第 '+(cur+1)+' / '+n+' 帧 · '+sec(cur)+' / '+sec(n)+' · 第 '+(k+1)+' 段第 '+(j+1)+' 帧 · 共 '+segs.length+' 段 · 选中 '+sel.size+' 段';
+    V.querySelector('#cvdur').textContent='总时长 '+mmss(n)+(n!==TL.frames.length?'（原来 '+mmss(TL.frames.length)+'）':'');
+    info.textContent='现在 '+mmss(cur)+' · 第 '+(cur+1)+' / '+n+' 帧 · 第 '+(k+1)+' 段第 '+(j+1)+' 帧 · 共 '+segs.length+' 段 · 选中 '+sel.size+' 段';
     V.querySelector('[data-v=del]').disabled=V.querySelector('[data-v=fast]').disabled=!sel.size;
     V.querySelector('[data-v=undo]').disabled=!hist.length;V.querySelector('[data-v=redo]').disabled=!fut.length;
     draw();
@@ -6231,7 +6345,10 @@ function tlClip(){
       if(sel.size===segs.length&&!confirm('这样会把所有帧都删掉，确定吗？'))return;
       keep();const at=starts()[Math.min(...sel)];segs=segs.filter((s,k)=>!sel.has(k));sel=new Set();cur=Math.min(at,Math.max(0,total()-1));show();
     }
-    else if(v==='fast'){keep();segs=segs.map((s,k)=>sel.has(k)?s.filter((f,i)=>i%2===0):s);show();}
+    else if(v==='fast'){   /* 按选的倍数抽帧：×1.5 是每 1.5 帧留 1 帧，以此类推 */
+      const m=+V.querySelector('#cvsp').value||2;keep();
+      segs=segs.map((s,k)=>{if(!sel.has(k))return s;const n2=Math.max(1,Math.round(s.length/m));return Array.from({length:n2},(_,j)=>s[Math.min(s.length-1,Math.floor(j*m))]);});show();
+    }
     else if(v==='undo'){if(!hist.length)return;fut.push([segs,sel,cur]);[segs,sel,cur]=hist.pop();show();}
     else if(v==='redo'){if(!fut.length)return;hist.push([segs,sel,cur]);[segs,sel,cur]=fut.pop();show();}
     else if(v==='zin'){span=Math.round(span/2);show();}else if(v==='zout'){span=span*2;show();}else if(v==='zall'){span=total();show();}
@@ -6243,7 +6360,7 @@ function tlClip(){
     else drag={x:e.clientX,c:cur,t:performance.now(),moved:false};});
   bar.addEventListener('pointermove',e=>{if(!P.has(e.pointerId))return;P.set(e.pointerId,e.clientX);
     if(pin&&P.size===2){const[x1,x2]=[...P.values()];span=Math.round(pin.s*pin.d/(Math.abs(x1-x2)||1));show();}
-    else if(drag){const dx=e.clientX-drag.x;if(Math.abs(dx)>6)drag.moved=true;if(drag.moved){cur=drag.c-dx/W()*span;show();}}});
+    else if(drag){const dx=e.clientX-drag.x;if(Math.abs(dx)>6)drag.moved=true;if(drag.moved){cur=drag.c+dx/W()*span;show();}   /* 往右拉往后走，往左拉往回走 */}});
   const up=e=>{
     if(drag&&!drag.moved&&e.type==='pointerup'&&performance.now()-drag.t<400){   /* 点一下：选中或取消手指下面那一段 */
       const r=bar.getBoundingClientRect(),f=Math.floor(v0()+(e.clientX-r.left)/W()*span);
@@ -6716,7 +6833,7 @@ pinchOn(sv,{
   cancel(){if(!surf)return;if(surf.drag&&surf.drag.snapped)surfUndo(true);surf.drag=null;surf.pan=null;if(surf.mzd){mzUp();surfUndo(true);}if(pen&&pen.drag)pen.drag=null;surfDraw();},
   zoom:(x,y,k)=>surf&&surfZoom({clientX:x,clientY:y},k),
   pan(dx,dy){if(!surf)return;surf.px+=dx;surf.py+=dy;surfDraw();},
-  navOnly:e=>!!surf&&(!!surf.pen||!!surf.mz)&&fingerNav(e)
+  navOnly:e=>!!surf&&(!!surf.pen||!!surf.mz||!!surf.pc)&&fingerNav(e)
 });
 pinchOn(amv,{
   cancel(){if(amE&&amE.drag){if(amE.drag.make||amE.drag.lasso)undo();amE.drag=null;amDraw();}},
