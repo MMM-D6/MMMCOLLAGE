@@ -417,6 +417,8 @@ body.touch #help{width:420px;font-size:13px;max-height:calc(100% - 96px)}   /* �
     <button class="b" id="fexp" type="button">导出到文件（.collage）</button>
     <button class="b" id="fopen" type="button">从文件打开（.collage）</button>
     <button class="b" id="fbk" type="button" hidden>恢复自动备份</button>
+    <button class="b danger" id="fbkdel" type="button" hidden>删掉自动备份（腾空间）</button>
+    <span id="fspace" style="font-size:11px;color:var(--muted)"></span>
     <button class="b" id="helpb" type="button" aria-pressed="false">操作说明</button>
   </div></details>
   <span id="fileinfo">未保存</span>
@@ -1652,16 +1654,22 @@ async function trimThumb(file){
   return URL.createObjectURL(b);
 }
 /* 记住绑定的文件夹（存在浏览器里），下次打开点一下就能重新连上 */
-function idb(mode,fn,store){   /* store：'kv'（默认，零散的设置）或 'lib'（内置素材库） */
-  store=store||'kv';
-  return new Promise((res,rej)=>{
+let _db=null;   /* 整个 App 只开一个数据库连接。以前每存一次就新开一个、从不关，iPad 上会越积越多，旧数据清不掉 */
+function dbOpen(){
+  if(_db)return _db;
+  _db=new Promise((res,rej)=>{
     const q=indexedDB.open('collage3d',2);
     q.onupgradeneeded=()=>{const d=q.result;if(!d.objectStoreNames.contains('kv'))d.createObjectStore('kv');if(!d.objectStoreNames.contains('lib'))d.createObjectStore('lib',{keyPath:'id',autoIncrement:true});};
-    q.onerror=()=>rej(q.error);
-    q.onsuccess=()=>{
-      try{const r=fn(q.result.transaction(store,mode).objectStore(store));r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);}
-      catch(err){rej(err);}
-    };
+    q.onerror=()=>{_db=null;rej(q.error);};
+    q.onsuccess=()=>{const d=q.result;d.onclose=()=>{_db=null;};d.onversionchange=()=>{d.close();_db=null;};res(d);};
+  });
+  return _db;
+}
+async function idb(mode,fn,store){   /* store：'kv'（默认，零散的设置）或 'lib'（内置素材库） */
+  const d=await dbOpen();
+  return new Promise((res,rej)=>{
+    try{const t=d.transaction(store||'kv',mode),r=fn(t.objectStore(store||'kv'));let v;r.onsuccess=()=>{v=r.result;};r.onerror=()=>rej(r.error);t.oncomplete=()=>res(v);t.onabort=()=>rej(t.error||r.error);}
+    catch(err){_db=null;rej(err);}   /* 连接断了：下次重新开 */
   });
 }
 $('file').removeAttribute('accept');   /* iPad 认不得 .procreate、.glb，限制了就选不中 */
@@ -6347,7 +6355,11 @@ async function workSave(name,id){
   }catch(err){
     console.error('保存失败',err);fileInfo();
     const why=err.matName?'素材“'+err.matName+'”的图读不到':((err.name||'')+' '+(err.message||'')).trim();
-    sheetOpen('保存失败',B=>{B.append(el('p','err','在“'+step+'”这一步失败：'+why),el('p','','请把这个框截图发给我。场景还在，先别关 App。'));},'好',()=>true);
+    const full=step==='写进 App'&&/Unknown|Quota/i.test(err.name||'');   /* iPad 说存不进：多半是空间满了 */
+    sheetOpen('保存失败',B=>{
+      B.append(el('p','err','在“'+step+'”这一步失败：'+why));
+      B.append(el('p','',full?'App 的空间满了。可以先删掉自动备份（它可能很大）再存一次；现在场景里的东西不受影响，先别关 App。':'请把这个框截图发给我。场景还在，先别关 App。'));
+    },full?'删掉自动备份，再存一次':'好',async()=>{if(full){try{await bkDel();}catch(e){}sheetClose();workSave(name,id);return false;}return true;});
   }
 }
 async function workPutBlob(id,blob){   /* 先按原样存；iPad 有时存不进 Blob，就换成原始字节再存 */
@@ -6465,6 +6477,10 @@ async function openWork(){
   }catch(err){$('fileinfo').textContent='打开失败：'+(err.message||'文件可能已损坏');}
 }
 $('fsave').addEventListener('click',saveWork);
+$('fgal').closest('details').addEventListener('toggle',async e=>{   /* 打开“文件 ▾”时显示 App 占了多少空间 */
+  if(!e.target.open||!(navigator.storage&&navigator.storage.estimate))return;
+  try{const{usage}=await navigator.storage.estimate();$('fspace').textContent='App 占用空间：'+(usage>=1073741824?(usage/1073741824).toFixed(1)+' GB':Math.round(usage/1048576)+' MB');}catch(err){}
+});
 $('fsaveas').addEventListener('click',saveAsNew);
 $('fgal').addEventListener('click',gallery);
 $('fnew').addEventListener('click',newWork);
@@ -6610,7 +6626,7 @@ async function backupNow(){
 }
 async function bkUI(){
   try{
-    const r=await idb('readonly',st=>st.get('backup'));$('fbk').hidden=!r;
+    const r=await idb('readonly',st=>st.get('backup'));$('fbk').hidden=!r;$('fbkdel').hidden=!r;
     if(r){const d=new Date(r.t);$('fbk').textContent='恢复自动备份（'+(d.getMonth()+1)+'月'+d.getDate()+'日 '+d.toTimeString().slice(0,5)+(r.name?'，'+r.name:'')+'）';}
   }catch(err){}
 }
@@ -6623,6 +6639,8 @@ $('fbk').addEventListener('click',async()=>{
     await readWork(r.blob);fileName=r.name||'';workId=r.wid||null;dirty=true;savedAt='';fileInfo();
   }catch(err){$('fileinfo').textContent='自动备份读不出来';}
 });
+async function bkDel(){await idb('readwrite',st=>st.delete('backup'));bkUI();}
+$('fbkdel').addEventListener('click',async()=>{if(!confirm('删掉自动备份？现在场景里的东西不受影响。'))return;try{await bkDel();$('fileinfo').textContent='自动备份删掉了';}catch(err){$('fileinfo').textContent='没删成：'+err.name;}});
 bkUI();
 /* ---------- 装到主屏幕（网页 App）：放在网上打开时才启用，电脑上直接双击打开文件不受影响 ---------- */
 if(/^https?:$/.test(location.protocol)){
