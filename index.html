@@ -124,13 +124,8 @@ aside p{margin:0;color:var(--muted);font-size:11px}
 #sheetb .sh{font-size:11px;color:var(--muted);margin-top:4px}
 #sheetb .chips{display:flex;flex-wrap:wrap;gap:6px}
 #sheetb .err{color:#b3261e}
-.tlimg{width:100%;aspect-ratio:16/9;object-fit:contain;background:#000;border-radius:6px}
-.wks{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px}
-.wk{display:flex;flex-direction:column;gap:3px;border:1px solid var(--line);border-radius:8px;padding:6px;font-size:12px}
-.wk.on{border-color:var(--ink)}
-.wk img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:5px;background:var(--bench)}
-.wk span{color:var(--muted);font-size:11px}
-.wkr{display:flex;gap:4px}.wkr .b{flex:1;padding:6px 0}
+.tlimg{width:100%;aspect-ratio:16/9;max-height:42vh;object-fit:contain;background:#000;border-radius:6px}
+.tlbar{width:100%;height:64px;border-radius:6px;touch-action:none;display:block}
 #sheetb label.f{display:grid;grid-template-columns:44px 1fr;align-items:center;gap:8px;font-size:12px}
 #sheetb input:not([type=checkbox]),#sheetb select{font:inherit;font-size:13px;border:1px solid var(--line);border-radius:6px;padding:6px 8px;background:#fff;min-width:0}
 .pcprev{width:100%;max-height:260px;object-fit:contain;border:1px solid var(--line);border-radius:6px;background:#fff}
@@ -416,15 +411,9 @@ body.touch #help{width:420px;font-size:13px;max-height:calc(100% - 96px)}   /* �
     <button class="b" id="rotopen" type="button">旋转动画…</button>
   </div></details>
   <details class="dd r" data-close><summary class="b">文件 ▾</summary><div class="ddp">
-    <button class="b" id="fgal" type="button">作品库</button>
-    <button class="b" id="fsave" type="button">保存</button>
-    <button class="b" id="fsaveas" type="button">存成新作品</button>
+    <button class="b" id="fopen" type="button">打开（从文件夹）</button>
+    <button class="b" id="fsave" type="button">保存（存到文件夹）</button>
     <button class="b" id="fnew" type="button">新作品</button>
-    <button class="b" id="fexp" type="button">导出到文件（.collage）</button>
-    <button class="b" id="fopen" type="button">从文件打开（.collage）</button>
-    <button class="b" id="fbk" type="button" hidden>恢复自动备份</button>
-    <button class="b danger" id="fbkdel" type="button" hidden>删掉自动备份（腾空间）</button>
-    <button class="b" id="fspaceb" type="button">空间明细、整理空间</button>
     <span id="fspace" style="font-size:11px;color:var(--muted)"></span>
     <button class="b" id="helpb" type="button" aria-pressed="false">操作说明</button>
   </div></details>
@@ -6012,12 +6001,12 @@ const HELP=[
  ['场景和图层','场景抽屉','列出场景里所有素材，从前到后。点一行选中，再点一次取消；拖动排前后；眼睛是显示隐藏，锁是锁定；双击名字改名。'],
  ['场景和图层','整理按钮','按前后排序、一键整理（整体居中落地）、压紧层次、组合、解组、合并选中。'],
  ['场景和图层','多选','点下方“多选”（变黑是开着），再点场景里的素材或场景抽屉里的行，一张张加选或减选，选好可以一起拖、组合、合并。用完再点一下关掉。'],
- ['文件和备份','作品库','“文件 ▾ → 作品库”：存过的作品都在这里，有缩略图和日期，最近存的在最前。点缩略图打开；下面可以改名、导出、删除。作品存在 App 里，不经过“文件”。'],
- ['文件和备份','保存','“文件 ▾ → 保存”：第一次会问名字，存进作品库；之后再点就直接存回同一个作品。“存成新作品”另存一份。'],
- ['文件和备份','新作品','“文件 ▾ → 新作品”：清空场景开始新的，下次保存会问名字。'],
- ['文件和备份','导出、从文件打开','要备份或传到电脑：“导出到文件”，点“存到文件”，在弹出的面板里选“存储到文件”。.collage 文件里有素材、字体、视角。“从文件打开”读回来，保存时会存进作品库。'],
- ['文件和备份','自动备份','每隔一会儿、切到别的 App 时，自动在 App 里备份一份。“文件 ▾ → 恢复自动备份”找回。'],
+ ['文件和备份','保存','“文件 ▾ → 保存（存到文件夹）”：起个名字，点“存到文件”，在弹出的面板里选“存储到文件”，再选文件夹。作品是 .collage 文件，素材、字体、视角、延时录像都在里面。App 自己不留作品，没存到文件夹的改动，关掉 App 就没了。'],
+ ['文件和备份','打开','“文件 ▾ → 打开（从文件夹）”，在“文件”里选 .collage 作品。'],
+ ['文件和备份','新作品','“文件 ▾ → 新作品”：清空场景开始新的。'],
+ ['文件和备份','App 存了什么','只存素材库（素材、分类、抽屉、搭配）和几项设置。打开 App 时会自动检查，系统没清掉的旧数据多了就自动整理掉。“文件 ▾”里能看到 App 占了多少空间。'],
  ['录像和动画','延时录像','打开 App 就自动在录：场景有变化时存一帧，最多每 3 秒一帧（“录像 ▾”里可以改成 1 秒或 10 秒），最多留 1200 帧，超过就隔一帧删一帧，整个过程都在、只是更快。可以跟随你的视角或用固定机位，导出 30 秒或全长视频。“停止录延时”会记住，下次打开也不录。要删掉一段、只留一段或加速，用“剪辑延时录像”。'],
+ ['录像和动画','剪辑延时录像','“录像 ▾ → 剪辑延时录像…”：上面是大预览，下面是带小图的时间轴。点或拖时间轴找画面；两根手指捏合放大缩小、拖动平移（或点“放大、缩小、看全部”），放到最大一格就是一帧，下面标着帧号。黄线是现在这一帧，白框是选中的一段。设好起点、终点后可以删掉这段、只留这段、这段加速，可以撤销。点“完成”才算数。'],
  ['录像和动画','旋转动画','“录像 ▾ → 旋转动画”：镜头转一圈，或在几个记下的视角之间平滑过渡，导出 MP4。'],
 ];
 (function(){
@@ -6101,45 +6090,84 @@ function tlCapture(){
   },'image/jpeg',0.82);
 }
 setInterval(tlCapture,300);
-/* 剪辑延时录像：拖滑杆找到画面，设起点、终点选一段，可以删掉这段、只留这段、这段加速（隔一帧留一帧）。
-   在副本上改，点“完成”才换进作品；关掉这个框就是不改。帧只是引用，剪来剪去不占多少内存。 */
+/* 剪辑延时录像：上面是大预览，下面是带小图的时间轴。
+   时间轴：点或拖是找画面（大预览跟着变）；两根手指捏合放大缩小、拖动平移；放到最大时一格就是一帧，可以一帧一帧选。
+   设起点、终点选一段（时间轴上高亮），可以删掉这段、只留这段、这段加速（隔一帧留一帧）。
+   在副本上改，点“完成”才换进作品，点“取消”就是不改。帧只是引用，剪来剪去不占多少内存。 */
 function tlClip(){
   if(TL.exporting)return;
-  if(!TL.frames.length){alert('还没有录好的帧。先在“录像 ▾”里点“开始录延时”。');return;}
-  let F=TL.frames.slice(),cur=0,a=0,b=F.length-1,hist=[],url=null,play=null;
+  if(!TL.frames.length){alert('还没有录好的帧。录像开着时，场景有变化就会录。');return;}
+  let F=TL.frames.slice(),cur=0,a=0,b=F.length-1,hist=[],url=null,play=null,v0=0,span=F.length;   /* v0、span：时间轴上看得到的是第 v0 帧起的 span 帧 */
+  const SLOT=52,thumbs=new Map(),want=new Set();   /* 小图缓存：帧（Blob）→ 位图 */
   const sec=n=>(n/TLFPS).toFixed(1)+' 秒';
-  const img=document.createElement('img'),rg=document.createElement('input'),info=el('p',''),selp=el('p','sh');
-  img.className='tlimg';img.alt='预览';rg.type='range';rg.min=0;rg.step=1;rg.style.width='100%';
+  const img=document.createElement('img'),tl=document.createElement('canvas'),info=el('p',''),selp=el('p','sh');
+  img.className='tlimg';img.alt='预览';tl.className='tlbar';
+  const W=()=>tl.clientWidth||600,H=64,slots=()=>Math.max(4,Math.floor(W()/SLOT));
+  const clampView=()=>{span=Math.max(Math.min(slots(),F.length),Math.min(F.length,span));v0=Math.max(0,Math.min(F.length-span,v0));};
+  const fx=i=>(i-v0)/span*W(),xf=x=>Math.max(0,Math.min(F.length-1,Math.floor(v0+x/W()*span)));
+  function thumb(f){   /* 小图：没有就去做，做好再画一次 */
+    const t=thumbs.get(f);if(t)return t;
+    if(!want.has(f)&&window.createImageBitmap){want.add(f);createImageBitmap(f,{resizeHeight:H*2,resizeQuality:'low'}).then(bm=>{thumbs.set(f,bm);if(thumbs.size>400){const k=thumbs.keys().next().value;thumbs.get(k).close&&thumbs.get(k).close();thumbs.delete(k);}draw();}).catch(()=>{});}
+    return null;
+  }
+  function draw(){
+    const w=W(),dpr=devicePixelRatio||1;if(tl.width!==Math.round(w*dpr)){tl.width=Math.round(w*dpr);tl.height=Math.round(H*dpr);}
+    const x=tl.getContext('2d');x.setTransform(dpr,0,0,dpr,0,0);x.fillStyle='#222';x.fillRect(0,0,w,H);
+    if(!F.length)return;
+    const n=slots(),sw=w/n;
+    for(let i=0;i<n;i++){   /* 每一格放它中间那一帧的小图 */
+      const f=Math.min(F.length-1,Math.floor(v0+(i+0.5)*span/n)),bm=thumb(F[f]);
+      if(bm){const r=Math.min(sw/bm.width,H/bm.height),dw=bm.width*r,dh=bm.height*r;x.drawImage(bm,i*sw+(sw-dw)/2,(H-dh)/2,dw,dh);}
+      x.strokeStyle='#000';x.strokeRect(i*sw+.5,.5,sw-1,H-1);
+    }
+    const sa=fx(a),sb=fx(b+1);   /* 选中的一段：外面压暗，两头白边 */
+    x.fillStyle='rgba(0,0,0,.55)';x.fillRect(0,0,Math.max(0,sa),H);x.fillRect(Math.min(w,sb),0,w,H);
+    x.strokeStyle='#fff';x.lineWidth=3;x.strokeRect(sa+1.5,1.5,Math.max(2,sb-sa-3),H-3);
+    const px=fx(cur+0.5);x.fillStyle='#ffd23f';x.fillRect(px-1.5,0,3,H);   /* 现在这一帧 */
+    if(span<=n){x.fillStyle='rgba(255,255,255,.85)';x.font='10px sans-serif';for(let i=0;i<span;i++)x.fillText(String(v0+i+1),i*sw+3,H-4);}   /* 一格一帧时标帧号 */
+  }
   const show=()=>{
-    if(!F.length){img.removeAttribute('src');info.textContent='一帧都不剩了';selp.textContent='';return;}
+    if(!F.length){img.removeAttribute('src');info.textContent='一帧都不剩了';selp.textContent='';draw();return;}
     cur=Math.max(0,Math.min(F.length-1,cur));a=Math.max(0,Math.min(a,F.length-1));b=Math.max(a,Math.min(b,F.length-1));
+    clampView();if(cur<v0)v0=cur;if(cur>=v0+span)v0=cur-span+1;   /* 现在这一帧跑出视野就跟过去 */
     if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(F[cur]);img.src=url;
-    rg.max=F.length-1;rg.value=cur;
-    const mb=F.reduce((x,y)=>x+y.size,0)/1048576;
-    info.textContent='第 '+(cur+1)+' / '+F.length+' 帧 · 全长 '+sec(F.length)+' · '+mb.toFixed(1)+' MB';
-    selp.textContent='选中：第 '+(a+1)+' 到 '+(b+1)+' 帧（'+sec(b-a+1)+'）';
+    const m=F.reduce((s,y)=>s+y.size,0)/1048576;
+    info.textContent='第 '+(cur+1)+' / '+F.length+' 帧 · 全长 '+sec(F.length)+' · '+m.toFixed(1)+' MB · 时间轴上看得到 '+span+' 帧';
+    selp.textContent='选中：第 '+(a+1)+' 到 '+(b+1)+' 帧（'+sec(b-a+1)+'）';draw();
   };
+  const zoom=(k,cf)=>{if(cf==null)cf=cur;const ns=Math.round(span*k);const r=(cf-v0)/span;span=ns;clampView();v0=Math.round(cf-r*span);clampView();show();};
+  /* 时间轴手势：一根手指（或笔）找画面；两根手指捏合缩放、拖动平移 */
+  const P=new Map();let pin=null;
+  tl.addEventListener('pointerdown',e=>{tl.setPointerCapture(e.pointerId);P.set(e.pointerId,e.clientX);stop();
+    if(P.size===2){const[x1,x2]=[...P.values()],r=tl.getBoundingClientRect();pin={d:Math.abs(x1-x2)||1,s:span,f:v0+((x1+x2)/2-r.left)/W()*span};}
+    else{cur=xf(e.clientX-tl.getBoundingClientRect().left);show();}});
+  tl.addEventListener('pointermove',e=>{if(!P.has(e.pointerId))return;P.set(e.pointerId,e.clientX);const r=tl.getBoundingClientRect();
+    if(pin&&P.size===2){const[x1,x2]=[...P.values()],m=((x1+x2)/2-r.left)/W();span=Math.round(pin.s*pin.d/(Math.abs(x1-x2)||1));clampView();v0=Math.round(pin.f-m*span);clampView();show();}
+    else if(!pin){cur=xf(e.clientX-r.left);show();}});
+  const up=e=>{P.delete(e.pointerId);if(P.size<2)pin=null;};
+  tl.addEventListener('pointerup',up);tl.addEventListener('pointercancel',up);
   const stop=()=>{if(play){clearInterval(play);play=null;pb.textContent='播放选中';}};
-  const edit=(fn,na,nb)=>{stop();hist.push([F,a,b]);F=fn(F.slice());a=na;b=nb;cur=na;show();};   /* 每一步连同选中的范围都留着，可以撤销；na、nb 是改完后选中的范围 */
+  const edit=(fn,na,nb)=>{stop();hist.push([F,a,b]);F=fn(F.slice());a=na;b=nb;cur=na;show();};   /* 每一步连同选中的范围都留着，可以撤销 */
   const btn=(t,fn,cls)=>{const x=el('button','b'+(cls?' '+cls:''),t);x.type='button';x.addEventListener('click',fn);return x;};
   const pb=btn('播放选中',()=>{
     if(play){stop();return;}
     cur=a;pb.textContent='停';
     play=setInterval(()=>{if($('sheet').hidden){stop();return;}cur++;if(cur>b)cur=a;show();},1000/TLFPS);
   });
-  rg.addEventListener('input',()=>{stop();cur=+rg.value;show();});
+  const ro=new ResizeObserver(()=>{if($('sheet').hidden){ro.disconnect();return;}show();});
   sheetOpen('剪辑延时录像',B=>{
-    const r1=el('div','chips'),r2=el('div','chips');
-    r1.append(btn('◀',()=>{stop();cur--;show();}),btn('▶',()=>{stop();cur++;show();}),btn('这一帧设为起点',()=>{a=cur;if(b<a)b=a;show();}),btn('这一帧设为终点',()=>{b=cur;if(a>b)a=b;show();}),btn('选全部',()=>{a=0;b=F.length-1;show();}),pb);
+    const r0=el('div','chips'),r1=el('div','chips'),r2=el('div','chips');
+    r0.append(btn('放大 +',()=>zoom(0.5)),btn('缩小 −',()=>zoom(2)),btn('看全部',()=>{span=F.length;v0=0;show();}),btn('◀',()=>{stop();cur--;show();}),btn('▶',()=>{stop();cur++;show();}),pb);
+    r1.append(btn('这一帧设为起点',()=>{a=cur;if(b<a)b=a;show();}),btn('这一帧设为终点',()=>{b=cur;if(a>b)a=b;show();}),btn('选全部',()=>{a=0;b=F.length-1;show();}));
     r2.append(
       btn('删掉选中这段',()=>{if(b-a+1>=F.length&&!confirm('这样会把所有帧都删掉，确定吗？'))return;edit(f=>{f.splice(a,b-a+1);return f;},a,a);},'danger'),
       btn('只留选中这段',()=>edit(f=>f.slice(a,b+1),0,b-a)),
       btn('这段加速 ×2',()=>edit(f=>f.slice(0,a).concat(f.slice(a,b+1).filter((x,i)=>i%2===0),f.slice(b+1)),a,a+Math.ceil((b-a+1)/2)-1)),
       btn('撤销',()=>{if(!hist.length)return;stop();[F,a,b]=hist.pop();cur=a;show();}));
-    B.append(img,rg,info,selp,r1,r2,el('p','sh','“这段加速”：选中这段隔一帧留一帧，播放快一倍。点“完成”才算数，点“取消”就是不改。'));
-    show();
+    B.append(img,tl,info,selp,r0,r1,r2,el('p','sh','时间轴：点或拖找画面；两根手指捏合放大缩小、拖动平移，放到最大一格就是一帧。黄线是现在这一帧，白框是选中的一段。“这段加速”：隔一帧留一帧。点“完成”才算数，点“取消”就是不改。'));
+    requestAnimationFrame(()=>{ro.observe(tl);show();});
   },'完成',()=>{
-    stop();if(url)URL.revokeObjectURL(url);
+    stop();ro.disconnect();if(url)URL.revokeObjectURL(url);thumbs.forEach(t=>t.close&&t.close());
     if(F.length!==TL.frames.length||F.some((x,i)=>x!==TL.frames[i])){TL.frames=F;TL.key='';markDirty();}
     tlInfo();return true;
   });
@@ -6345,8 +6373,7 @@ let fileName='',dirty=false,savedAt='';
 function fileInfo(){
   $('fileinfo').textContent=(fileName||'未保存')+(dirty&&pieces.length?' · 有改动':savedAt?' · '+savedAt+' 已保存':'');
 }
-let chg=0,bkChg=-1;   /* chg：每改一次加一；bkChg：上次自动备份时的 chg。没有新改动就不再备份 */
-function markDirty(){chg++;if(!dirty){dirty=true;fileInfo();}}
+function markDirty(){if(!dirty){dirty=true;fileInfo();}}
 ['lsun','lamb','laz','lel','lfollow'].forEach(id=>$(id).addEventListener('input',markDirty));
 window.addEventListener('beforeunload',e=>{if(dirty&&pieces.length){e.preventDefault();e.returnValue='';}});   /* 有没存的改动时，关页面前提醒 */
 async function buildFile(){
@@ -6386,111 +6413,37 @@ async function buildFile(){
   new DataView(len.buffer).setUint32(0,hb.length,true);
   return new Blob([new TextEncoder().encode('COLLAGE1'),len,hb,...blobs],{type:'application/octet-stream'});
 }
-/* ---------- 作品库：作品存在 App 自己的空间里（像 Procreate 的图库），不经过 iPad 的“文件” ----------
-   kv 里 'works' 是作品列表 [{id,name,t,thumb}]，每个作品的 .collage 内容存在 'work:'+id。
-   要备份或传到电脑：“导出到文件”。 */
-let workId=null;   /* 现在打开的是作品库里的哪一个；null 是还没存进作品库 */
-const worksGet=async()=>(await idb('readonly',st=>st.get('works')))||[];
-const worksPut=L=>idb('readwrite',st=>st.put(L,'works'));
-if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});   /* 请系统别在空间紧张时清掉 */
-function workThumb(){   /* 场景缩略图：藏起操纵器拍一张 */
-  const hid=[tc,tc2,tc3].filter(o=>o&&o.visible);hid.forEach(o=>{o.visible=false;});
-  renderer.render(scene,camera);
-  const src=renderer.domElement,c=document.createElement('canvas');c.width=240;c.height=Math.max(1,Math.round(240*src.height/src.width));
-  c.getContext('2d').drawImage(src,0,0,c.width,c.height);hid.forEach(o=>{o.visible=true;});
-  return c.toDataURL('image/jpeg',0.75);
-}
-const stamp=t=>{const d=new Date(t);return(d.getMonth()+1)+'月'+d.getDate()+'日 '+d.toTimeString().slice(0,5);};
-async function workSave(name,id){
-  if(drawing){fileInfo();return;}
-  if(tidying){alert('正在整理空间，等一下再保存。');return;}
-  $('fileinfo').textContent='正在保存…';
-  let step='拍缩略图';   /* 记下做到哪一步，失败时说清楚 */
-  try{
-    let thumb='';try{thumb=workThumb();}catch(err){console.warn('缩略图没拍成',err);}   /* 缩略图不是必须的 */
-    step='整理作品';const blob=await buildFile();
-    step='写进 App';await workPutBlob(id,blob);
-    step='更新作品列表';
-    const L=await worksGet(),m={id,name,t:Date.now(),thumb},i=L.findIndex(w=>w.id===id);
-    if(i>=0)L.splice(i,1);L.unshift(m);await worksPut(L);   /* 最近存的排最前 */
-    workId=id;fileName=name;dirty=false;savedAt=new Date().toTimeString().slice(0,5);fileInfo();
-  }catch(err){
-    console.error('保存失败',err);fileInfo();
-    const why=err.matName?'素材“'+err.matName+'”的图读不到':((err.name||'')+' '+(err.message||'')).trim();
-    const full=step==='写进 App'&&/Unknown|Quota/i.test(err.name||'');   /* iPad 说存不进：多半是空间满了 */
-    sheetOpen('保存失败',B=>{
-      B.append(el('p','err','在“'+step+'”这一步失败：'+why));
-      B.append(el('p','',full?'App 的空间满了。可以先删掉自动备份（它可能很大）再存一次；现在场景里的东西不受影响，先别关 App。':'请把这个框截图发给我。场景还在，先别关 App。'));
-    },full?'删掉自动备份，再存一次':'好',async()=>{if(full){try{await bkDel();}catch(e){}sheetClose();workSave(name,id);return false;}return true;});
-  }
-}
-async function workPutBlob(id,blob){   /* 先按原样存；iPad 有时存不进 Blob，就换成原始字节再存 */
-  try{await idb('readwrite',st=>st.put(blob,'work:'+id));}
-  catch(err){console.warn('Blob 存不进，换字节',err);const ab=await blob.arrayBuffer();await idb('readwrite',st=>st.put({ab},'work:'+id));}
-}
-async function workGetBlob(id){const v=await idb('readonly',st=>st.get('work:'+id));return v&&v.ab?new Blob([v.ab]):v;}
-function nameSheet(title,cur,okText,fn){   /* 问一个名字 */
-  let inp;
-  sheetOpen(title,B=>{
-    const L=el('label','f');L.append(el('span','','名字'));inp=document.createElement('input');inp.value=cur;L.append(inp);B.append(L);
-  },okText,()=>{fn((inp.value||'').trim().replace(/\.collage$/i,'')||cur);return true;});
-}
-function saveWork(){   /* 保存：已经在作品库里就直接存回去，没有就先起名字 */
+/* ---------- 保存：存到 iPad 的“文件”里，App 自己不留作品 ----------
+   作品不存在 App 里（不占 Safari 的空间）：保存就是整理成一个 .collage 文件，用系统的分享面板“存储到文件”。
+   要另点一下“存到文件”，系统才肯打开分享面板（整理文件要一点时间，过了就不算你点的了）。 */
+async function saveWork(){
   if(drawing)return;
-  if(workId)workSave(fileName||'立体拼贴',workId);
-  else nameSheet('存进作品库',fileName||'立体拼贴','保存',n=>workSave(n,'w'+Date.now()));
-}
-function saveAsNew(){if(!drawing)nameSheet('存成新作品',(fileName||'立体拼贴')+' 2','保存',n=>workSave(n,'w'+Date.now()));}
-async function workOpen(w){
-  if(dirty&&pieces.length&&!confirm('现在的改动还没保存，换成“'+w.name+'”吗？'))return;
-  try{
-    const b=await workGetBlob(w.id);if(!b)throw new Error('找不到这个作品的内容');
-    await readWork(b);workId=w.id;fileName=w.name;dirty=false;savedAt='';fileInfo();sheetClose();
-  }catch(err){alert('打开失败：'+(err.message||err.name));}
-}
-async function gallery(){   /* 作品库：点缩略图打开；下面是改名、导出、删除 */
-  if(drawing||surf)return;
-  const L=await worksGet();
-  sheetOpen('作品库',B=>{
-    if(!L.length){B.append(el('p','','还没有作品。摆好以后点“文件 ▾ → 保存”，就会存进这里。'));return;}
-    const G=el('div','wks');B.append(G);
-    L.forEach(w=>{
-      const c=el('div','wk'+(w.id===workId?' on':'')),im=document.createElement('img');im.src=w.thumb||'';im.alt=w.name;
-      im.addEventListener('click',()=>workOpen(w));
-      const r=el('div','wkr');
-      const bt=(t,fn,cls)=>{const b=el('button','b'+(cls?' '+cls:''),t);b.type='button';b.addEventListener('click',fn);r.append(b);};
-      bt('改名',async()=>{const n=prompt('新名字',w.name);if(!n||!n.trim())return;const A=await worksGet(),x=A.find(a=>a.id===w.id);if(!x)return;x.name=n.trim();await worksPut(A);if(workId===w.id){fileName=x.name;fileInfo();}gallery();});
-      bt('导出',async()=>{const b=await workGetBlob(w.id);if(b)exportSheet(b,w.name);});
-      bt('删除',async()=>{if(!confirm('删除作品“'+w.name+'”？删了找不回来。'))return;await idb('readwrite',st=>st.delete('work:'+w.id));await worksPut((await worksGet()).filter(a=>a.id!==w.id));if(workId===w.id)workId=null;gallery();},'danger');
-      c.append(im,el('b','',w.name),el('span','',stamp(w.t)),r);G.append(c);
-    });
-  },'关闭',()=>true);
-}
-function exportSheet(blob,name){   /* 导出到文件：用系统的分享面板“存储到文件”。要另点一下按钮，系统才肯打开分享面板 */
-  sheetOpen('导出到文件',B=>{
-    B.append(el('p','','点“存到文件”，在弹出的面板里选“存储到文件”，再选放在哪里。用来备份，或者传到电脑。'));
+  $('fileinfo').textContent='正在整理作品…';
+  let blob;
+  try{blob=await buildFile();}
+  catch(err){console.error('保存失败',err);$('fileinfo').textContent='保存失败：'+(err.matName?'素材“'+err.matName+'”的图读不到':((err.name||'')+' '+(err.message||'')));return;}
+  fileInfo();
+  let inp;
+  sheetOpen('保存到文件夹',B=>{
+    B.append(el('p','','起个名字，点“存到文件”，在弹出的面板里选“存储到文件”，再选文件夹。'));
+    const L=el('label','f');L.append(el('span','','名字'));inp=document.createElement('input');inp.value=fileName||'立体拼贴';L.append(inp);B.append(L);
   },'存到文件',async()=>{
+    const name=(inp.value||'').trim().replace(/\.collage$/i,'')||'立体拼贴';
     let why='这台 iPad 不支持分享文件';
     for(const type of ['application/octet-stream','','application/zip']){   /* 有的系统不认 octet-stream：换类型再试，文件名不变 */
       const f=new File([blob],name+'.collage',{type});
       if(!(navigator.canShare&&navigator.canShare({files:[f]})))continue;
-      try{await navigator.share({files:[f]});return true;}
+      try{await navigator.share({files:[f]});blob=null;fileName=name;dirty=false;savedAt=new Date().toTimeString().slice(0,5);fileInfo();return true;}
       catch(err){if(err.name==='AbortError')return false;why=err.name+' '+(err.message||'');}   /* 取消了：留着这个框，可以再点 */
     }
     const B=$('sheetb');B.querySelectorAll('.err').forEach(x=>x.remove());
-    B.append(el('p','err','没导出成：'+why+'。作品还在作品库里，不受影响。'));return false;
+    B.append(el('p','err','没存成：'+why+'。请截图发给我，先别关 App。'));return false;
   });
 }
-async function exportCur(){   /* 导出现在的场景 */
-  if(drawing)return;
-  $('fileinfo').textContent='正在整理作品…';
-  try{const b=await buildFile();fileInfo();exportSheet(b,fileName||'立体拼贴');}
-  catch(err){$('fileinfo').textContent='导出失败：'+(err.message||err.name||'');}
-}
-function newWork(){   /* 新作品：清空场景，下次保存会问名字 */
+function newWork(){   /* 新作品：清空场景 */
   if(drawing||surf)return;
-  if(dirty&&pieces.length&&!confirm('现在的改动还没保存，开始新作品吗？'))return;
-  removeAll();undoStack=[];redoStack=[];workId=null;fileName='';dirty=false;savedAt='';fileInfo();updatePanel();
+  if(dirty&&pieces.length&&!confirm('现在的改动还没存到文件夹，开始新作品吗？'))return;
+  removeAll();undoStack=[];redoStack=[];TL.frames=[];TL.key='';tlInfo();fileName='';dirty=false;savedAt='';fileInfo();updatePanel();
 }
 async function memBlob(f){return new Blob([await f.arrayBuffer()],{type:f.type});}   /* 硬盘上的文件复制一份到内存：原文件之后被改、被覆盖都不影响 */
 async function readWork(file){
@@ -6535,18 +6488,15 @@ async function openWork(){
     });
     if(!file)return;
     await readWork(file);
-    workId=null;fileName=file.name.replace(/\.collage$/i,'');dirty=true;savedAt='';fileInfo();   /* 从文件打开的还不在作品库里：保存时存进去 */
+    fileName=file.name.replace(/\.collage$/i,'');dirty=false;savedAt='';fileInfo();
   }catch(err){$('fileinfo').textContent='打开失败：'+(err.message||'文件可能已损坏');}
 }
 $('fsave').addEventListener('click',saveWork);
-$('fgal').closest('details').addEventListener('toggle',async e=>{   /* 打开“文件 ▾”时显示 App 占了多少空间 */
+$('fsave').closest('details').addEventListener('toggle',async e=>{   /* 打开“文件 ▾”时显示 App 占了多少空间 */
   if(!e.target.open||!(navigator.storage&&navigator.storage.estimate))return;
   try{const{usage}=await navigator.storage.estimate();$('fspace').textContent='App 占用空间：'+(usage>=1073741824?(usage/1073741824).toFixed(1)+' GB':Math.round(usage/1048576)+' MB');}catch(err){}
 });
-$('fsaveas').addEventListener('click',saveAsNew);
-$('fgal').addEventListener('click',gallery);
 $('fnew').addEventListener('click',newWork);
-$('fexp').addEventListener('click',exportCur);
 $('fopen').addEventListener('click',openWork);
 
 /* ---------- iPad ----------
@@ -6675,57 +6625,18 @@ pinchOn(amv,{
   navOnly:e=>!!amE&&amE.tool!=='sel'&&fingerNav(e)
 });
 
-/* ---------- 自动备份 ----------
-   有新改动时每 3 分钟、以及切到别的 App 或关掉页面前，把整个作品存一份在浏览器里（只留最近一份）。“文件 ▾ → 恢复自动备份”找回来。
-   iPad 有时会把后台的页面关掉重开，靠它不丢东西。 */
-let bkBusy=false;
-async function backupNow(){
-  if(bkBusy||tidying||!dirty||!pieces.length||drawing||chg===bkChg)return;   /* 以前只看“有没保存”，没改动也每 90 秒整个重写一遍 */
-  bkBusy=true;const at=chg;
-  try{const b=await buildFile();await idb('readwrite',st=>st.delete('backup'));await idb('readwrite',st=>st.put({t:Date.now(),name:fileName,wid:workId,blob:b},'backup'));bkChg=at;bkUI();}   /* 先删旧的再写新的，旧备份的文件早点放掉 */
-  catch(err){console.warn('自动备份没成功',err);}
-  bkBusy=false;
-}
-async function bkUI(){
-  try{
-    const r=await idb('readonly',st=>st.get('backup'));$('fbk').hidden=!r;$('fbkdel').hidden=!r;
-    if(r){const d=new Date(r.t);$('fbk').textContent='恢复自动备份（'+(d.getMonth()+1)+'月'+d.getDate()+'日 '+d.toTimeString().slice(0,5)+(r.name?'，'+r.name:'')+'）';}
-  }catch(err){}
-}
-setInterval(backupNow,180000);   /* 有新改动时每 3 分钟一次 */
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')backupNow();});
-$('fbk').addEventListener('click',async()=>{
-  try{
-    const r=await idb('readonly',st=>st.get('backup'));if(!r)return;
-    if(dirty&&pieces.length&&!confirm('现在的改动还没保存，换成自动备份吗？'))return;
-    await readWork(r.blob);fileName=r.name||'';workId=r.wid||null;dirty=true;savedAt='';fileInfo();
-  }catch(err){$('fileinfo').textContent='自动备份读不出来';}
-});
-/* ---------- 空间明细和整理 ----------
-   明细：素材库、作品库、自动备份各占多少，和系统说 App 占了多少对比；差出来的是浏览器没清掉的旧数据。
-   整理：把有用的数据一条条复制进一个新数据库，核对条数，再整个删掉旧数据库；旧数据库里没清掉的东西跟着一起没了。
-   自动备份不复制（整理完马上重新备份一份）。复制完之前旧数据库不动，中途出错也不丢东西。 */
+/* ---------- App 自己存的东西：只有素材库和几项设置 ----------
+   作品、自动备份都不存在 App 里（以前存过的，打开时删掉）。
+   打开 App 时自动检查：系统说 App 占的空间比素材库和设置多出 1 GB 以上（浏览器没清掉的旧数据），就自动整理一次：
+   把有用的数据一条条复制进一个新数据库，核对条数，再整个删掉旧数据库，旧数据跟着一起没了。复制完之前旧数据库不动，中途出错也不丢东西。
+   6 小时内最多一次，免得系统的数字不准时每次打开都整理。整理时先不读素材库，整理完再读。 */
 const mb=n=>n>=1073741824?(n/1073741824).toFixed(1)+' GB':(n/1048576).toFixed(n<10485760?1:0)+' MB';
-const vsize=v=>!v?0:v instanceof Blob?v.size:v.ab?v.ab.byteLength:v.blob instanceof Blob?v.blob.size:0;
 async function spaceInfo(){
-  const lib=await libDB('readonly',st=>st.getAll()),keys=await idb('readonly',st=>st.getAllKeys());
-  let L=0,W=0,K=0,bk=0;lib.forEach(r=>{L+=vsize(r.blob);});
-  for(const k of keys){const v=await idb('readonly',st=>st.get(k));const n=vsize(v);if(k==='backup')bk=n;else if(String(k).startsWith('work:'))W+=n;else K+=n;}
+  const lib=await libDB('readonly',st=>st.getAll()),kv=await idb('readonly',st=>st.getAll());
+  let used=0;lib.forEach(r=>{used+=r.blob instanceof Blob?r.blob.size:0;});
+  kv.forEach(v=>{used+=v instanceof Blob?v.size:JSON.stringify(v||'').length;});
   const est=navigator.storage&&navigator.storage.estimate?(await navigator.storage.estimate()).usage||0:0;
-  return{L,W,bk,K,n:lib.length,est,tl:TL.frames.reduce((a,b)=>a+b.size,0)};
-}
-async function spaceSheet(){
-  let S;try{S=await spaceInfo();}catch(err){alert('读不出明细：'+err.name);return;}
-  const used=S.L+S.W+S.bk+S.K,extra=Math.max(0,S.est-used);
-  sheetOpen('空间明细',B=>{
-    [['素材库（'+S.n+' 张）',S.L],['作品库',S.W],['自动备份',S.bk],['系统说 App 一共占了',S.est],['其他（浏览器没清掉的旧数据、离线缓存）',extra],['（不占空间）现在内存里的延时录像',S.tl]]
-      .forEach(([t,n])=>{const p=el('p','',t+'：'+mb(n));B.append(p);});
-    B.append(el('p','sh','“整理空间”：把素材库和作品库复制进一个新的数据库，再删掉旧的，没清掉的旧数据一起删掉。需要 App 里有比“素材库 + 作品库”多一点的空余，整理时别关 App。自动备份不复制，整理完会重新备份一份。'));
-  },'整理空间',async()=>{
-    if(!confirm('开始整理空间？整理时别关 App。'))return false;
-    try{await rebuildStore();}catch(err){alert('整理没成功：'+(err.name||'')+' '+(err.message||'')+'。旧数据都还在，没有丢。');return false;}
-    sheetClose();spaceSheet();return false;
-  });
+  return{used,est};
 }
 async function rebuildStore(){
   const old=dbName(),nw=old==='collage3d'?'collage3d-b':'collage3d';
@@ -6737,37 +6648,47 @@ async function rebuildStore(){
   try{
     const libKeys=await libDB('readonly',st=>st.getAllKeys());
     for(let i=0;i<libKeys.length;i++){$('fileinfo').textContent='整理空间：素材 '+(i+1)+' / '+libKeys.length;await put('lib',await libDB('readonly',st=>st.get(libKeys[i])));}   /* 一条一条来，不一次读进内存 */
-    const kvKeys=(await idb('readonly',st=>st.getAllKeys())).filter(k=>k!=='backup');
+    const kvKeys=await idb('readonly',st=>st.getAllKeys());
     for(const k of kvKeys)await put('kv',await idb('readonly',st=>st.get(k)),k);
     if(await count('lib')!==libKeys.length||await count('kv')!==kvKeys.length)throw new Error('复制的条数对不上');
   }catch(err){dst.close();await del(nw);fileInfo();throw err;}
   dst.close();
   const d=await dbOpen();d.close();_db=null;
   try{localStorage.setItem('collage-db',nw);}catch(err){await del(nw);throw new Error('记不住新数据库的名字');}
-  await del(old);
-  dirty=true;fileInfo();bkUI();if(!tidying)backupNow();
+  await del(old);fileInfo();
 }
-$('fspaceb').addEventListener('click',spaceSheet);
-/* 打开 App 时自动检查：系统说占的空间比有用的数据多出 1 GB 以上，就自动整理一次，不用手动删。
-   6 小时内最多一次，免得系统的数字不准时每次打开都整理。整理时先不读素材库，整理完再读。 */
-let tidying=false;
+function oldWorks(L){   /* 以前作品库里的作品：一个个存到文件夹，或删掉；全部处理完，作品库就清空了 */
+  sheetOpen('以前存在 App 里的作品',B=>{
+    B.append(el('p','','现在作品只存在文件夹里，App 里不再留。下面这些是以前存在 App 里的：要留的先点“准备”，再点“存到文件”，存好再删；不要的直接删。'));
+    L.forEach(w=>{
+      const r=el('div','chips'),t=el('span','',w.name+'（'+new Date(w.t).toLocaleString()+'）');t.style.flex='1';
+      const bt=(x,fn,cls)=>{const b=el('button','b'+(cls?' '+cls:''),x);b.type='button';b.addEventListener('click',fn);r.append(b);return b;};
+      let blob=null;
+      const sb=bt('准备',async()=>{   /* 先读出来，再点一次才分享：系统要求分享是你直接点的 */
+        if(!blob){const v=await idb('readonly',st=>st.get('work:'+w.id));blob=v&&v.ab?new Blob([v.ab]):v;if(!blob){sb.textContent='读不出来';return;}sb.textContent='存到文件';return;}
+        try{await navigator.share({files:[new File([blob],w.name+'.collage',{type:'application/octet-stream'})]});sb.textContent='存好了';}catch(err){if(err.name!=='AbortError')sb.textContent='没存成：'+err.name;}
+      });
+      bt('删掉',async()=>{if(!confirm('删掉“'+w.name+'”？'))return;await idb('readwrite',st=>st.delete('work:'+w.id));L=L.filter(x=>x!==w);await idb('readwrite',st=>L.length?st.put(L,'works'):st.delete('works'));r.remove();if(!L.length)sheetClose();},'danger');
+      r.prepend(t);B.append(r);
+    });
+  },'以后再说',()=>true);
+}
 async function autoTidy(){
   try{
+    await idb('readwrite',st=>st.delete('backup'));   /* 以前版本的自动备份：删掉 */
+    const old=(await idb('readonly',st=>st.get('works')))||[];   /* 以前版本存在作品库里的作品：先让你存到文件夹，再删 */
+    if(old.length)setTimeout(()=>oldWorks(old),800);
     if(!(navigator.storage&&navigator.storage.estimate))return;
     let last=0;try{last=+localStorage.getItem('collage-tidy')||0;}catch(err){}
     if(Date.now()-last<6*3600e3)return;
-    const S=await spaceInfo(),extra=S.est-(S.L+S.W+S.bk+S.K);
+    const S=await spaceInfo(),extra=S.est-S.used;
     if(extra<1073741824)return;
     try{localStorage.setItem('collage-tidy',String(Date.now()));}catch(err){}
-    tidying=true;$('fileinfo').textContent='发现 '+mb(extra)+' 没清掉的旧数据，正在自动整理，请稍等…';
+    $('fileinfo').textContent='发现 '+mb(extra)+' 没清掉的旧数据，正在自动整理，请稍等…';
     await rebuildStore();
     const S2=await spaceInfo();$('fileinfo').textContent='自动整理完：App 现在占 '+mb(S2.est);
   }catch(err){console.warn('自动整理没成功',err);fileInfo();}
-  finally{tidying=false;}
 }
-async function bkDel(){await idb('readwrite',st=>st.delete('backup'));bkUI();}
-$('fbkdel').addEventListener('click',async()=>{if(!confirm('删掉自动备份？现在场景里的东西不受影响。'))return;try{await bkDel();$('fileinfo').textContent='自动备份删掉了';}catch(err){$('fileinfo').textContent='没删成：'+err.name;}});
-bkUI();
 /* ---------- 装到主屏幕（网页 App）：放在网上打开时才启用，电脑上直接双击打开文件不受影响 ---------- */
 if(/^https?:$/.test(location.protocol)){
   const l=document.createElement('link');l.rel='manifest';l.href='manifest.webmanifest';document.head.appendChild(l);
