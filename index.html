@@ -5013,8 +5013,8 @@ function decalLayer(g,face,W,H,k){   /* 只有这一面的贴花（各用各的�
   y.globalCompositeOperation='destination-in';y.drawImage(m.img,0,0,W,H);
   return L;
 }
-function faceCanvas(g,face,baseAlpha){   /* 底图（按 baseAlpha 的不透明度）+ 这一面的贴花（各用各的不透明度），贴花只留在底图轮廓内 */
-  const m=mats[g.userData.mat],T=Math.max(768,Math.min(1536,Math.max(m.img.naturalWidth,m.img.naturalHeight)));
+function faceCanvas(g,face,baseAlpha,maxT){   /* 底图（按 baseAlpha 的不透明度）+ 这一面的贴花（各用各的不透明度），贴花只留在底图轮廓内；maxT：编辑时预览用，按屏幕上显示的大小画，不用画满 */
+  const m=mats[g.userData.mat],T=maxT||Math.max(768,Math.min(1536,Math.max(m.img.naturalWidth,m.img.naturalHeight)));
   const k=T/Math.max(m.w,m.h),c=document.createElement('canvas');
   c.width=Math.round(m.w*k);c.height=Math.round(m.h*k);
   const L=decalLayer(g,face,c.width,c.height,k);
@@ -5147,7 +5147,7 @@ function spenStyleSet(){   /* 样式栏改了：钢笔开着就改正在画的�
 $('spbm').addEventListener('click',()=>{if(!surf)return;surf.pickBead=!surf.pickBead;spenToUI();});   /* 下一次点左边素材库：不贴上去，而是选成排列的素材 */
 $('sptool').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;penTool=b.dataset.v;if(pen&&pen.sv)pen.tool=penTool;spenUI();});
 $('spok').addEventListener('click',()=>{if(surf&&surf.pen)spenCommit();});
-function closeSurf(){if(surf.pen)spenEnd();const g=surf.g;surf=null;$('spbar').hidden=true;$('mzbar').hidden=true;$('surf').hidden=true;applyFaces(g);updatePanel();txUI();}
+function closeSurf(){surfPaint.c=null;if(surf.pen)spenEnd();const g=surf.g;surf=null;$('spbar').hidden=true;$('mzbar').hidden=true;$('surf').hidden=true;applyFaces(g);updatePanel();txUI();}
 function surfSnap(){markDirty();surf.undo.push(JSON.stringify(surf.g.userData.faces));if(surf.undo.length>60)surf.undo.shift();surf.redo=[];}
 function surfUndo(quiet){   /* quiet：动作作废时退回去，不算一步，不留给重做 */
   const s=surf.undo.pop();if(!s)return;
@@ -5180,14 +5180,22 @@ function surfHandles(){   /* 四个角（顺序：左上、右上、右下、左
   const d=surfList()[surf.sel],dm=dmOf(d),hh=dm.h*d.s/2;
   return{cs:decalCorners(dm,d.tile?null:d.q).map(c=>decalPt(d,c[0]*d.s*d.f,-c[1]*d.s)),top:decalPt(d,0,hh),knob:decalPt(d,0,hh+28/surf.z)};
 }
-function surfDraw(){
+let surfRaf=0;
+function surfDraw(){   /* 位置、缩放马上算好（点选要用）；真正画图一帧最多一次：Pencil 一秒发两百多次移动，每次都重画整张表面会很卡 */
+  const S=surf;if(!S)return;
+  const W=sv.clientWidth,H=sv.clientHeight,m=mats[S.g.userData.mat];
+  S.fit=Math.max(0.05,Math.min((W-120)/m.w,(H-200)/m.h));S.z=S.fit*S.vz;S.cx=W/2+S.px;S.cy=H/2+26+S.py;
+  if(!surfRaf)surfRaf=requestAnimationFrame(()=>{surfRaf=0;if(surf)surfPaint();});
+}
+function surfPaint(){
   const S=surf,W=sv.clientWidth,H=sv.clientHeight,dpr=Math.min(window.devicePixelRatio||1,2);
   if(sv.width!==Math.round(W*dpr)||sv.height!==Math.round(H*dpr)){sv.width=Math.round(W*dpr);sv.height=Math.round(H*dpr);}
   const x=sv.getContext('2d');x.setTransform(dpr,0,0,dpr,0,0);x.clearRect(0,0,W,H);
   const m=mats[S.g.userData.mat];
-  S.fit=Math.max(0.05,Math.min((W-120)/m.w,(H-200)/m.h));S.z=S.fit*S.vz;S.cx=W/2+S.px;S.cy=H/2+26+S.py;
   x.save();x.translate(S.cx,S.cy);x.scale(S.z,S.z);x.globalAlpha=0.22;drawDecals(x,surfList(),true);x.restore();   /* 被裁掉的部分淡淡显示 */
-  const bc=faceCanvas(S.g,S.face,1);   /* 编辑时底图按不透明显示，方便看清 */
+  const T=Math.round(Math.min(1536,Math.max(256,Math.max(m.w,m.h)*S.z*dpr))),key=S.face+'|'+T+'|'+S.g.userData.id+'|'+JSON.stringify(S.g.userData.faces[S.face])+JSON.stringify(S.g.userData.adj||null);
+  if(!surfPaint.c||surfPaint.k!==key){surfPaint.c=faceCanvas(S.g,S.face,1,T);surfPaint.k=key;}   /* 只是平移、缩放视图时贴花没变：用上次画好的，不重画 */
+  const bc=surfPaint.c;   /* 编辑时底图按不透明显示，方便看清 */
   x.save();x.translate(S.cx,S.cy);x.scale(S.face==='back'?-1:1,1);
   x.drawImage(bc,-m.w*S.z/2,-m.h*S.z/2,m.w*S.z,m.h*S.z);x.restore();
   const h=surfHandles();
@@ -6070,10 +6078,11 @@ function tlKey(){
 }
 function tlCapture(){
   if(!TL.on||TL.busy||TL.exporting||drawing||document.hidden)return;
-  if(performance.now()-TL.lastT<TL.gap*1000)return;   /* 不录太密 */
+  if(performance.now()-TL.lastT<TL.gap*1000)return;   /* 不录太密，也不频繁比较（比较要把整个场景转成文字） */
   if(!TL.frames.length&&!pieces.length)return;   /* 场景还是空的，不录 */
+  TL.lastT=performance.now();
   const k=tlKey();if(k===TL.key)return;
-  TL.key=k;TL.lastT=performance.now();
+  TL.key=k;
   const x=TL.cv.getContext('2d');x.fillStyle=BG;x.fillRect(0,0,TL.w,TL.h);
   let src,pad=0;
   if(surf){   /* 编辑表面时录这一面的平面图 */
@@ -6801,7 +6810,7 @@ let _dq=null;function deformSoon(g){_dq=g;}   /* 拖动时一帧只重算一次�
   requestAnimationFrame(loop);
   if(_dq){const g=_dq;_dq=null;deform(g);if(latEdit&&g===sel)latViz();}camStep();cubeStep();liqTick();boneFit();nearFit();strandTick();
   if(latEdit&&sel){const k=latAxis().join();if(k!==latKey){latKey=k;latUI();latViz();}}   /* 转了视角，“层”换方向 */
-  renderer.render(scene,camera);
+  if(!surf&&!amE)renderer.render(scene,camera);   /* 编辑表面、透明度分区时 3D 画面被盖住，不用每帧画，省下来给编辑 */
 })();
 
 /* ---------- 开场：摆一个小场景，方便直接上手 ---------- */
