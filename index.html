@@ -3515,10 +3515,10 @@ async function setPen(on){
     if(mwEdit||g.userData.mw)g=await finishMW(g);   /* 先把变形定下来，抠的才是看到的样子 */
     if(!g)return;
     /* 不转视角：从现在看的角度抠，看到什么样就抠什么样（变过形、转过角度都按屏幕上的样子） */
-    pen={g,pts:[],closed:false,drag:null,sel:-1,edit:false,tool:penTool};gizDetach();isolate(g,true);updateBoneViz(g);   /* 其余素材半透明当参考 */
+    pen={g,fr:penFrame(g),pts:[],closed:false,drag:null,sel:-1,edit:false,tool:penTool};gizDetach();isolate(g,true);updateBoneViz(g);   /* 其余素材半透明当参考 */
   }else{
-    const g=pen&&pen.g;pen=null;
-    if(g){const o=g.children.find(c=>c.userData.penviz);if(o){g.remove(o);o.children.forEach(c=>c.geometry&&c.geometry!==VBALL&&c.geometry.dispose());}}
+    const g=pen&&pen.g,fr=pen&&pen.fr;pen=null;
+    if(fr){scene.remove(fr);fr.children.forEach(o=>o.children.forEach(c=>c.geometry&&c.geometry!==VBALL&&c.geometry!==PSQ&&c.geometry.dispose()));}
     isolate(null);
     if(g&&pieces.includes(g))updateBoneViz(g);
     if(sel)gizAttach(sel);
@@ -3535,17 +3535,24 @@ function penUI(){
   $('hint').textContent=pen.edit||pen.closed?'编辑路径：'+common+' ｜ 拖空白是平移'
     :(pen.tool==='curve'?'弯度钢笔：一下一下点，曲线自动顺滑地穿过每个点，点回第一个点闭合 ｜ ':'钢笔：点一下是直角点，按住拖出手柄是曲线点，点回第一个点闭合 ｜ ')+common;
 }
-function penLocal(e){   /* 鼠标落在素材平面上的位置（素材自己的坐标）；编辑表面时是表面坐标 */
+function penFrame(g){   /* 刀面：像建模软件的投影切，路径画在一张正对镜头、穿过素材中心的平面上，
+     素材倾斜、侧着、变过形都能画；切的时候沿着看的方向穿透整个素材 */
+  camera.updateMatrixWorld();g.updateMatrixWorld(true);
+  const fr=new THREE.Object3D();fr.userData.viz=1;
+  fr.position.copy(new THREE.Box3().setFromObject(g.children[0]).getCenter(new V3()));
+  fr.quaternion.copy(camera.quaternion);scene.add(fr);fr.updateMatrixWorld(true);return fr;
+}
+function penLocal(e){   /* 手指或笔落在刀面上的位置（刀面坐标）；编辑表面时是表面坐标 */
   if(pen.sv){const p=surfPt(e);return[p.x,p.y];}
-  const g=pen.g;g.updateMatrixWorld();
-  plane.setFromNormalAndCoplanarPoint(new V3(0,0,1).applyQuaternion(g.getWorldQuaternion(new THREE.Quaternion())),g.getWorldPosition(new V3()));
+  const fr=pen.fr;fr.updateMatrixWorld();
+  plane.setFromNormalAndCoplanarPoint(new V3(0,0,1).applyQuaternion(fr.quaternion),fr.position);
   setRay(e);
   if(!raycaster.ray.intersectPlane(plane,tmpP))return null;
-  const l=g.worldToLocal(tmpP.clone());return[l.x,l.y];
+  const l=fr.worldToLocal(tmpP.clone());return[l.x,l.y];
 }
-function penScreen(x,y){   /* 素材坐标 → 屏幕像素 */
+function penScreen(x,y){   /* 刀面坐标 → 屏幕像素 */
   if(pen.sv){const r=sv.getBoundingClientRect();return[r.left+surf.cx+x*surf.z,r.top+surf.cy-y*surf.z];}
-  const v=pen.g.localToWorld(new V3(x,y,0)).project(camera),r=cv.getBoundingClientRect();
+  const v=pen.fr.localToWorld(new V3(x,y,0)).project(camera),r=cv.getBoundingClientRect();
   return[(v.x+1)/2*r.width+r.left,(1-v.y)/2*r.height+r.top];
 }
 /* 锚点：{x,y,k,ox,oy,ix,iy}。k 是类型：
@@ -3659,10 +3666,10 @@ function penSegs(P,closed,f){   /* 每一段贝塞尔曲线：起点、两个控
 const PSQ=new THREE.PlaneGeometry(1,1),PDOTS=new THREE.MeshBasicMaterial({color:0x1e1e1e,depthTest:false,transparent:true});
 function penViz(){   /* 线上的点画成圆（选中的蓝色实心），手柄端点画成无填充的小方框，只显示选中那个点的手柄 */
   if(pen.sv){surfDraw();return;}
-  const g=pen.g;let grp=g.children.find(c=>c.userData.penviz);
+  const g=pen.fr;let grp=g.children.find(c=>c.userData.penviz);
   if(grp){g.remove(grp);grp.children.forEach(c=>c.geometry&&c.geometry!==VBALL&&c.geometry!==PSQ&&c.geometry.dispose());}
   grp=new THREE.Group();grp.userData.penviz=1;grp.userData.viz=1;
-  const z=g.userData.t/2+3,P=pen.pts,pts=[],u=penPx(),sx=Math.abs(g.scale.y)/Math.abs(g.scale.x);
+  const z=0,P=pen.pts,pts=[],u=penPx(),sx=1;
   penSegs(P,pen.closed,(p0,p1,p2,p3)=>{for(let k=0;k<=24;k++){const q=bez(p0,p1,p2,p3,k/24);pts.push(new V3(q[0],q[1],z));}});
   const add=o=>{o.renderOrder=11;o.userData.viz=1;grp.add(o);};
   if(pts.length>1)add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),VLINE));
@@ -3699,31 +3706,41 @@ function cropBlob(c,b){
 function penMask(g,nw,nh){   /* 按现在屏幕上看到的样子抠：图上每个像素现在显示在屏幕哪里，落在路径里的就算抠到
      （素材被骨架、立体网格、液化、鼓起的形状变过形也一样）。返回一张遮罩：抠到的地方不透明 */
   g.updateMatrixWorld(true);camera.updateMatrixWorld();
-  const f=g.children[0],geo=f.geometry,P=geo.attributes.position,U=geo.attributes.uv,I=geo.index;
   const r=renderer.domElement,k=Math.min(1,2048/Math.max(r.clientWidth,r.clientHeight)),SW=Math.max(1,Math.round(r.clientWidth*k)),SH=Math.max(1,Math.round(r.clientHeight*k));
   const scr=v=>{v.project(camera);return[(v.x+1)/2*SW,(1-v.y)/2*SH];};
   const S=document.createElement('canvas');S.width=SW;S.height=SH;const sx=S.getContext('2d');   /* 路径在屏幕上的样子 */
-  const z=g.userData.t/2;sx.beginPath();let first=true;
-  penSegs(pen.pts,true,(p0,p1,p2,p3)=>{for(let i=first?0:1;i<=24;i++){const q=bez(p0,p1,p2,p3,i/24),s=scr(g.localToWorld(new V3(q[0],q[1],z)));if(first){sx.moveTo(s[0],s[1]);first=false;}else sx.lineTo(s[0],s[1]);}});
+  const fr=pen.fr;fr.updateMatrixWorld(true);sx.beginPath();let first=true;
+  penSegs(pen.pts,true,(p0,p1,p2,p3)=>{for(let i=first?0:1;i<=24;i++){const q=bez(p0,p1,p2,p3,i/24),s=scr(fr.localToWorld(new V3(q[0],q[1],0)));if(first){sx.moveTo(s[0],s[1]);first=false;}else sx.lineTo(s[0],s[1]);}});
   sx.closePath();sx.fill();
-  const sa=sx.getImageData(0,0,SW,SH).data;
-  const n=P.count,vs=new Float32Array(n*2),vt=new Float32Array(n*2),v=new V3();   /* 每个顶点：屏幕位置、在图上的位置 */
+  const sa=sx.getImageData(0,0,SW,SH).data,PV=new THREE.Matrix4().multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse);
+  const out=new Uint8ClampedArray(nw*nh*4);
+  [g.children[0],g.children[1]].forEach((f,fi)=>{   /* 所见即所得：图上每个像素按屏幕上看得见的那一面算（朝着镜头的正面或背面），落在路径里就整根切穿 */
+  if(!f||!f.geometry)return;
+  const flip=f.matrixWorld.determinant()<0;
+  const geo=f.geometry,P=geo.attributes.position,U=geo.attributes.uv,I=geo.index;if(!U)return;
+  const n=P.count,vs=new Float32Array(n*2),vt=new Float32Array(n*2),vc=new Float32Array(n*3),v=new V3(),e=PV.elements;   /* 每个顶点：屏幕位置、裁剪坐标、在图上的位置 */
   for(let i=0;i<n;i++){
-    const s=scr(f.localToWorld(v.set(P.getX(i),P.getY(i),P.getZ(i))));vs[i*2]=s[0];vs[i*2+1]=s[1];
+    f.localToWorld(v.set(P.getX(i),P.getY(i),P.getZ(i)));
+    vc[i*3]=e[0]*v.x+e[4]*v.y+e[8]*v.z+e[12];vc[i*3+1]=e[1]*v.x+e[5]*v.y+e[9]*v.z+e[13];vc[i*3+2]=e[3]*v.x+e[7]*v.y+e[11]*v.z+e[15];
+    const s=scr(v);vs[i*2]=s[0];vs[i*2+1]=s[1];
     vt[i*2]=U.getX(i)*nw;vt[i*2+1]=(1-U.getY(i))*nh;
   }
-  const out=new Uint8ClampedArray(nw*nh*4),tri=(a,b,c)=>{   /* 一个三角形覆盖的像素：插值出屏幕位置，看在不在路径里 */
+  const tri=(a,b,c)=>{   /* 一个三角形覆盖的像素：插值出屏幕位置，看在不在路径里 */
+    const sw=(vs[b*2]-vs[a*2])*(vs[c*2+1]-vs[a*2+1])-(vs[b*2+1]-vs[a*2+1])*(vs[c*2]-vs[a*2]);   /* 屏幕上的绕向：判断这个三角形现在是正对还是背对镜头 */
+    if(((sw<0)!==flip)!==(fi===0))return;   /* 正面只算朝镜头的三角形，背面只算背对的（就是从背后看得见的） */
     const ax=vt[a*2],ay=vt[a*2+1],bx=vt[b*2],by=vt[b*2+1],cx=vt[c*2],cy=vt[c*2+1],D=(by-cy)*(ax-cx)+(cx-bx)*(ay-cy);if(Math.abs(D)<1e-9)return;
     const x0=Math.max(0,Math.floor(Math.min(ax,bx,cx))),x1=Math.min(nw-1,Math.ceil(Math.max(ax,bx,cx))),y0=Math.max(0,Math.floor(Math.min(ay,by,cy))),y1=Math.min(nh-1,Math.ceil(Math.max(ay,by,cy)));
     for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){
       const px=x+0.5,py=y+0.5,l1=((by-cy)*(px-cx)+(cx-bx)*(py-cy))/D,l2=((cy-ay)*(px-cx)+(ax-cx)*(py-cy))/D,l3=1-l1-l2;
       if(l1<-1e-4||l2<-1e-4||l3<-1e-4)continue;
-      const X=Math.floor(l1*vs[a*2]+l2*vs[b*2]+l3*vs[c*2]),Y=Math.floor(l1*vs[a*2+1]+l2*vs[b*2+1]+l3*vs[c*2+1]);
+      const W=l1*vc[a*3+2]+l2*vc[b*3+2]+l3*vc[c*3+2];if(W<=0)continue;   /* 透视校正：先插值裁剪坐标再除以 w，大三角形斜着看也对得上 */
+      const X=Math.floor(((l1*vc[a*3]+l2*vc[b*3]+l3*vc[c*3])/W+1)/2*SW),Y=Math.floor((1-(l1*vc[a*3+1]+l2*vc[b*3+1]+l3*vc[c*3+1])/W)/2*SH);
       if(X<0||Y<0||X>=SW||Y>=SH)continue;
       const al=sa[(Y*SW+X)*4+3],o=(y*nw+x)*4;if(al>out[o+3]){out[o]=out[o+1]=out[o+2]=255;out[o+3]=al;}
     }
   };
   if(I)for(let i=0;i<I.count;i+=3)tri(I.getX(i),I.getX(i+1),I.getX(i+2));else for(let i=0;i<n;i+=3)tri(i,i+1,i+2);
+  });
   const M=document.createElement('canvas');M.width=nw;M.height=nh;M.getContext('2d').putImageData(new ImageData(out,nw,nh),0,0);
   return M;
 }
@@ -6291,7 +6308,7 @@ const HELP=[
  ['编辑表面','橡皮','和铅笔、钢笔并列的工具。打开前先点选一张贴花，就擦这一张；没选就擦素材本身（也可以在“擦哪一层”里换）。像软气笔：可以调大小、力度（一次擦掉多少，多擦几次越来越透）、柔和（边缘过渡：前一半让实心的部分变小，后一半让边缘再往外扩，最大是 2.5 倍的过渡带）。擦素材本身时两面都穿透。不改原图，撤销一笔一笔退。'],
  ['编辑表面','马赛克','点“马赛克”，用 Pencil 刷。像素化或瓷砖两种，橡皮擦掉，可以调画笔大小、格子大小、柔边。'],
  ['编辑表面','钢笔（画线和形状）','点“钢笔”，用 Pencil 点出路径，可以描边、填充，也可以沿路径排列素材（水钻、珍珠）或沿路径排字。'],
- ['抠图和变形','钢笔抠图','选中素材，“编辑 ▾”里点“钢笔抠图”，视角不变：从现在看的角度抠，屏幕上看到什么样就抠什么样（变过形、转了角度都可以）。用 Pencil 点：点一下是直角点，按住拖是曲线点；点第一个点闭合。“抠出新素材”保留原图，“剪下来”从原图上剪掉。抠的是你现在看到的样子，变形过的也可以。'],
+ ['抠图和变形','钢笔抠图','选中素材，“编辑 ▾”里点“钢笔抠图”，视角不变，像建模软件的投影切：从现在看的角度画路径，沿着看的方向把整个素材切穿，正面背面一起切。素材倾斜、侧着、变过形都可以，屏幕上看到什么样就切什么样。用 Pencil 点：点一下是直角点，按住拖是曲线点；点第一个点闭合。“抠出新素材”保留原图，“剪下来”从原图上剪掉。抠的是你现在看到的样子，变形过的也可以。'],
  ['抠图和变形','改点','闭合后可以拖点改形状；“只编辑”时不会加新点；“删点”或下方“删除”删掉选中的点。撤销撤回上一个点，重做放回来。勾“手柄分开调”时，拖手柄只改这一边的弯度。'],
  ['抠图和变形','平面变形','选中素材，“编辑 ▾ → 平面变形”，拖控制点改轮廓，2×2、3×3、4×4 三档。“复位网格”拉回平整，“完成”画进图里。'],
  ['抠图和变形','立体网格','“编辑 ▾ → 立体网格”：在 3D 里从各个方向捏素材的立体形态，整体、中等、细节三档点。网格按素材现在的实际形状（摆好的姿势、厚度、鼓起）套上，第一次打开时自动套；姿势、厚度改了以后点“按现在的形状重新套”（会清掉网格变形）。“左右对称”时一边捏另一边跟着动。打开下方“多选”：点点加选，拖空白框选，选好的一起拖。'],
