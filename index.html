@@ -393,6 +393,7 @@ hr{border:0;border-top:1px solid var(--line);margin:2px 0;width:100%}
   <button class="b" id="m2d" type="button" aria-pressed="false" title="2D 模式 Tab">2D</button>
   <button class="b" id="home" type="button" title="视角回中心 F">回中心 F</button>
   <button class="b" id="undo" type="button" disabled>撤销</button>
+  <button class="b" id="redo" type="button" disabled title="重做 Ctrl+Shift+Z 或 Ctrl+Y">重做</button>
   <details class="dd" data-close><summary class="b">编辑 ▾</summary><div class="ddp">
     <button class="b" type="button" id="penb" aria-pressed="false" title="选中一张素材，在 2D 模式下沿着要的部分点出路径，回车抠成新素材">钢笔抠图 P</button>
     <button class="b" type="button" id="mwb" aria-pressed="false" title="选中一张素材，拖控制点改轮廓（2×2、3×3、4×4 三档），完成后画进图里">平面变形</button>
@@ -642,6 +643,7 @@ hr{border:0;border-top:1px solid var(--line);margin:2px 0;width:100%}
   </div>
   <div id="tbar" aria-label="常用操作">
     <button class="b" type="button" data-k="ctrl+z">撤销</button>
+    <button class="b" type="button" data-k="ctrl+y">重做</button>
     <button class="b" type="button" data-k="ctrl+d">复制</button>
     <button class="b" type="button" data-k="Delete">删除</button>
     <button class="b" type="button" data-k="Escape">取消</button>
@@ -898,7 +900,7 @@ try{const G=JSON.parse(localStorage.getItem('collage3d-grid')||'null');if(G){$('
 gridLook();['gcol','gop','bgcol'].forEach(id=>$(id).addEventListener('input',gridLook));
 
 /* ---------- 状态 ---------- */
-let mats=[],pieces=[],sel=null,nextId=1,undoStack=[];
+let mats=[],pieces=[],sel=null,nextId=1,undoStack=[],redoStack=[],redoKeep=null;
 const raycaster=new THREE.Raycaster(),mouse=new THREE.Vector2();
 const plane=new THREE.Plane(),tmpV=new THREE.Vector3(),tmpP=new THREE.Vector3();
 let drag=null,downEmpty=null,wheelT=0;
@@ -1081,7 +1083,7 @@ window.addEventListener('pointermove',e=>{
     jdrag.last=tmpP.clone();deform(g);return;
   }
   if(!drag)return;
-  if(tc.dragging||tc2.dragging){if(!drag.moved)undoStack.pop();drag=null;return;}
+  if(tc.dragging||tc2.dragging){if(!drag.moved)unsnap();drag=null;return;}
   setRay(e);
   if(raycaster.ray.intersectPlane(plane,tmpP)){
     drag.piece.position.copy(tmpP).add(drag.off);drag.moved=true;
@@ -1093,7 +1095,7 @@ window.addEventListener('pointerup',e=>{
   if(s3drag){const i=s3DragEnd();if(i>=0)s3PointClick(i);return;}
   if(s3){s3Up(e);return;}
   if(pen){if(pen.drag){pen.drag=null;penViz();}orbit.enabled=true;if(pen.drag===null&&e.button===0)return;}
-  if(latDrag){if(!latDrag.moved)undoStack.pop();latDrag=null;orbit.enabled=true;latViz();updatePanel();}
+  if(latDrag){if(!latDrag.moved)unsnap();latDrag=null;orbit.enabled=true;latViz();updatePanel();}
   if(liq)liqEnd();
   if(latBox){   /* 框里的点选上（按着 Shift 是加选） */
     const B=latBox,x0=Math.min(B.x0,B.x1??B.x0),x1=Math.max(B.x0,B.x1??B.x0),y0=Math.min(B.y0,B.y1??B.y0),y1=Math.max(B.y0,B.y1??B.y0);
@@ -1103,13 +1105,13 @@ window.addEventListener('pointerup',e=>{
   }
   if(latDown){if(Math.hypot(e.clientX-latDown.x,e.clientY-latDown.y)<4&&latEdit){latSel=new Set();latViz();}latDown=null;}
   if(latEdit)orbit.enabled=true;
-  if(mwDrag){if(!mwDrag.moved)undoStack.pop();mwDrag=null;orbit.enabled=true;mwViz();if(mode2D&&layerView()&&sel){byDepth();smartPlace(sel,null);}updatePanel();}
-  if(jdrag&&!jdrag.moved)undoStack.pop();
+  if(mwDrag){if(!mwDrag.moved)unsnap();mwDrag=null;orbit.enabled=true;mwViz();if(mode2D&&layerView()&&sel){byDepth();smartPlace(sel,null);}updatePanel();}
+  if(jdrag&&!jdrag.moved)unsnap();
   if(jdrag){tc.enabled=true;tc2.enabled=true;if(jdrag.moved&&jointMode==='move')applyT(sel);}   /* 关节挪完，按新位置重新分配顶点 */
   jdrag=null;
   if(drawing&&downDraw&&Math.hypot(e.clientX-downDraw.x,e.clientY-downDraw.y)<4)addBonePoint(e);
   downDraw=null;
-  if(drag&&!drag.moved)undoStack.pop();   /* 只是点选，不占撤销步数 */
+  if(drag&&!drag.moved)unsnap();   /* 只是点选，不占撤销步数 */
   if(mode2D&&layerView()&&drag&&drag.moved&&drag.piece&&!drag.list){byDepth();smartPlace(drag.piece,null);updatePanel();}   /* 挪到新地方，可能盖住了别的素材：重新叠好 */
   drag=null;orbit.enabled=true;
   if(downEmpty&&Math.hypot(e.clientX-downEmpty.x,e.clientY-downEmpty.y)<4)select(null);
@@ -1422,15 +1424,28 @@ function select(g){
 
 /* ---------- 撤销 ---------- */
 function snapRaw(){snap();}
+const state=()=>JSON.stringify({pieces:pieces.map(ser),sel:sel?sel.userData.id:null});
 function snap(){
   markDirty();
-  undoStack.push(JSON.stringify({pieces:pieces.map(ser),sel:sel?sel.userData.id:null}));
+  undoStack.push(state());
   if(undoStack.length>60)undoStack.shift();
-  $('undo').disabled=false;
+  redoKeep=redoStack;redoStack=[];   /* 做了新的改动，重做就作废；先留着，万一这一步最后没动（只是点选）还能接回来 */
+  $('undo').disabled=false;$('redo').disabled=true;
 }
+function unsnap(){undoStack.pop();if(redoKeep){redoStack=redoKeep;redoKeep=null;}}   /* 只是点了一下没动：这一步不算，重做也接回来 */
 function undo(){
   if(surf){surfUndo();return;}
   const s=undoStack.pop();if(!s)return;
+  redoStack.push(state());redoKeep=null;
+  restore(s);
+}
+function redo(){   /* 重做：把撤掉的那一步再做回来 */
+  if(surf||pen||drawing||amE||s3||s3add)return;
+  const s=redoStack.pop();if(!s)return;
+  undoStack.push(state());markDirty();
+  restore(s);
+}
+function restore(s){
   drawing=null;$('hint').hidden=true;
   const d=JSON.parse(s);removeAll();d.pieces.forEach(makePiece);
   const mwk=mwEdit,latk=latEdit;mwEdit=false;latEdit=false;   /* 撤销时不要触发“定下变形” */
@@ -2663,7 +2678,7 @@ const deg=r=>Math.round(r*180/Math.PI*10)/10,r1=v=>Math.round(v*10)/10;
 function setVal(id,v){const el=$(id);if(document.activeElement!==el)el.value=v;}
 function updatePanel(){
   renderLayers();
-  $('undo').disabled=!undoStack.length;
+  $('undo').disabled=!undoStack.length;$('redo').disabled=!redoStack.length;
   $('penb').disabled=!sel&&!pen;$('mwb').disabled=!sel&&!mwEdit;$('latb').disabled=!sel&&!latEdit;$('mwr').disabled=!mwEdit;   /* 没选中素材时这几个按不了 */
   $('fields').hidden=!sel;$('none').hidden=!!sel;
   if(adjFor!==sel)renderAdj();   /* 换了素材（或撤销后素材重建了）：调色面板重画 */
@@ -2728,12 +2743,12 @@ document.querySelectorAll('label.f input[type=number]').forEach(inp=>{
   box.addEventListener('pointerdown',e=>{
     if(e.button!==0||document.activeElement===inp)return;
     e.preventDefault();box.setPointerCapture(e.pointerId);
-    st={x:e.clientX,v:parseFloat(inp.value)||0,moved:false};
+    st={x:e.clientX,v:parseFloat(inp.value)||0,moved:false,slop:e.pointerType==='mouse'?3:10};   /* 手指、笔点一下会抖几像素，不能算拖动 */
   });
   box.addEventListener('pointermove',e=>{
     if(!st)return;
     const dx=e.clientX-st.x;
-    if(!st.moved&&Math.abs(dx)<3)return;
+    if(!st.moved&&Math.abs(dx)<st.slop)return;
     st.moved=true;
     let v=Math.round(st.v+dx*(e.shiftKey?0.2:1));
     if(inp.min!=='')v=Math.max(+inp.min,v);
@@ -2742,10 +2757,13 @@ document.querySelectorAll('label.f input[type=number]').forEach(inp=>{
   box.addEventListener('pointerup',()=>{
     if(!st)return;
     const m=st.moved;st=null;scrubbed=m;
-    if(m)inp.dispatchEvent(new Event('change',{bubbles:true}));else{inp.focus();inp.select();}
+    if(m)inp.dispatchEvent(new Event('change',{bubbles:true}));
   });
   box.addEventListener('pointercancel',()=>{st=null;});
-  box.addEventListener('click',e=>{if(scrubbed){e.preventDefault();scrubbed=false;}});
+  box.addEventListener('click',e=>{   /* 点一下打字：在 click 里聚焦，iPad 才会稳定弹出键盘 */
+    if(scrubbed){e.preventDefault();scrubbed=false;return;}
+    if(document.activeElement!==inp){inp.focus();inp.select();}
+  });
   inp.addEventListener('keydown',e=>{if(e.key==='Enter')inp.blur();});
 });
 
@@ -3377,7 +3395,7 @@ function liqTick(){   /* 按住时，膨胀、收缩、拉出、压进、还原�
   const now=performance.now(),dt=Math.min(50,now-liq.t);liq.t=now;liqApply(dt);
 }
 function liqEnd(){
-  if(!liq.moved)undoStack.pop();
+  if(!liq.moved)unsnap();
   const L=sel&&sel.userData.lat;
   if(L&&L.q){for(let i=0;i<L.q.length;i++)L.q[i]=Math.round(L.q[i]*100)/100;if(L.q.every(v=>!v))L.q=null;}
   liq=null;orbit.enabled=true;updatePanel();
@@ -4596,7 +4614,7 @@ function s3DragMove(e){   /* 拖到素材表面上就贴着它（像 Nomad 的 T
 }
 function s3DragEnd(){   /* 返回：只是点了一下（没拖动） */
   const D=s3drag;s3drag=null;orbit.enabled=true;tc.enabled=true;tc2.enabled=true;
-  if(!D.moved)undoStack.pop();else markDirty();
+  if(!D.moved)unsnap();else markDirty();
   return D.moved?-1:D.i;
 }
 function s3Down(e){   /* 返回 true：这次按下由立体钢笔处理了 */
@@ -4659,6 +4677,7 @@ function s3End(cancel){
   if(s3.mode==='draw'&&(cancel||S.pts.length<2)){   /* 取消，或不到两个点：撤回到开始画之前（原素材也重新显示） */
     const base=s3.base;s3=null;tc3.detach();
     while(undoStack.length>=base&&undoStack.length)undo();
+    redoStack=[];   /* 取消掉的线不能再重做回来 */
     s3UI();return;
   }
   s3=null;tc3.detach();strandT(g);select(g);s3UI();updatePanel();
@@ -4919,9 +4938,9 @@ amv.addEventListener('pointermove',e=>{
 amv.addEventListener('pointerup',()=>{
   const D=amE&&amE.drag;if(!D)return;amE.drag=null;
   const g=amG(),A=g&&g.userData.am;
-  if(D.lasso){if(D.lasso.length>=3){A.rs.push({t:'lasso',pts:D.lasso.map(q=>q.map(v=>Math.round(v*100)/100)),o:50});amE.sel=A.rs.length-1;}else undoStack.pop();amChanged();return;}
+  if(D.lasso){if(D.lasso.length>=3){A.rs.push({t:'lasso',pts:D.lasso.map(q=>q.map(v=>Math.round(v*100)/100)),o:50});amE.sel=A.rs.length-1;}else unsnap();amChanged();return;}
   if(D.make){const R=D.make,tiny=R.t==='ell'?Math.max(R.rx,R.ry)*amE.z<3:Math.hypot(R.x1-R.x0,R.y1-R.y0)*amE.z<3;
-    if(tiny){A.rs.splice(A.rs.indexOf(R),1);amE.sel=-1;undoStack.pop();}   /* 只是点了一下：不算 */
+    if(tiny){A.rs.splice(A.rs.indexOf(R),1);amE.sel=-1;unsnap();}   /* 只是点了一下：不算 */
     amChanged();}
 });
 amv.addEventListener('wheel',e=>{   /* 放大缩小，鼠标指着的地方不动 */
@@ -5953,7 +5972,8 @@ window.addEventListener('keydown',e=>{
     else if(k==='escape'){e.preventDefault();undo();}
     return;
   }
-  if(mod&&k==='z'){e.preventDefault();undo();}
+  if(mod&&(k==='y'||(k==='z'&&e.shiftKey))){e.preventDefault();redo();}
+  else if(mod&&k==='z'){e.preventDefault();undo();}
   else if(mod&&k==='d'){e.preventDefault();act('dup');}
   else if(mod&&k==='g'){e.preventDefault();if(e.shiftKey)ungroupSel();else groupSel();}
   else if(!mod&&e.shiftKey&&k==='d')act('mirror');
@@ -6082,6 +6102,7 @@ function set2D(on){
 $('m2d').addEventListener('click',()=>set2D(!mode2D));
 $('home').addEventListener('click',homeView);
 $('undo').addEventListener('click',()=>{if(drawing)popBonePoint();else undo();});
+$('redo').addEventListener('click',()=>{redo();updatePanel();});
 $('clear').addEventListener('click',()=>{if(!pieces.length||drawing||surf)return;snap();removeAll();updatePanel();});
 $('imp').addEventListener('click',()=>$('file').click());
 $('file').addEventListener('change',e=>{importFiles(e.target.files,null);e.target.value='';});
@@ -6550,18 +6571,18 @@ window.addEventListener('touchstart',e=>{
   if(e.target===cv&&[...e.changedTouches].some(t=>t.touchType==='stylus'))e.stopPropagation();
 },{capture:true,passive:true});
 /* iPad 的“随手写”（Scribble）：Pencil 一动就想把笔迹认成文字，拖操纵器、调大小时会抢走动作。
-   Pencil 在文字框以外移动时告诉系统“这一下我们自己处理”，它就不插手；画布上连按下也拦掉（画布不需要点击事件）。
-   手指不受影响，文字框里照样可以用随手写。 */
-const isTextBox=t=>!!(t&&t.closest&&t.closest('input:not([type=range]):not([type=checkbox]),textarea,select,[contenteditable]'));
+   这个程序里不用随手写：Pencil 在场景、画布、数字框和所有文字框上移动时告诉系统“这一下我们自己处理”，它就不插手；画布上连按下也拦掉（画布不需要点击事件）。
+   别的地方（滑杆、滚动面板、拖素材）不拦，不然 Pencil 在那里就没反应了。要打字用手指点文字框，弹出键盘。 */
 const stylus=e=>[...e.changedTouches].some(t=>t.touchType==='stylus');
-document.addEventListener('touchmove',e=>{if(stylus(e)&&!isTextBox(e.target))e.preventDefault();},{passive:false});
+const ownMove=t=>!!(t&&t.closest&&t.closest('#stage,canvas,label.f,input:not([type=range]):not([type=checkbox]),textarea,select,[contenteditable]'));
+document.addEventListener('touchmove',e=>{if(stylus(e)&&ownMove(e.target))e.preventDefault();},{passive:false});
 document.addEventListener('touchstart',e=>{if(stylus(e)&&e.target.tagName==='CANVAS')e.preventDefault();},{passive:false});
 /* 场景画布：手指 */
 const touchIds=new Set();
 function touchCancel(){   /* 第二根手指放下：刚才一根手指开始的拖动作废，交给视图缩放平移 */
   if(drag){
     drag.piece.position.copy(drag.p0);if(drag.list)drag.list.forEach(([p,o])=>p.position.copy(o));
-    undoStack.pop();drag=null;updatePanel();
+    unsnap();drag=null;updatePanel();
   }
   if(pen&&pen.drag){pen.drag=null;penViz();}
   downEmpty=null;downDraw=null;orbit.enabled=true;
