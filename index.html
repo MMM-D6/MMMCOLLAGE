@@ -397,6 +397,7 @@ body.touch #help{width:420px;font-size:13px;max-height:calc(100% - 96px)}   /* �
   </div></details>
   <details class="dd"><summary class="b">录像 ▾</summary><div class="ddp">
     <span id="tlinfo" style="font-size:11px;color:var(--muted)">延时录像 0 帧</span>
+    <button class="b" id="tlrec" type="button" aria-pressed="false">开始录延时</button>
     <select id="tlmode" class="b" aria-label="录像机位">
       <option value="follow">跟随我的视角</option>
       <option value="fixed">固定机位</option>
@@ -404,6 +405,7 @@ body.touch #help{width:420px;font-size:13px;max-height:calc(100% - 96px)}   /* �
     <button class="b" id="tlpose" type="button" hidden>把当前视角设为机位</button>
     <button class="b" id="tl30" type="button">导出 30 秒</button>
     <button class="b" id="tlall" type="button">导出全长</button>
+    <button class="b danger" id="tlclr" type="button">清掉录好的帧</button>
     <hr>
     <button class="b" id="rotopen" type="button">旋转动画…</button>
   </div></details>
@@ -5998,7 +6000,7 @@ const HELP=[
  ['文件和备份','新作品','“文件 ▾ → 新作品”：清空场景开始新的，下次保存会问名字。'],
  ['文件和备份','导出、从文件打开','要备份或传到电脑：“导出到文件”，点“存到文件”，在弹出的面板里选“存储到文件”。.collage 文件里有素材、字体、视角。“从文件打开”读回来，保存时会存进作品库。'],
  ['文件和备份','自动备份','每隔一会儿、切到别的 App 时，自动在 App 里备份一份。“文件 ▾ → 恢复自动备份”找回。'],
- ['录像和动画','延时录像','“录像 ▾”：场景有变化就存一帧，可以跟随你的视角或用固定机位，导出 30 秒或全长视频。'],
+ ['录像和动画','延时录像','“录像 ▾ → 开始录延时”：之后场景有变化就存一帧，可以跟随你的视角或用固定机位，导出 30 秒或全长视频。默认不录：帧会存进作品，很占空间。旁边会显示录了多少帧、多大；不要了点“清掉录好的帧”。'],
  ['录像和动画','旋转动画','“录像 ▾ → 旋转动画”：镜头转一圈，或在几个记下的视角之间平滑过渡，导出 MP4。'],
 ];
 (function(){
@@ -6027,17 +6029,22 @@ const HELP=[
 /* ---------- 延时录像 ----------
    每 0.3 秒看一次：场景里的素材、光照或表面贴花有变化，就存一帧。单纯转视角、缩放视图不算变化，不存。
    机位两种：跟随（存的是你当时看到的角度）和固定（始终从同一个机位拍，你怎么转视角都不影响录像）。
-   存的只是画面：不带操纵器、骨架标记、选框和任何界面文字。帧只存在内存里，关掉页面就没了。 */
-const TL={frames:[],key:'',busy:false,exporting:false,w:1280,h:720,cv:document.createElement('canvas'),
+   存的只是画面：不带操纵器、骨架标记、选框和任何界面文字。帧会存进作品，很占空间，所以默认不录，要录时点“开始录延时”。 */
+const TL={on:false,frames:[],key:'',busy:false,exporting:false,w:1280,h:720,cv:document.createElement('canvas'),
   fixed:false,pose:{pos:[-460,200,1000],target:[0,0,0]}};
 TL.cv.width=TL.w;TL.cv.height=TL.h;
-function tlInfo(t){$('tlinfo').textContent=t||('延时录像 '+TL.frames.length+' 帧');}
+function tlInfo(t){
+  const mb=TL.frames.reduce((a,b)=>a+b.size,0)/1048576;
+  $('tlinfo').textContent=t||('延时录像 '+TL.frames.length+' 帧'+(mb>=0.1?'，'+mb.toFixed(mb<10?1:0)+' MB':'')+(TL.on?' · 正在录':''));
+}
+$('tlrec').addEventListener('click',()=>{TL.on=!TL.on;TL.key='';$('tlrec').setAttribute('aria-pressed',String(TL.on));$('tlrec').textContent=TL.on?'停止录延时':'开始录延时';tlInfo();});
+$('tlclr').addEventListener('click',()=>{if(!TL.frames.length||!confirm('清掉录好的 '+TL.frames.length+' 帧？作品会小很多，清了找不回来。'))return;TL.frames=[];TL.key='';markDirty();tlInfo();});
 function tlKey(){
   if(surf)return'surf'+surf.face+JSON.stringify(surf.g.userData.faces);
   return JSON.stringify([pieces.map(ser),$('lsun').value,$('lamb').value,$('laz').value,$('lel').value,$('lfollow').checked]);
 }
 function tlCapture(){
-  if(TL.busy||TL.exporting||drawing||document.hidden)return;
+  if(!TL.on||TL.busy||TL.exporting||drawing||document.hidden)return;
   if(!TL.frames.length&&!pieces.length)return;   /* 场景还是空的，不录 */
   const k=tlKey();if(k===TL.key)return;
   TL.key=k;
@@ -6328,14 +6335,26 @@ const stamp=t=>{const d=new Date(t);return(d.getMonth()+1)+'月'+d.getDate()+'�
 async function workSave(name,id){
   if(drawing){fileInfo();return;}
   $('fileinfo').textContent='正在保存…';
+  let step='拍缩略图';   /* 记下做到哪一步，失败时说清楚 */
   try{
-    const thumb=workThumb(),blob=await buildFile();
-    await idb('readwrite',st=>st.put(blob,'work:'+id));
+    let thumb='';try{thumb=workThumb();}catch(err){console.warn('缩略图没拍成',err);}   /* 缩略图不是必须的 */
+    step='整理作品';const blob=await buildFile();
+    step='写进 App';await workPutBlob(id,blob);
+    step='更新作品列表';
     const L=await worksGet(),m={id,name,t:Date.now(),thumb},i=L.findIndex(w=>w.id===id);
     if(i>=0)L.splice(i,1);L.unshift(m);await worksPut(L);   /* 最近存的排最前 */
     workId=id;fileName=name;dirty=false;savedAt=new Date().toTimeString().slice(0,5);fileInfo();
-  }catch(err){console.error('保存失败',err);$('fileinfo').textContent='保存失败：'+(err.matName?'素材“'+err.matName+'”的图读不到':(err.message||err.name||''));}
+  }catch(err){
+    console.error('保存失败',err);fileInfo();
+    const why=err.matName?'素材“'+err.matName+'”的图读不到':((err.name||'')+' '+(err.message||'')).trim();
+    sheetOpen('保存失败',B=>{B.append(el('p','err','在“'+step+'”这一步失败：'+why),el('p','','请把这个框截图发给我。场景还在，先别关 App。'));},'好',()=>true);
+  }
 }
+async function workPutBlob(id,blob){   /* 先按原样存；iPad 有时存不进 Blob，就换成原始字节再存 */
+  try{await idb('readwrite',st=>st.put(blob,'work:'+id));}
+  catch(err){console.warn('Blob 存不进，换字节',err);const ab=await blob.arrayBuffer();await idb('readwrite',st=>st.put({ab},'work:'+id));}
+}
+async function workGetBlob(id){const v=await idb('readonly',st=>st.get('work:'+id));return v&&v.ab?new Blob([v.ab]):v;}
 function nameSheet(title,cur,okText,fn){   /* 问一个名字 */
   let inp;
   sheetOpen(title,B=>{
@@ -6351,7 +6370,7 @@ function saveAsNew(){if(!drawing)nameSheet('存成新作品',(fileName||'立体�
 async function workOpen(w){
   if(dirty&&pieces.length&&!confirm('现在的改动还没保存，换成“'+w.name+'”吗？'))return;
   try{
-    const b=await idb('readonly',st=>st.get('work:'+w.id));if(!b)throw new Error('找不到这个作品的内容');
+    const b=await workGetBlob(w.id);if(!b)throw new Error('找不到这个作品的内容');
     await readWork(b);workId=w.id;fileName=w.name;dirty=false;savedAt='';fileInfo();sheetClose();
   }catch(err){alert('打开失败：'+(err.message||err.name));}
 }
@@ -6367,7 +6386,7 @@ async function gallery(){   /* 作品库：点缩略图打开；下面是改名�
       const r=el('div','wkr');
       const bt=(t,fn,cls)=>{const b=el('button','b'+(cls?' '+cls:''),t);b.type='button';b.addEventListener('click',fn);r.append(b);};
       bt('改名',async()=>{const n=prompt('新名字',w.name);if(!n||!n.trim())return;const A=await worksGet(),x=A.find(a=>a.id===w.id);if(!x)return;x.name=n.trim();await worksPut(A);if(workId===w.id){fileName=x.name;fileInfo();}gallery();});
-      bt('导出',async()=>{const b=await idb('readonly',st=>st.get('work:'+w.id));if(b)exportSheet(b,w.name);});
+      bt('导出',async()=>{const b=await workGetBlob(w.id);if(b)exportSheet(b,w.name);});
       bt('删除',async()=>{if(!confirm('删除作品“'+w.name+'”？删了找不回来。'))return;await idb('readwrite',st=>st.delete('work:'+w.id));await worksPut((await worksGet()).filter(a=>a.id!==w.id));if(workId===w.id)workId=null;gallery();},'danger');
       c.append(im,el('b','',w.name),el('span','',stamp(w.t)),r);G.append(c);
     });
