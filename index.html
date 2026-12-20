@@ -124,6 +124,7 @@ aside p{margin:0;color:var(--muted);font-size:11px}
 #sheetb .sh{font-size:11px;color:var(--muted);margin-top:4px}
 #sheetb .chips{display:flex;flex-wrap:wrap;gap:6px}
 #sheetb .err{color:#b3261e}
+.tlimg{width:100%;aspect-ratio:16/9;object-fit:contain;background:#000;border-radius:6px}
 .wks{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px}
 .wk{display:flex;flex-direction:column;gap:3px;border:1px solid var(--line);border-radius:8px;padding:6px;font-size:12px}
 .wk.on{border-color:var(--ink)}
@@ -397,7 +398,12 @@ body.touch #help{width:420px;font-size:13px;max-height:calc(100% - 96px)}   /* �
   </div></details>
   <details class="dd"><summary class="b">录像 ▾</summary><div class="ddp">
     <span id="tlinfo" style="font-size:11px;color:var(--muted)">延时录像 0 帧</span>
-    <button class="b" id="tlrec" type="button" aria-pressed="false">开始录延时</button>
+    <button class="b" id="tlrec" type="button" aria-pressed="true">停止录延时</button>
+    <select id="tlgap" class="b" aria-label="多久存一帧">
+      <option value="1">有变化时最多每 1 秒一帧</option>
+      <option value="3" selected>有变化时最多每 3 秒一帧</option>
+      <option value="10">有变化时最多每 10 秒一帧</option>
+    </select>
     <select id="tlmode" class="b" aria-label="录像机位">
       <option value="follow">跟随我的视角</option>
       <option value="fixed">固定机位</option>
@@ -405,7 +411,7 @@ body.touch #help{width:420px;font-size:13px;max-height:calc(100% - 96px)}   /* �
     <button class="b" id="tlpose" type="button" hidden>把当前视角设为机位</button>
     <button class="b" id="tl30" type="button">导出 30 秒</button>
     <button class="b" id="tlall" type="button">导出全长</button>
-    <button class="b danger" id="tlclr" type="button">清掉录好的帧</button>
+    <button class="b" id="tlcut" type="button">剪辑延时录像…</button>
     <hr>
     <button class="b" id="rotopen" type="button">旋转动画…</button>
   </div></details>
@@ -418,6 +424,7 @@ body.touch #help{width:420px;font-size:13px;max-height:calc(100% - 96px)}   /* �
     <button class="b" id="fopen" type="button">从文件打开（.collage）</button>
     <button class="b" id="fbk" type="button" hidden>恢复自动备份</button>
     <button class="b danger" id="fbkdel" type="button" hidden>删掉自动备份（腾空间）</button>
+    <button class="b" id="fspaceb" type="button">空间明细、整理空间</button>
     <span id="fspace" style="font-size:11px;color:var(--muted)"></span>
     <button class="b" id="helpb" type="button" aria-pressed="false">操作说明</button>
   </div></details>
@@ -1655,11 +1662,13 @@ async function trimThumb(file){
 }
 /* 记住绑定的文件夹（存在浏览器里），下次打开点一下就能重新连上 */
 let _db=null;   /* 整个 App 只开一个数据库连接。以前每存一次就新开一个、从不关，iPad 上会越积越多，旧数据清不掉 */
+function dbName(){try{return localStorage.getItem('collage-db')||'collage3d';}catch(err){return'collage3d';}}   /* 整理空间后会换到另一个名字 */
+function dbInit(d){if(!d.objectStoreNames.contains('kv'))d.createObjectStore('kv');if(!d.objectStoreNames.contains('lib'))d.createObjectStore('lib',{keyPath:'id',autoIncrement:true});}
 function dbOpen(){
   if(_db)return _db;
   _db=new Promise((res,rej)=>{
-    const q=indexedDB.open('collage3d',2);
-    q.onupgradeneeded=()=>{const d=q.result;if(!d.objectStoreNames.contains('kv'))d.createObjectStore('kv');if(!d.objectStoreNames.contains('lib'))d.createObjectStore('lib',{keyPath:'id',autoIncrement:true});};
+    const q=indexedDB.open(dbName(),2);
+    q.onupgradeneeded=()=>dbInit(q.result);
     q.onerror=()=>{_db=null;rej(q.error);};
     q.onsuccess=()=>{const d=q.result;d.onclose=()=>{_db=null;};d.onversionchange=()=>{d.close();_db=null;};res(d);};
   });
@@ -2542,7 +2551,7 @@ $('libman').addEventListener('click',e=>{
     imp:()=>$('file').click(),zip:()=>$('zipfile').click(),exp:libExportZip})[b.dataset.l]();
 });
 $('zipfile').addEventListener('change',()=>{const f=$('zipfile').files[0];$('zipfile').value='';if(f)libImportZip(f);});
-appLoad();
+setTimeout(()=>autoTidy().finally(appLoad),0);   /* 先看要不要自动整理空间，再读素材库 */
 
 
 /* ---------- 属性栏 ---------- */
@@ -6008,7 +6017,7 @@ const HELP=[
  ['文件和备份','新作品','“文件 ▾ → 新作品”：清空场景开始新的，下次保存会问名字。'],
  ['文件和备份','导出、从文件打开','要备份或传到电脑：“导出到文件”，点“存到文件”，在弹出的面板里选“存储到文件”。.collage 文件里有素材、字体、视角。“从文件打开”读回来，保存时会存进作品库。'],
  ['文件和备份','自动备份','每隔一会儿、切到别的 App 时，自动在 App 里备份一份。“文件 ▾ → 恢复自动备份”找回。'],
- ['录像和动画','延时录像','“录像 ▾ → 开始录延时”：之后场景有变化就存一帧，可以跟随你的视角或用固定机位，导出 30 秒或全长视频。默认不录：帧会存进作品，很占空间。旁边会显示录了多少帧、多大；不要了点“清掉录好的帧”。'],
+ ['录像和动画','延时录像','打开 App 就自动在录：场景有变化时存一帧，最多每 3 秒一帧（“录像 ▾”里可以改成 1 秒或 10 秒），最多留 1200 帧，超过就隔一帧删一帧，整个过程都在、只是更快。可以跟随你的视角或用固定机位，导出 30 秒或全长视频。“停止录延时”会记住，下次打开也不录。要删掉一段、只留一段或加速，用“剪辑延时录像”。'],
  ['录像和动画','旋转动画','“录像 ▾ → 旋转动画”：镜头转一圈，或在几个记下的视角之间平滑过渡，导出 MP4。'],
 ];
 (function(){
@@ -6037,25 +6046,33 @@ const HELP=[
 /* ---------- 延时录像 ----------
    每 0.3 秒看一次：场景里的素材、光照或表面贴花有变化，就存一帧。单纯转视角、缩放视图不算变化，不存。
    机位两种：跟随（存的是你当时看到的角度）和固定（始终从同一个机位拍，你怎么转视角都不影响录像）。
-   存的只是画面：不带操纵器、骨架标记、选框和任何界面文字。帧会存进作品，很占空间，所以默认不录，要录时点“开始录延时”。 */
-const TL={on:false,frames:[],key:'',busy:false,exporting:false,w:1280,h:720,cv:document.createElement('canvas'),
+   存的只是画面：不带操纵器、骨架标记、选框和任何界面文字。帧会存进作品，所以不录太密：有变化时最多每几秒一帧（可选），
+   最多留 TLMAX 帧，超过就隔一帧删一帧，整个过程都还在，只是更快。打开 App 就自动在录，关掉会记住。 */
+const TLMAX=1200;   /* 1200 帧 = 成片 80 秒，大约 60～100 MB */
+const TL={on:true,gap:3,lastT:0,frames:[],key:'',busy:false,exporting:false,w:1280,h:720,cv:document.createElement('canvas'),
   fixed:false,pose:{pos:[-460,200,1000],target:[0,0,0]}};
 TL.cv.width=TL.w;TL.cv.height=TL.h;
 function tlInfo(t){
   const mb=TL.frames.reduce((a,b)=>a+b.size,0)/1048576;
   $('tlinfo').textContent=t||('延时录像 '+TL.frames.length+' 帧'+(mb>=0.1?'，'+mb.toFixed(mb<10?1:0)+' MB':'')+(TL.on?' · 正在录':''));
 }
-$('tlrec').addEventListener('click',()=>{TL.on=!TL.on;TL.key='';$('tlrec').setAttribute('aria-pressed',String(TL.on));$('tlrec').textContent=TL.on?'停止录延时':'开始录延时';tlInfo();});
-$('tlclr').addEventListener('click',()=>{if(!TL.frames.length||!confirm('清掉录好的 '+TL.frames.length+' 帧？作品会小很多，清了找不回来。'))return;TL.frames=[];TL.key='';markDirty();tlInfo();});
+function tlRecUI(){$('tlrec').setAttribute('aria-pressed',String(TL.on));$('tlrec').textContent=TL.on?'停止录延时':'开始录延时';tlInfo();}
+try{const v=JSON.parse(localStorage.getItem('collage-tl')||'null');if(v){TL.on=v.on!==false;TL.gap=+v.gap||3;}}catch(err){}
+$('tlgap').value=String(TL.gap);tlRecUI();
+const tlSaveSet=()=>{try{localStorage.setItem('collage-tl',JSON.stringify({on:TL.on,gap:TL.gap}));}catch(err){}};
+$('tlrec').addEventListener('click',()=>{TL.on=!TL.on;TL.key='';tlSaveSet();tlRecUI();});
+$('tlgap').addEventListener('change',()=>{TL.gap=+$('tlgap').value||3;tlSaveSet();});
+$('tlcut').addEventListener('click',()=>tlClip());
 function tlKey(){
   if(surf)return'surf'+surf.face+JSON.stringify(surf.g.userData.faces);
   return JSON.stringify([pieces.map(ser),$('lsun').value,$('lamb').value,$('laz').value,$('lel').value,$('lfollow').checked]);
 }
 function tlCapture(){
   if(!TL.on||TL.busy||TL.exporting||drawing||document.hidden)return;
+  if(performance.now()-TL.lastT<TL.gap*1000)return;   /* 不录太密 */
   if(!TL.frames.length&&!pieces.length)return;   /* 场景还是空的，不录 */
   const k=tlKey();if(k===TL.key)return;
-  TL.key=k;
+  TL.key=k;TL.lastT=performance.now();
   const x=TL.cv.getContext('2d');x.fillStyle=BG;x.fillRect(0,0,TL.w,TL.h);
   let src,pad=0;
   if(surf){   /* 编辑表面时录这一面的平面图 */
@@ -6079,11 +6096,54 @@ function tlCapture(){
   TL.cv.toBlob(b=>{
     TL.busy=false;if(!b)return;
     TL.frames.push(b);
-    if(TL.frames.length>6000)TL.frames=TL.frames.filter((fr,i)=>i%2===0);   /* 太多时隔一帧留一帧 */
+    if(TL.frames.length>TLMAX)TL.frames=TL.frames.filter((fr,i)=>i%2===0);   /* 太多时隔一帧留一帧 */
     tlInfo();
-  },'image/jpeg',0.93);
+  },'image/jpeg',0.82);
 }
 setInterval(tlCapture,300);
+/* 剪辑延时录像：拖滑杆找到画面，设起点、终点选一段，可以删掉这段、只留这段、这段加速（隔一帧留一帧）。
+   在副本上改，点“完成”才换进作品；关掉这个框就是不改。帧只是引用，剪来剪去不占多少内存。 */
+function tlClip(){
+  if(TL.exporting)return;
+  if(!TL.frames.length){alert('还没有录好的帧。先在“录像 ▾”里点“开始录延时”。');return;}
+  let F=TL.frames.slice(),cur=0,a=0,b=F.length-1,hist=[],url=null,play=null;
+  const sec=n=>(n/TLFPS).toFixed(1)+' 秒';
+  const img=document.createElement('img'),rg=document.createElement('input'),info=el('p',''),selp=el('p','sh');
+  img.className='tlimg';img.alt='预览';rg.type='range';rg.min=0;rg.step=1;rg.style.width='100%';
+  const show=()=>{
+    if(!F.length){img.removeAttribute('src');info.textContent='一帧都不剩了';selp.textContent='';return;}
+    cur=Math.max(0,Math.min(F.length-1,cur));a=Math.max(0,Math.min(a,F.length-1));b=Math.max(a,Math.min(b,F.length-1));
+    if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(F[cur]);img.src=url;
+    rg.max=F.length-1;rg.value=cur;
+    const mb=F.reduce((x,y)=>x+y.size,0)/1048576;
+    info.textContent='第 '+(cur+1)+' / '+F.length+' 帧 · 全长 '+sec(F.length)+' · '+mb.toFixed(1)+' MB';
+    selp.textContent='选中：第 '+(a+1)+' 到 '+(b+1)+' 帧（'+sec(b-a+1)+'）';
+  };
+  const stop=()=>{if(play){clearInterval(play);play=null;pb.textContent='播放选中';}};
+  const edit=(fn,na,nb)=>{stop();hist.push([F,a,b]);F=fn(F.slice());a=na;b=nb;cur=na;show();};   /* 每一步连同选中的范围都留着，可以撤销；na、nb 是改完后选中的范围 */
+  const btn=(t,fn,cls)=>{const x=el('button','b'+(cls?' '+cls:''),t);x.type='button';x.addEventListener('click',fn);return x;};
+  const pb=btn('播放选中',()=>{
+    if(play){stop();return;}
+    cur=a;pb.textContent='停';
+    play=setInterval(()=>{if($('sheet').hidden){stop();return;}cur++;if(cur>b)cur=a;show();},1000/TLFPS);
+  });
+  rg.addEventListener('input',()=>{stop();cur=+rg.value;show();});
+  sheetOpen('剪辑延时录像',B=>{
+    const r1=el('div','chips'),r2=el('div','chips');
+    r1.append(btn('◀',()=>{stop();cur--;show();}),btn('▶',()=>{stop();cur++;show();}),btn('这一帧设为起点',()=>{a=cur;if(b<a)b=a;show();}),btn('这一帧设为终点',()=>{b=cur;if(a>b)a=b;show();}),btn('选全部',()=>{a=0;b=F.length-1;show();}),pb);
+    r2.append(
+      btn('删掉选中这段',()=>{if(b-a+1>=F.length&&!confirm('这样会把所有帧都删掉，确定吗？'))return;edit(f=>{f.splice(a,b-a+1);return f;},a,a);},'danger'),
+      btn('只留选中这段',()=>edit(f=>f.slice(a,b+1),0,b-a)),
+      btn('这段加速 ×2',()=>edit(f=>f.slice(0,a).concat(f.slice(a,b+1).filter((x,i)=>i%2===0),f.slice(b+1)),a,a+Math.ceil((b-a+1)/2)-1)),
+      btn('撤销',()=>{if(!hist.length)return;stop();[F,a,b]=hist.pop();cur=a;show();}));
+    B.append(img,rg,info,selp,r1,r2,el('p','sh','“这段加速”：选中这段隔一帧留一帧，播放快一倍。点“完成”才算数，点“取消”就是不改。'));
+    show();
+  },'完成',()=>{
+    stop();if(url)URL.revokeObjectURL(url);
+    if(F.length!==TL.frames.length||F.some((x,i)=>x!==TL.frames[i])){TL.frames=F;TL.key='';markDirty();}
+    tlInfo();return true;
+  });
+}
 /* 导出：离线编码（WebCodecs 的 VideoEncoder）。每帧的时间直接写进视频，不靠实时放映，
    所以导出快、节奏均匀，切到别的标签页也不受影响。封装 MP4 用 mp4-muxer，第一次导出时才从网上载入。 */
 const TLFPS=15;   /* 成片每秒几帧（每帧停 1/15 秒） */
@@ -6285,7 +6345,8 @@ let fileName='',dirty=false,savedAt='';
 function fileInfo(){
   $('fileinfo').textContent=(fileName||'未保存')+(dirty&&pieces.length?' · 有改动':savedAt?' · '+savedAt+' 已保存':'');
 }
-function markDirty(){if(!dirty){dirty=true;fileInfo();}}
+let chg=0,bkChg=-1;   /* chg：每改一次加一；bkChg：上次自动备份时的 chg。没有新改动就不再备份 */
+function markDirty(){chg++;if(!dirty){dirty=true;fileInfo();}}
 ['lsun','lamb','laz','lel','lfollow'].forEach(id=>$(id).addEventListener('input',markDirty));
 window.addEventListener('beforeunload',e=>{if(dirty&&pieces.length){e.preventDefault();e.returnValue='';}});   /* 有没存的改动时，关页面前提醒 */
 async function buildFile(){
@@ -6342,6 +6403,7 @@ function workThumb(){   /* 场景缩略图：藏起操纵器拍一张 */
 const stamp=t=>{const d=new Date(t);return(d.getMonth()+1)+'月'+d.getDate()+'日 '+d.toTimeString().slice(0,5);};
 async function workSave(name,id){
   if(drawing){fileInfo();return;}
+  if(tidying){alert('正在整理空间，等一下再保存。');return;}
   $('fileinfo').textContent='正在保存…';
   let step='拍缩略图';   /* 记下做到哪一步，失败时说清楚 */
   try{
@@ -6614,13 +6676,13 @@ pinchOn(amv,{
 });
 
 /* ---------- 自动备份 ----------
-   有改动时每 90 秒、以及切到别的 App 或关掉页面前，把整个作品存一份在浏览器里（只留最近一份）。“文件 ▾ → 恢复自动备份”找回来。
+   有新改动时每 3 分钟、以及切到别的 App 或关掉页面前，把整个作品存一份在浏览器里（只留最近一份）。“文件 ▾ → 恢复自动备份”找回来。
    iPad 有时会把后台的页面关掉重开，靠它不丢东西。 */
 let bkBusy=false;
 async function backupNow(){
-  if(bkBusy||!dirty||!pieces.length||drawing)return;
-  bkBusy=true;
-  try{const b=await buildFile();await idb('readwrite',st=>st.put({t:Date.now(),name:fileName,wid:workId,blob:b},'backup'));bkUI();}
+  if(bkBusy||tidying||!dirty||!pieces.length||drawing||chg===bkChg)return;   /* 以前只看“有没保存”，没改动也每 90 秒整个重写一遍 */
+  bkBusy=true;const at=chg;
+  try{const b=await buildFile();await idb('readwrite',st=>st.delete('backup'));await idb('readwrite',st=>st.put({t:Date.now(),name:fileName,wid:workId,blob:b},'backup'));bkChg=at;bkUI();}   /* 先删旧的再写新的，旧备份的文件早点放掉 */
   catch(err){console.warn('自动备份没成功',err);}
   bkBusy=false;
 }
@@ -6630,7 +6692,7 @@ async function bkUI(){
     if(r){const d=new Date(r.t);$('fbk').textContent='恢复自动备份（'+(d.getMonth()+1)+'月'+d.getDate()+'日 '+d.toTimeString().slice(0,5)+(r.name?'，'+r.name:'')+'）';}
   }catch(err){}
 }
-setInterval(backupNow,90000);
+setInterval(backupNow,180000);   /* 有新改动时每 3 分钟一次 */
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')backupNow();});
 $('fbk').addEventListener('click',async()=>{
   try{
@@ -6639,6 +6701,70 @@ $('fbk').addEventListener('click',async()=>{
     await readWork(r.blob);fileName=r.name||'';workId=r.wid||null;dirty=true;savedAt='';fileInfo();
   }catch(err){$('fileinfo').textContent='自动备份读不出来';}
 });
+/* ---------- 空间明细和整理 ----------
+   明细：素材库、作品库、自动备份各占多少，和系统说 App 占了多少对比；差出来的是浏览器没清掉的旧数据。
+   整理：把有用的数据一条条复制进一个新数据库，核对条数，再整个删掉旧数据库；旧数据库里没清掉的东西跟着一起没了。
+   自动备份不复制（整理完马上重新备份一份）。复制完之前旧数据库不动，中途出错也不丢东西。 */
+const mb=n=>n>=1073741824?(n/1073741824).toFixed(1)+' GB':(n/1048576).toFixed(n<10485760?1:0)+' MB';
+const vsize=v=>!v?0:v instanceof Blob?v.size:v.ab?v.ab.byteLength:v.blob instanceof Blob?v.blob.size:0;
+async function spaceInfo(){
+  const lib=await libDB('readonly',st=>st.getAll()),keys=await idb('readonly',st=>st.getAllKeys());
+  let L=0,W=0,K=0,bk=0;lib.forEach(r=>{L+=vsize(r.blob);});
+  for(const k of keys){const v=await idb('readonly',st=>st.get(k));const n=vsize(v);if(k==='backup')bk=n;else if(String(k).startsWith('work:'))W+=n;else K+=n;}
+  const est=navigator.storage&&navigator.storage.estimate?(await navigator.storage.estimate()).usage||0:0;
+  return{L,W,bk,K,n:lib.length,est,tl:TL.frames.reduce((a,b)=>a+b.size,0)};
+}
+async function spaceSheet(){
+  let S;try{S=await spaceInfo();}catch(err){alert('读不出明细：'+err.name);return;}
+  const used=S.L+S.W+S.bk+S.K,extra=Math.max(0,S.est-used);
+  sheetOpen('空间明细',B=>{
+    [['素材库（'+S.n+' 张）',S.L],['作品库',S.W],['自动备份',S.bk],['系统说 App 一共占了',S.est],['其他（浏览器没清掉的旧数据、离线缓存）',extra],['（不占空间）现在内存里的延时录像',S.tl]]
+      .forEach(([t,n])=>{const p=el('p','',t+'：'+mb(n));B.append(p);});
+    B.append(el('p','sh','“整理空间”：把素材库和作品库复制进一个新的数据库，再删掉旧的，没清掉的旧数据一起删掉。需要 App 里有比“素材库 + 作品库”多一点的空余，整理时别关 App。自动备份不复制，整理完会重新备份一份。'));
+  },'整理空间',async()=>{
+    if(!confirm('开始整理空间？整理时别关 App。'))return false;
+    try{await rebuildStore();}catch(err){alert('整理没成功：'+(err.name||'')+' '+(err.message||'')+'。旧数据都还在，没有丢。');return false;}
+    sheetClose();spaceSheet();return false;
+  });
+}
+async function rebuildStore(){
+  const old=dbName(),nw=old==='collage3d'?'collage3d-b':'collage3d';
+  const del=n=>new Promise(r=>{const q=indexedDB.deleteDatabase(n);q.onsuccess=q.onerror=q.onblocked=()=>r();});
+  await del(nw);   /* 上次没做完留下的，先清掉 */
+  const dst=await new Promise((res,rej)=>{const q=indexedDB.open(nw,2);q.onupgradeneeded=()=>dbInit(q.result);q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error);});
+  const put=(store,v,k)=>new Promise((res,rej)=>{const t=dst.transaction(store,'readwrite');k===undefined?t.objectStore(store).put(v):t.objectStore(store).put(v,k);t.oncomplete=res;t.onabort=t.onerror=()=>rej(t.error);});
+  const count=store=>new Promise((res,rej)=>{const r=dst.transaction(store).objectStore(store).count();r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);});
+  try{
+    const libKeys=await libDB('readonly',st=>st.getAllKeys());
+    for(let i=0;i<libKeys.length;i++){$('fileinfo').textContent='整理空间：素材 '+(i+1)+' / '+libKeys.length;await put('lib',await libDB('readonly',st=>st.get(libKeys[i])));}   /* 一条一条来，不一次读进内存 */
+    const kvKeys=(await idb('readonly',st=>st.getAllKeys())).filter(k=>k!=='backup');
+    for(const k of kvKeys)await put('kv',await idb('readonly',st=>st.get(k)),k);
+    if(await count('lib')!==libKeys.length||await count('kv')!==kvKeys.length)throw new Error('复制的条数对不上');
+  }catch(err){dst.close();await del(nw);fileInfo();throw err;}
+  dst.close();
+  const d=await dbOpen();d.close();_db=null;
+  try{localStorage.setItem('collage-db',nw);}catch(err){await del(nw);throw new Error('记不住新数据库的名字');}
+  await del(old);
+  dirty=true;fileInfo();bkUI();if(!tidying)backupNow();
+}
+$('fspaceb').addEventListener('click',spaceSheet);
+/* 打开 App 时自动检查：系统说占的空间比有用的数据多出 1 GB 以上，就自动整理一次，不用手动删。
+   6 小时内最多一次，免得系统的数字不准时每次打开都整理。整理时先不读素材库，整理完再读。 */
+let tidying=false;
+async function autoTidy(){
+  try{
+    if(!(navigator.storage&&navigator.storage.estimate))return;
+    let last=0;try{last=+localStorage.getItem('collage-tidy')||0;}catch(err){}
+    if(Date.now()-last<6*3600e3)return;
+    const S=await spaceInfo(),extra=S.est-(S.L+S.W+S.bk+S.K);
+    if(extra<1073741824)return;
+    try{localStorage.setItem('collage-tidy',String(Date.now()));}catch(err){}
+    tidying=true;$('fileinfo').textContent='发现 '+mb(extra)+' 没清掉的旧数据，正在自动整理，请稍等…';
+    await rebuildStore();
+    const S2=await spaceInfo();$('fileinfo').textContent='自动整理完：App 现在占 '+mb(S2.est);
+  }catch(err){console.warn('自动整理没成功',err);fileInfo();}
+  finally{tidying=false;}
+}
 async function bkDel(){await idb('readwrite',st=>st.delete('backup'));bkUI();}
 $('fbkdel').addEventListener('click',async()=>{if(!confirm('删掉自动备份？现在场景里的东西不受影响。'))return;try{await bkDel();$('fileinfo').textContent='自动备份删掉了';}catch(err){$('fileinfo').textContent='没删成：'+err.name;}});
 bkUI();
