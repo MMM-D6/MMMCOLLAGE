@@ -36,10 +36,8 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--pick);outline-o
 #slock[aria-pressed="true"] svg{stroke:var(--ink)}
 #lay{grid-column:2;grid-row:1 / 3;background:var(--panel);border-right:1px solid var(--line);padding:12px 8px;display:flex;flex-direction:column;gap:8px;overflow-y:auto}
 #laylist{display:flex;flex-direction:column;gap:2px}
-.lr{display:grid;grid-template-columns:30px minmax(0,1fr) 22px 22px;align-items:center;gap:4px;padding:3px;border-radius:6px;cursor:pointer;border:1px solid transparent}
-.lr:hover{background:var(--bench)}
+.lr{display:grid;grid-template-columns:30px minmax(0,1fr) 22px 22px;align-items:center;gap:4px;padding:3px;border-radius:6px;border:1px solid transparent}
 .lr.on{border-color:var(--pick);background:#ececec}
-.lr.lk{cursor:default}
 .lr img{width:30px;height:30px;object-fit:contain;background:#fff;border-radius:4px;pointer-events:none}
 .lr .nm{font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .lr .nm input{width:100%;font:inherit;border:1px solid var(--pick);border-radius:4px;padding:1px 3px}
@@ -47,24 +45,21 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--pick);outline-o
 .lr.gp{border-left:3px solid var(--gc)}   /* 组合：同一组同一种颜色的竖条 */
 .lr.dropb{box-shadow:0 2px 0 var(--pick)}
 .lr.dropt{box-shadow:0 -2px 0 var(--pick)}
-.ib{border:0;background:transparent;padding:0;width:22px;height:22px;cursor:pointer;border-radius:4px;display:flex;align-items:center;justify-content:center}
-.ib:hover{background:#fff}
+.ib{border:0;background:transparent;padding:0;width:22px;height:22px;border-radius:4px;display:flex;align-items:center;justify-content:center}
 .ib svg{width:15px;height:15px;fill:none;stroke:var(--muted);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 .ib.act svg{stroke:var(--ink)}
 #prop{grid-column:4;border-left:1px solid var(--line)}
 h1{font-size:13px;margin:0;font-weight:600}
 aside p{margin:0;color:var(--muted);font-size:11px}
 #thumbs{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.th{aspect-ratio:1;border:1px solid var(--line);border-radius:6px;background:#fff;padding:6px;cursor:grab;
+.th{aspect-ratio:1;border:1px solid var(--line);border-radius:6px;background:#fff;padding:6px;
   display:flex;align-items:center;justify-content:center}
 .th{position:relative}
-.th:hover{border-color:var(--pick)}
 #cats,#subs{display:flex;flex-wrap:wrap;gap:4px}
 #subs:empty{display:none}
 #subs{padding-left:8px;border-left:2px solid var(--line)}
 #subs .chip{border-radius:6px}
-.chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:2px 9px;font-size:11px;cursor:pointer}
-.chip:hover{border-color:var(--pick)}
+.chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:2px 9px;font-size:11px}
 .chip[aria-pressed="true"]{background:var(--ink);color:#fff;border-color:var(--ink)}
 .badge{position:absolute;right:3px;top:3px;font-size:10px;line-height:1.5;background:var(--pick);color:#fff;border-radius:4px;padding:0 4px}
 .chk{display:flex;align-items:center;gap:6px}
@@ -72,8 +67,7 @@ aside p{margin:0;color:var(--muted);font-size:11px}
 #prop .seg button{flex:1;padding:5px 4px}
 #jname{color:var(--ink)}
 .th img{width:100%;height:100%;object-fit:contain;pointer-events:none}
-#imp{border:1px dashed var(--muted);background:transparent;border-radius:6px;padding:8px;cursor:pointer}
-#imp:hover{border-color:var(--pick);color:var(--pick)}
+#imp{border:1px dashed var(--muted);background:transparent;border-radius:6px;padding:8px}
 
 #bar{grid-column:3;display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:6px 10px;
   background:var(--panel);border-bottom:1px solid var(--line);position:relative;z-index:10}
@@ -96,22 +90,19 @@ aside p{margin:0;color:var(--muted);font-size:11px}
 #rotbar[hidden],#rotbar [hidden]{display:none}
 .rotg{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
 #rotkeys{display:flex;gap:3px}
-#rotkeys .rk{display:flex;border:1px solid var(--line);border-radius:6px;background:#fff;overflow:hidden;cursor:grab}
-#rotkeys .rk button{border:0;background:transparent;padding:3px 7px;cursor:pointer;font:inherit}
+#rotkeys .rk{display:flex;border:1px solid var(--line);border-radius:6px;background:#fff;overflow:hidden}
+#rotkeys .rk button{border:0;background:transparent;padding:3px 7px;font:inherit}
 #rotkeys .rk button+button{border-left:1px solid var(--line);color:var(--muted);padding:3px 5px;font-size:11px}
-#rotkeys .rk button:hover{background:var(--bench);color:var(--ink)}
 .ddp hr{border:0;border-top:1px solid var(--line);margin:2px 0;width:100%}
 /* 素材栏：缩略图右上角的 ⋯ 菜单；内置素材库的管理 */
 .th .thm{position:absolute;right:2px;top:2px;width:22px;height:22px;border-radius:5px;background:rgba(255,255,255,.92);border:1px solid var(--line);
   display:none;align-items:center;justify-content:center;font-size:13px;line-height:1;color:var(--ink)}
-.th:hover .thm{display:flex}
 #libman .ddp{position:static;box-shadow:none;margin-top:6px;width:auto}
 #lib>*{flex-shrink:0}   /* 素材栏内容多了要滚动，不要把每一块压扁 */
 /* 衣橱 */
 #libq{font:inherit;font-size:12px;border:1px solid var(--line);border-radius:6px;padding:5px 8px;background:#fff;width:100%}
 #libtools{display:flex;gap:6px}#libtools>.b{flex:0 0 auto}#libtools .seg{flex:1}
 #libsort button{white-space:nowrap;padding-left:2px;padding-right:2px}
-#dirinfo:empty{display:none}
 #libselbar{display:flex;gap:6px;flex-wrap:wrap;align-items:center;font-size:12px}#libselbar[hidden]{display:none}
 .th.sel{outline:2px solid var(--ink);outline-offset:1px}
 .th .dots{position:absolute;left:0;right:0;bottom:3px;display:flex;justify-content:center;gap:3px;flex-wrap:wrap}
@@ -123,7 +114,7 @@ aside p{margin:0;color:var(--muted);font-size:11px}
 .th.card .cap{color:var(--ink);font-size:12px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #vrow{display:flex;align-items:center;gap:8px;font-size:11px;color:var(--muted)}#vrow[hidden]{display:none}
 #vdots{display:flex;gap:6px;flex-wrap:wrap}
-.vd{width:20px;height:20px;border-radius:50%;border:1px solid rgba(0,0,0,.25);cursor:pointer;padding:0}
+.vd{width:20px;height:20px;border-radius:50%;border:1px solid rgba(0,0,0,.25);padding:0}
 .vd.on{outline:2px solid var(--ink);outline-offset:2px}
 #sheet{position:fixed;inset:0;background:rgba(0,0,0,.28);z-index:50;display:flex;align-items:center;justify-content:center}
 #sheet[hidden]{display:none}
@@ -157,7 +148,6 @@ body.touch[data-drawer="lib"] #lib,body.touch[data-drawer="lay"] #lay,body.touch
 body.touch #drw{display:flex}
 .drwx{display:none}
 body.touch .drwx{display:block;align-self:flex-end;min-height:34px;padding:4px 14px}
-body.touch #panb{display:none}
 body.touch #bar{gap:8px;padding:8px 10px}
 body.touch .b,body.touch .seg button,body.touch summary.b{min-height:38px;padding:7px 12px;font-size:14px}
 body.touch .chip{padding:6px 12px;font-size:13px}
@@ -165,22 +155,19 @@ body.touch #thumbs{grid-template-columns:1fr 1fr 1fr}
 body.touch .th .thm{display:flex;width:30px;height:30px;font-size:16px}
 body.touch input[type=range]{height:30px}
 body.touch .lr{padding:6px 3px}
-body.touch #tmenu button,body.touch #menu button{padding:11px 12px;font-size:15px}
+body.touch #tmenu button,body.touch #menu button,body.touch #jmenu button{padding:11px 12px;font-size:15px}
 body.touch #tbar{display:flex;position:absolute;left:50%;bottom:calc(14px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:9;gap:6px;
   background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:6px;box-shadow:0 4px 18px rgba(0,0,0,.12)}
 body.touch #tbar button{min-height:44px;min-width:64px;font-size:15px}
 /* 收起面板：只留中间 */
-body.nopanel{grid-template-columns:0 0 minmax(0,1fr) 0}
-body.nopanel #lib,body.nopanel #lay,body.nopanel #prop{display:none}
 .grp{display:flex;align-items:center;gap:6px}
 .grp>span{color:var(--muted);font-size:11px}
 .seg{display:flex;border:1px solid var(--line);border-radius:6px;overflow:hidden}
-.seg button{border:0;background:transparent;padding:5px 10px;cursor:pointer;border-right:1px solid var(--line)}
+.seg button{border:0;background:transparent;padding:5px 10px;border-right:1px solid var(--line)}
 .seg button:last-child{border-right:0}
 .seg button[aria-pressed="true"]{background:var(--ink);color:#fff}
-.b{border:1px solid var(--line);background:#fff;border-radius:6px;padding:5px 10px;cursor:pointer}
-.b:hover,.seg button:hover{border-color:var(--pick)}
-.b:disabled{opacity:.4;cursor:default}
+.b{border:1px solid var(--line);background:#fff;border-radius:6px;padding:5px 10px}
+.b:disabled{opacity:.4}
 .danger{color:#1e1e1e;font-weight:600}
 
 #stage{grid-column:3;position:relative;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
@@ -200,14 +187,12 @@ body.nopanel #lib,body.nopanel #lay,body.nopanel #prop{display:none}
 #vcube[hidden]{display:none}
 #vcube .vc{position:absolute;left:12px;top:12px;width:38px;height:38px;transform-style:preserve-3d}
 #vcube .vf{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.94);border:1px solid #9aa0a6;
-  font-size:11px;color:var(--ink);cursor:pointer;backface-visibility:hidden;-webkit-backface-visibility:hidden;user-select:none}
-#vcube .vf:hover{background:var(--ink);color:#fff}
-#vcube .va{position:absolute;width:14px;height:14px;display:flex;align-items:center;justify-content:center;font-size:8px;color:var(--muted);cursor:pointer;user-select:none}
-#vcube .va:hover{color:var(--ink)}
+  font-size:11px;color:var(--ink);backface-visibility:hidden;-webkit-backface-visibility:hidden;user-select:none}
+#vcube .va{position:absolute;width:14px;height:14px;display:flex;align-items:center;justify-content:center;font-size:8px;color:var(--muted);user-select:none}
 #latbar button{white-space:nowrap}
 #penbar{width:max-content;max-width:calc(100% - 20px);flex-wrap:wrap;justify-content:center}
 #penbar button{white-space:nowrap}
-#hint{position:absolute;left:14px;right:14px;bottom:10px;color:var(--muted);font-size:11px;pointer-events:none}
+#hint{position:absolute;left:14px;right:14px;bottom:calc(76px + env(safe-area-inset-bottom));color:var(--muted);font-size:11px;pointer-events:none}
 #err{position:absolute;inset:0;display:none;align-items:center;justify-content:center;padding:24px;text-align:center}
 
 fieldset{border:0;padding:0;margin:0;display:flex;flex-direction:column;gap:6px}
@@ -219,8 +204,6 @@ label.f span{color:var(--muted);font-size:11px;flex:none}
 label.f input{border:0;background:transparent;width:100%;min-width:0;padding:5px 0;font-variant-numeric:tabular-nums;outline:0}
 label.f:focus-within{border-color:var(--pick)}
 /* 数字框：去掉上下小箭头，整个框可以左右拖动改数值 */
-label.f,label.f input{cursor:ew-resize}
-label.f input:focus{cursor:text}
 label.f input[type=number]{-moz-appearance:textfield;appearance:textfield}
 label.f input[type=number]::-webkit-inner-spin-button,label.f input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
 input[type=range]{width:100%}
@@ -235,11 +218,10 @@ hr{border:0;border-top:1px solid var(--line);margin:2px 0;width:100%}
 #s3src{display:flex;flex-direction:column;gap:4px}
 .s3k{display:flex;align-items:center;gap:4px;font-size:12px;border:1px solid var(--line);border-radius:6px;background:#fff;padding:2px 2px 2px 8px}
 .s3k span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.s3k button{border:0;background:transparent;cursor:pointer;color:var(--muted);padding:2px 6px;border-radius:4px}
-.s3k button:hover:not(:disabled){background:var(--bench);color:var(--ink)}
-.s3k button:disabled{opacity:.3;cursor:default}
+.s3k button{border:0;background:transparent;color:var(--muted);padding:2px 6px;border-radius:4px}
+.s3k button:disabled{opacity:.3}
 .fxgrid{display:grid;grid-template-columns:repeat(4,1fr);border:1px solid var(--line);border-radius:6px;overflow:hidden;background:#fff}
-.fxgrid button{border:0;border-right:1px solid var(--line);border-bottom:1px solid var(--line);background:transparent;padding:5px 0;cursor:pointer;font:inherit;font-size:12px}
+.fxgrid button{border:0;border-right:1px solid var(--line);border-bottom:1px solid var(--line);background:transparent;padding:5px 0;font:inherit;font-size:12px}
 .fxgrid button:nth-child(4n){border-right:0}
 .fxgrid button:nth-child(n+5){border-bottom:0}
 .fxgrid button[aria-pressed="true"]{background:var(--ink);color:#fff}
@@ -250,13 +232,12 @@ hr{border:0;border-top:1px solid var(--line);margin:2px 0;width:100%}
 .adj.off .adjb{opacity:.4}
 .adjh{display:flex;align-items:center;gap:2px;font-size:12px}
 .adjh .nm{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.adjh button{border:0;background:transparent;cursor:pointer;padding:1px 4px;border-radius:4px;color:var(--muted);font-size:12px;line-height:1.2}
-.adjh button:hover{background:var(--bench);color:var(--ink)}
-.adjh button:disabled{opacity:.3;cursor:default;background:transparent}
+.adjh button{border:0;background:transparent;padding:1px 4px;border-radius:4px;color:var(--muted);font-size:12px;line-height:1.2}
+.adjh button:disabled{opacity:.3;background:transparent}
 .adjb{display:flex;flex-direction:column;gap:6px}
 .adj .sl{grid-template-columns:44px minmax(0,1fr) 28px}
 .adj .sl output{text-align:right;font-variant-numeric:tabular-nums;color:var(--ink)}
-.adjcv{display:block;width:100%;border:1px solid var(--line);border-radius:4px;touch-action:none;cursor:crosshair}
+.adjcv{display:block;width:100%;border:1px solid var(--line);border-radius:4px;touch-action:none}
 .adjrow{display:flex;gap:4px;align-items:center}
 .adjrow input[type=color]{width:34px;flex:none;height:24px}
 .adjrow select{flex:1;min-width:0;font:inherit;font-size:11px;border:1px solid var(--line);border-radius:6px;background:#fff;padding:3px}
@@ -298,42 +279,42 @@ hr{border:0;border-top:1px solid var(--line);margin:2px 0;width:100%}
 #txmsg{color:var(--muted);font-size:11px}
 #libsort{display:flex}
 #libsort button{flex:1}
-#shint{position:absolute;left:14px;right:14px;bottom:10px;color:var(--muted);font-size:11px;pointer-events:none}
+#shint{position:absolute;left:14px;right:14px;bottom:calc(76px + env(safe-area-inset-bottom));color:var(--muted);font-size:11px;pointer-events:none}
 #help{position:absolute;top:10px;right:10px;z-index:4;width:300px;max-width:calc(100% - 20px);max-height:calc(100% - 20px);overflow:auto;
   background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:12px;display:flex;flex-direction:column;gap:5px}
 #help[hidden]{display:none}
-#help b{font-weight:600;margin-top:4px}
+#help b{font-weight:600;margin-top:8px;padding-top:6px;border-top:1px solid var(--line)}   /* 分类标题，和条目分开 */
+#helph{display:flex;gap:6px;position:sticky;top:-10px;background:var(--panel);padding:2px 0 4px;z-index:1}
+#helpq{flex:1;min-width:0;border:1px solid var(--line);border-radius:6px;padding:5px 8px;font-size:16px}   /* 16px：iPad 点进去不会自动放大 */
+#helpc{display:flex;flex-wrap:wrap;gap:4px}
+#helpc[hidden]{display:none}
+#help .hr{display:flex;flex-direction:column;gap:1px;line-height:1.5}
+#help .hr i{font-style:normal;font-weight:500}
+#help .hr span{color:var(--muted)}
+body.touch #help{width:420px;font-size:13px;max-height:calc(100% - 96px)}   /* 别盖住下方的常用按钮 */
 #tlinfo,#fileinfo{font-variant-numeric:tabular-nums}
 #fileinfo{color:var(--muted);font-size:11px}
 #jmenu{position:fixed;display:none;background:#fff;border:1px solid var(--line);border-radius:8px;
   box-shadow:0 6px 24px rgba(0,0,0,.14);padding:4px;z-index:10;min-width:190px}
-#jmenu button{display:block;width:100%;text-align:left;border:0;background:transparent;padding:7px 10px;border-radius:5px;cursor:pointer}
-#jmenu button:hover{background:var(--bench)}
+#jmenu button{display:block;width:100%;text-align:left;border:0;background:transparent;padding:7px 10px;border-radius:5px}
 #jmenu button[hidden]{display:none}
 #jmenu .t{color:var(--muted);font-size:11px;padding:6px 10px 2px}
 #jmenu hr{margin:4px 2px}
 #jmode{color:var(--muted)}
 #tmenu{position:fixed;display:none;background:#fff;border:1px solid var(--line);border-radius:8px;padding:4px;z-index:40;min-width:150px;box-shadow:0 6px 18px rgba(0,0,0,.12)}
-#tmenu button{display:block;width:100%;text-align:left;border:0;background:transparent;padding:8px 10px;border-radius:5px;cursor:pointer;font:inherit}
-#tmenu button:hover{background:var(--bench)}
+#tmenu button{display:block;width:100%;text-align:left;border:0;background:transparent;padding:8px 10px;border-radius:5px;font:inherit}
 #tmenu button[hidden]{display:none}
 #menu{position:fixed;display:none;background:#fff;border:1px solid var(--line);border-radius:8px;
   box-shadow:0 6px 24px rgba(0,0,0,.14);padding:4px;z-index:10;min-width:130px}
-#menu button{display:block;width:100%;text-align:left;border:0;background:transparent;padding:7px 10px;border-radius:5px;cursor:pointer}
-#menu button:hover{background:var(--bench)}
+#menu button{display:block;width:100%;text-align:left;border:0;background:transparent;padding:7px 10px;border-radius:5px}
 #menu button[hidden]{display:none}
 </style>
 </head>
-<body>
+<body class="touch">
 <aside id="lib">
   <h1>素材</h1>
-  <button id="imp" type="button" title="PNG、Procreate 文件，或者立体造型台、Blender、Nomad 导出的 .glb 模型；也可以直接拖进场景">导入 PNG、Procreate 或 .glb</button>
+  <button id="imp" type="button">导入 PNG、Procreate 或 .glb</button>
   <input id="file" type="file" accept="image/*,.glb,model/gltf-binary,.procreate" multiple hidden>
-  <div class="acts">
-    <button class="b" id="bind" type="button" style="grid-column:span 2">绑定素材文件夹</button>
-    <button class="b" id="rescan" type="button" style="grid-column:span 2" hidden>刷新文件夹</button>
-  </div>
-  <p id="dirinfo"></p>
   <details class="dd" id="libman"><summary class="b">素材库 ▾</summary><div class="ddp">
     <button class="b" type="button" data-l="newcat">新建分类</button>
     <button class="b" type="button" data-l="newsub">在当前分类里新建小分类</button>
@@ -348,15 +329,15 @@ hr{border:0;border-top:1px solid var(--line);margin:2px 0;width:100%}
   <input id="libq" type="search" placeholder="搜索衣橱（名字、颜色、分类）" aria-label="搜索衣橱">
   <div id="cats"></div>
   <div id="subs"></div>
-  <div id="libtools"><button class="b" id="libmulti" type="button" aria-pressed="false" title="一次选好几件：归类、放进抽屉、删除">多选</button>
-    <div class="seg" id="libsort" title="排列顺序">
-      <button type="button" data-v="new" aria-pressed="true" title="最新的在前">新</button>
-      <button type="button" data-v="old" aria-pressed="false" title="最旧的在前">旧</button>
-      <button type="button" data-v="rnd" aria-pressed="false" title="随机；再点一次重新打乱">随机</button>
+  <div id="libtools"><button class="b" id="libmulti" type="button" aria-pressed="false">多选</button>
+    <div class="seg" id="libsort">
+      <button type="button" data-v="new" aria-pressed="true">新</button>
+      <button type="button" data-v="old" aria-pressed="false">旧</button>
+      <button type="button" data-v="rnd" aria-pressed="false">随机</button>
     </div></div>
   <div id="libselbar" hidden><button class="b" type="button" data-m="info">编辑信息</button><button class="b" type="button" data-m="del">删除</button><button class="b go" type="button" data-m="done">完成</button></div>
   <div id="thumbs"></div>
-  <button class="b" id="txnew" type="button" title="新建一段文字素材；编辑表面时是加一段文字贴花">新建文字 T</button>
+  <button class="b" id="txnew" type="button">新建文字</button>
 </aside>
 
 <aside id="lay">
@@ -365,50 +346,47 @@ hr{border:0;border-top:1px solid var(--line);margin:2px 0;width:100%}
   <button class="b" id="laytidy" type="button">一键整理</button>
   <button class="b" id="laypack" type="button">压紧层次</button>
   <button class="b" id="laymerge" type="button" disabled>合并选中</button>
-  <button class="b" id="laygroup" type="button" disabled title="选中的几张组合在一起，一起移动、旋转、缩放，各自的形态和厚度都保留（Ctrl+G）">组合</button>
-  <button class="b" id="layungroup" type="button" disabled title="解开选中素材所在的组合（Ctrl+Shift+G）">解组</button>
+  <button class="b" id="laygroup" type="button" disabled>组合</button>
+  <button class="b" id="layungroup" type="button" disabled>解组</button>
   <div id="laylist"></div>
 </aside>
 
 <header id="bar">
-  <div class="seg" id="drw" title="打开或收起侧边的抽屉">
+  <div class="seg" id="drw">
     <button type="button" data-d="lib" aria-pressed="false">素材</button>
     <button type="button" data-d="lay" aria-pressed="false">场景</button>
     <button type="button" data-d="prop" aria-pressed="false">属性</button>
   </div>
-  <div class="seg" id="mode" title="操纵器">
-    <button type="button" data-v="move" aria-pressed="true" title="移动+旋转 W">移动 W</button>
-    <button type="button" data-v="scale" aria-pressed="false" title="缩放 R">缩放 R</button>
+  <div class="seg" id="mode">
+    <button type="button" data-v="move" aria-pressed="true">移动</button>
+    <button type="button" data-v="scale" aria-pressed="false">缩放</button>
   </div>
-  <div class="seg" id="space" title="坐标 Q：按全局方向还是素材自己的方向操纵">
+  <div class="seg" id="space">
     <button type="button" data-v="world" aria-pressed="true">全局</button>
     <button type="button" data-v="local" aria-pressed="false">自身</button>
   </div>
-  <div class="seg" id="views" title="视角">
-    <button type="button" data-v="front" title="正面 2">正2</button>
-    <button type="button" data-v="back" title="背面 8">背8</button>
-    <button type="button" data-v="side" title="侧面 6">侧6</button>
-    <button type="button" data-v="top" title="顶面 5">顶5</button>
+  <div class="seg" id="views">
+    <button type="button" data-v="front">正面</button>
+    <button type="button" data-v="back">背面</button>
+    <button type="button" data-v="side">侧面</button>
+    <button type="button" data-v="top">顶面</button>
   </div>
-  <button class="b" id="m2d" type="button" aria-pressed="false" title="2D 模式 Tab">2D</button>
-  <button class="b" id="home" type="button" title="视角回中心 F">回中心 F</button>
-  <button class="b" id="undo" type="button" disabled>撤销</button>
-  <button class="b" id="redo" type="button" disabled title="重做 Ctrl+Shift+Z 或 Ctrl+Y">重做</button>
+  <button class="b" id="m2d" type="button" aria-pressed="false">2D</button>
+  <button class="b" id="home" type="button">回中心</button>
   <details class="dd" data-close><summary class="b">编辑 ▾</summary><div class="ddp">
-    <button class="b" type="button" id="penb" aria-pressed="false" title="选中一张素材，在 2D 模式下沿着要的部分点出路径，回车抠成新素材">钢笔抠图 P</button>
-    <button class="b" type="button" id="mwb" aria-pressed="false" title="选中一张素材，拖控制点改轮廓（2×2、3×3、4×4 三档），完成后画进图里">平面变形</button>
-    <button class="b" type="button" id="amb2" title="给素材分区调透明度：框选、椭圆、套索、线性渐变，边缘自然过渡">透明度分区</button>
-    <button class="b" type="button" id="s3b" title="先选好一张（或按 Shift 多选几张）素材，再在 3D 里画一条线，素材沿着线排成一串：项链、腰带">立体钢笔（排成一串）</button>
-    <button class="b" type="button" id="latb" aria-pressed="false" title="选中一张素材，在 3D 里从各个方向捏它的立体形态：整体 8 个点、细节 64 个点，一直保留在素材上">立体网格</button>
+    <button class="b" type="button" id="penb" aria-pressed="false">钢笔抠图</button>
+    <button class="b" type="button" id="mwb" aria-pressed="false">平面变形</button>
+    <button class="b" type="button" id="amb2">透明度分区</button>
+    <button class="b" type="button" id="s3b">立体钢笔（排成一串）</button>
+    <button class="b" type="button" id="latb" aria-pressed="false">立体网格</button>
   </div></details>
   <details class="dd"><summary class="b">显示 ▾</summary><div class="ddp">
     <div class="grp"><span style="width:52px">背景</span>
-      <input id="bgcol" type="color" value="#e6e9e7" aria-label="背景颜色" title="背景颜色" style="width:34px;height:26px"></div>
+      <input id="bgcol" type="color" value="#e6e9e7" aria-label="背景颜色" style="width:34px;height:26px"></div>
     <div class="grp"><span style="width:52px">地面网格</span>
-      <input id="gcol" type="color" value="#8a8a8a" aria-label="地面网格颜色" title="地面网格颜色" style="width:34px;height:26px">
-      <input id="gop" type="range" min="0" max="100" step="1" value="30" aria-label="地面网格透明度" title="地面网格不透明度：拉到最左就看不见" style="width:90px"></div>
+      <input id="gcol" type="color" value="#8a8a8a" aria-label="地面网格颜色" style="width:34px;height:26px">
+      <input id="gop" type="range" min="0" max="100" step="1" value="30" aria-label="地面网格透明度" style="width:90px"></div>
     <hr>
-    <button class="b" id="touchb" type="button" aria-pressed="false" title="iPad 上会自动打开：两侧面板变成抽屉，按钮放大，下方有常用按钮">触屏模式（iPad）</button>
   </div></details>
   <details class="dd"><summary class="b">录像 ▾</summary><div class="ddp">
     <span id="tlinfo" style="font-size:11px;color:var(--muted)">延时录像 0 帧</span>
@@ -420,41 +398,39 @@ hr{border:0;border-top:1px solid var(--line);margin:2px 0;width:100%}
     <button class="b" id="tl30" type="button">导出 30 秒</button>
     <button class="b" id="tlall" type="button">导出全长</button>
     <hr>
-    <button class="b" id="rotopen" type="button" title="镜头转一圈，或在几个视角之间过渡，导出 MP4">旋转动画…</button>
+    <button class="b" id="rotopen" type="button">旋转动画…</button>
   </div></details>
   <details class="dd r" data-close><summary class="b">文件 ▾</summary><div class="ddp">
-    <button class="b" id="fopen" type="button">打开 Ctrl+O</button>
-    <button class="b" id="fsave" type="button">保存 Ctrl+S</button>
-    <button class="b" id="fsaveas" type="button">另存为</button>
-    <button class="b" id="fbk" type="button" hidden title="每隔一会儿、切到别的 App 时自动备份一份在这个浏览器里">恢复自动备份</button>
+    <button class="b" id="fopen" type="button">打开</button>
+    <button class="b" id="fsave" type="button">保存（存到文件）</button>
+    <button class="b" id="fbk" type="button" hidden>恢复自动备份</button>
     <button class="b" id="clear" type="button">清空</button>
     <button class="b" id="helpb" type="button" aria-pressed="false">操作说明</button>
   </div></details>
-  <span id="fileinfo" title="未保存">未保存</span>
-  <button class="b" id="panb" type="button" aria-pressed="false" title="收起或放回左右两侧的面板。快捷键：数字 1 左边那个键（`）">面板</button>
+  <span id="fileinfo">未保存</span>
 </header>
 
 <main id="stage">
   <div id="err">三维组件没有加载成功，请检查网络后刷新页面。</div>
-  <div id="hint" hidden>拖素材：沿屏幕移动 ｜ 滚轮只缩放视图，素材前后用操纵器箭头或属性栏的 Z ｜ 拖操纵器：箭头是移动，圆环是旋转，按 R 换成缩放 ｜ 拖空白：转视角 ｜ Tab：2D 模式（平视，拖空白是平移；2 正面、8 背面、4 左侧、6 右侧）｜ Shift+点素材：多选 ｜ P：钢笔抠图（点是直角点，按住拖是曲线点，点第一个点闭合，回车抠出新素材，Shift+回车剪下来）｜ 2D 模式下点“平面变形”，拖控制点改形状（2×2、3×3、4×4 三档） ｜ 空白处滚轮：缩放视图 ｜ Shift+拖空白：平移 ｜ 数字键切视角：2 正面、8 背面、4 左、6 右、5 顶、0 底、1 3 7 9 是四个斜角 ｜ F：视角回中心 ｜ Shift+F：选中的素材移到中心 ｜ Shift+R：选中的素材位置和旋转归零 ｜ 拖关节：摆和折 ｜ 关节上滚轮：扭 ｜ 加 Shift：传给后面每一节（分叉也算）｜ 画骨架时先点一下已有关节再接着点，就能分叉 ｜ 右键关节：换成局部变形或移动关节、从这里接着画、删除 ｜ Ctrl/Cmd+S：保存 ｜ Ctrl/Cmd+O：打开 ｜ 双击素材：编辑表面 ｜ 右键：菜单</div>
+  <div id="hint" hidden></div>
   <div id="rotbar" hidden>
     <div class="seg" id="rotmode">
-      <button type="button" data-v="spin" aria-pressed="true" title="转一圈 Turntable：镜头绕当前视角中心的竖轴转">转一圈</button>
-      <button type="button" data-v="keys" aria-pressed="false" title="机位过渡 Keyframes：在记下的几个视角之间平滑过渡">机位过渡</button>
+      <button type="button" data-v="spin" aria-pressed="true">转一圈</button>
+      <button type="button" data-v="keys" aria-pressed="false">机位过渡</button>
     </div>
     <span id="rotspin" class="rotg">
-      <label class="f" style="width:84px" title="一共转多少度"><span>角度</span><input id="rotdeg" type="number" step="15" min="1"></label>
-      <label class="f" style="width:72px" title="几秒转完"><span>秒</span><input id="rotsec" type="number" step="0.5" min="0.5"></label>
+      <label class="f" style="width:84px"><span>角度</span><input id="rotdeg" type="number" step="15" min="1"></label>
+      <label class="f" style="width:72px"><span>秒</span><input id="rotsec" type="number" step="0.5" min="0.5"></label>
       <span class="seg" id="rotdir">
-        <button type="button" data-v="1" aria-pressed="true" title="从上往下看是逆时针">向左</button>
-        <button type="button" data-v="-1" aria-pressed="false" title="从上往下看是顺时针">向右</button>
+        <button type="button" data-v="1" aria-pressed="true">向左</button>
+        <button type="button" data-v="-1" aria-pressed="false">向右</button>
       </span>
     </span>
     <span id="rotkeyp" class="rotg" hidden>
       <span id="rotkeys"></span>
-      <button class="b" type="button" id="rotadd" title="把现在的视角记成下一个机位">+ 记下当前视角</button>
-      <label class="f" style="width:84px" title="整段一共几秒；时间按每段要走多远自动分配，速度均匀"><span>总秒</span><input id="rotksec" type="number" step="0.5" min="0.5"></label>
-      <label class="chk" style="font-size:12px" title="最后回到第一个视角，视频可以循环播放"><input id="rotloop" type="checkbox"> 回到第一个</label>
+      <button class="b" type="button" id="rotadd">+ 记下当前视角</button>
+      <label class="f" style="width:84px"><span>总秒</span><input id="rotksec" type="number" step="0.5" min="0.5"></label>
+      <label class="chk" style="font-size:12px"><input id="rotloop" type="checkbox"> 回到第一个</label>
     </span>
     <label class="chk" style="font-size:12px"><input id="rotgrid" type="checkbox"> 地面网格</label>
     <button class="b" type="button" id="rotgo">预览</button>
@@ -464,53 +440,54 @@ hr{border:0;border-top:1px solid var(--line);margin:2px 0;width:100%}
   </div>
   <div id="mwbar" hidden>
     <div class="seg" id="mwres">
-      <button type="button" data-v="2" aria-pressed="false" title="4 个角点：整体拉斜、拉梯形">2×2</button>
-      <button type="button" data-v="3" aria-pressed="false" title="9 个点：多了每条边的中点和正中心">3×3</button>
-      <button type="button" data-v="4" aria-pressed="true" title="16 个点：最细">4×4</button>
+      <button type="button" data-v="2" aria-pressed="false">2×2</button>
+      <button type="button" data-v="3" aria-pressed="false">3×3</button>
+      <button type="button" data-v="4" aria-pressed="true">4×4</button>
     </div>
-    <button class="b" type="button" id="mwr" title="把这次的网格拉回平整">复位网格</button>
-    <label class="chk" id="mwsymL" style="font-size:12px" title="平面变形和立体网格共用"><input id="mwsym" type="checkbox"> 左右对称</label>
-    <button class="b" type="button" id="mwdone">完成（回车）</button>
+    <button class="b" type="button" id="mwr">复位网格</button>
+    <label class="chk" id="mwsymL" style="font-size:12px"><input id="mwsym" type="checkbox"> 左右对称</label>
+    <button class="b" type="button" id="mwdone">完成</button>
   </div>
   <div id="penbar" hidden>
-    <button class="b" type="button" id="pencopy">抠出新素材（回车）</button>
-    <button class="b" type="button" id="pencut">剪下来（Shift+回车）</button>
+    <button class="b" type="button" id="pencopy">抠出新素材</button>
+    <button class="b" type="button" id="pencut">剪下来</button>
     <div class="seg" id="pentool">
       <button type="button" data-v="curve" aria-pressed="true">弯度钢笔</button>
       <button type="button" data-v="pen" aria-pressed="false">钢笔</button>
     </div>
-    <button class="b" type="button" id="penedit" aria-pressed="false">只编辑 E</button>
+    <button class="b" type="button" id="penedit" aria-pressed="false">只编辑</button>
+    <label class="chk"><input class="pensplit" type="checkbox"> 手柄分开调</label>
     <button class="b" type="button" id="penpop">删点</button>
     <button class="b" type="button" id="penquit">退出</button>
   </div>
-  <div id="vcube" title="面向导航：点一个面，转到从这个方向看（立体网格时按素材自己的方向）">
+  <div id="vcube">
     <div class="vc">
-      <div class="vf" data-v="front" title="正面 Front" style="transform:translateZ(19px)">前</div>
-      <div class="vf" data-v="back" title="背面 Back" style="transform:rotateY(180deg) translateZ(19px)">后</div>
-      <div class="vf" data-v="side" title="右侧 Right" style="transform:rotateY(90deg) translateZ(19px)">右</div>
-      <div class="vf" data-v="left" title="左侧 Left" style="transform:rotateY(-90deg) translateZ(19px)">左</div>
-      <div class="vf" data-v="top" title="顶面 Top" style="transform:rotateX(90deg) translateZ(19px)">上</div>
-      <div class="vf" data-v="bottom" title="底面 Bottom" style="transform:rotateX(-90deg) translateZ(19px)">下</div>
+      <div class="vf" data-v="front" style="transform:translateZ(19px)">前</div>
+      <div class="vf" data-v="back" style="transform:rotateY(180deg) translateZ(19px)">后</div>
+      <div class="vf" data-v="side" style="transform:rotateY(90deg) translateZ(19px)">右</div>
+      <div class="vf" data-v="left" style="transform:rotateY(-90deg) translateZ(19px)">左</div>
+      <div class="vf" data-v="top" style="transform:rotateX(90deg) translateZ(19px)">上</div>
+      <div class="vf" data-v="bottom" style="transform:rotateX(-90deg) translateZ(19px)">下</div>
     </div>
-    <div class="va" data-a="up" title="转到上面那个面" style="left:24px;top:-2px">▲</div>
-    <div class="va" data-a="down" title="转到下面那个面" style="left:24px;bottom:-2px">▼</div>
-    <div class="va" data-a="left" title="转到左边那个面" style="left:-2px;top:24px">◀</div>
-    <div class="va" data-a="right" title="转到右边那个面" style="right:-2px;top:24px">▶</div>
+    <div class="va" data-a="up" style="left:24px;top:-2px">▲</div>
+    <div class="va" data-a="down" style="left:24px;bottom:-2px">▼</div>
+    <div class="va" data-a="left" style="left:-2px;top:24px">◀</div>
+    <div class="va" data-a="right" style="right:-2px;top:24px">▶</div>
   </div>
   <div id="latbox" hidden></div>
   <div id="liqcur" hidden></div>
   <div id="latbar" hidden>
     <div class="seg" id="latmode">
       <button type="button" data-v="pt" aria-pressed="true">控制点</button>
-      <button type="button" data-v="liq" aria-pressed="false" title="像液化一样用笔刷推、鼓、收格子里的空间">液化</button>
+      <button type="button" data-v="liq" aria-pressed="false">液化</button>
     </div>
     <div class="seg" id="liqtool">
-      <button type="button" data-v="push" aria-pressed="true" title="跟着笔刷推动">推</button>
-      <button type="button" data-v="bloat" aria-pressed="false" title="从笔刷中心往外鼓">膨胀</button>
-      <button type="button" data-v="pinch" aria-pressed="false" title="往笔刷中心收">收缩</button>
-      <button type="button" data-v="pull" aria-pressed="false" title="朝镜头拉出来">拉出</button>
-      <button type="button" data-v="press" aria-pressed="false" title="背着镜头压进去">压进</button>
-      <button type="button" data-v="restore" aria-pressed="false" title="液化过的地方慢慢还原">还原</button>
+      <button type="button" data-v="push" aria-pressed="true">推</button>
+      <button type="button" data-v="bloat" aria-pressed="false">膨胀</button>
+      <button type="button" data-v="pinch" aria-pressed="false">收缩</button>
+      <button type="button" data-v="pull" aria-pressed="false">拉出</button>
+      <button type="button" data-v="press" aria-pressed="false">压进</button>
+      <button type="button" data-v="restore" aria-pressed="false">还原</button>
     </div>
     <label class="sl" id="liqszl" style="grid-template-columns:auto 80px"><span>大小</span><input id="liqsz" type="range" min="20" max="400" step="5" value="120"></label>
     <label class="sl" id="liqstl" style="grid-template-columns:auto 80px"><span>力度</span><input id="liqst" type="range" min="5" max="100" step="5" value="50"></label>
@@ -527,9 +504,9 @@ hr{border:0;border-top:1px solid var(--line);margin:2px 0;width:100%}
       <button type="button" data-v="3" aria-pressed="false">4</button>
     </div>
     <label class="f" style="width:96px"><span>盒子深</span><input id="latd" type="number" step="1" min="1"></label>
-    <button class="b" type="button" id="latselall" title="把当前这一层（或“全部”）的点都选上，拖其中一个就一起动">选中这一组</button>
+    <button class="b" type="button" id="latselall">选中这一组</button>
     <span id="latsym"></span>
-    <button class="b" type="button" id="latdone">完成（回车）</button>
+    <button class="b" type="button" id="latdone">完成</button>
     <button class="b" type="button" id="latreset">复位</button>
     <button class="b" type="button" id="latdone">完成</button>
   </div>
@@ -539,21 +516,21 @@ hr{border:0;border-top:1px solid var(--line);margin:2px 0;width:100%}
     <canvas id="amv"></canvas>
     <div id="ambar">
       <div class="seg" id="amtool">
-        <button type="button" data-v="sel" title="选择 V：点区域选中，拖动挪位置，拖把手改大小；拖空白处平移">选择 V</button>
-        <button type="button" data-v="rect" title="矩形框选 M（Marquee）">矩形 M</button>
-        <button type="button" data-v="ell" title="椭圆 E（Ellipse），按住 Shift 是正圆">椭圆 E</button>
-        <button type="button" data-v="lasso" title="套索 L（Lasso）：按住拖一圈">套索 L</button>
-        <button type="button" data-v="grad" title="线性渐变 G（Gradient）：从起点拉到终点">渐变 G</button>
+        <button type="button" data-v="sel">选择</button>
+        <button type="button" data-v="rect">矩形</button>
+        <button type="button" data-v="ell">椭圆</button>
+        <button type="button" data-v="lasso">套索</button>
+        <button type="button" data-v="grad">渐变</button>
       </div>
-      <button class="b" type="button" id="amfit" title="回到全图（F）｜ 滚轮放大缩小 ｜ 中键或按住空格拖：平移">适合窗口 F</button>
+      <button class="b" type="button" id="amfit">适合窗口</button>
       <button class="b go" type="button" id="amdone">完成</button>
     </div>
     <div id="amside">
       <b>透明度分区</b>
       <label class="chk"><input id="amon" type="checkbox"> 启用</label>
       <label class="sl"><span>没框到的地方</span><input id="ambase" type="range" min="0" max="100" step="1"></label>
-      <label class="sl" title="区域边缘的过渡有多宽（素材长边的百分比）"><span>共用过渡</span><input id="amf" type="range" min="0" max="50" step="0.5"></label>
-      <label class="chk" title="不勾：只有素材本身变透明，贴花保持原样"><input id="amdec" type="checkbox"> 贴花一起变透明</label>
+      <label class="sl"><span>共用过渡</span><input id="amf" type="range" min="0" max="50" step="0.5"></label>
+      <label class="chk"><input id="amdec" type="checkbox"> 贴花一起变透明</label>
       <button class="b" type="button" id="amclear">清空全部区域</button>
       <div id="amreg" hidden>
         <hr><b id="amrt"></b>
@@ -566,10 +543,10 @@ hr{border:0;border-top:1px solid var(--line);margin:2px 0;width:100%}
           <label class="chk"><input id="amown" type="checkbox"> 单独设过渡</label>
           <label class="sl"><span>过渡</span><input id="amrf" type="range" min="0" max="50" step="0.5"></label>
         </div>
-        <div class="row two"><button class="b" type="button" id="amup" title="往上一层：盖住下面的区域">上移一层</button><button class="b" type="button" id="amdown">下移一层</button></div>
+        <div class="row two"><button class="b" type="button" id="amup">上移一层</button><button class="b" type="button" id="amdown">下移一层</button></div>
         <button class="b danger" type="button" id="amdel">删除这个区域（Delete）</button>
       </div>
-      <p style="font-size:11px;color:var(--muted);line-height:1.5;margin:0">区域按顺序一层层盖上去，后画的盖住先画的。线性渐变铺满整张，后面的区域再盖在它上面。和属性栏的“不透明度”是相乘的。Ctrl+Z 撤销，回车或 Esc 完成。</p>
+      <p style="font-size:11px;color:var(--muted);line-height:1.5;margin:0">区域按顺序一层层盖上去，后画的盖住先画的。线性渐变铺满整张，后面的区域再盖在它上面。和属性栏的“不透明度”是相乘的。两指捏合缩放、拖动平移。</p>
     </div>
   </div>
   <div id="surf" hidden>
@@ -582,98 +559,97 @@ hr{border:0;border-top:1px solid var(--line);margin:2px 0;width:100%}
       <button class="b" type="button" data-s="up">上移一层</button>
       <button class="b" type="button" data-s="down">下移一层</button>
       <button class="b" type="button" data-s="flip">翻转</button>
-      <button class="b" type="button" data-s="copy" title="复制选中的贴花（Ctrl+C）">复制</button>
-      <button class="b" type="button" data-s="paste" title="粘贴（Ctrl+V）；Ctrl+D 直接复制一份">粘贴</button>
-      <button class="b" type="button" data-s="mpaste" title="以这一面的竖中线为轴镜像粘贴（Ctrl+Shift+V）；Shift+D 直接镜像复制一份">镜像粘贴</button>
-      <button class="b" type="button" data-s="fit" title="视图回到刚好放下整张（F）｜ 滚轮或 Ctrl+滚轮：放大缩小 ｜ 拖空白处、中键或按住空格拖：平移">适合窗口 F</button>
+      <button class="b" type="button" data-s="copy">复制</button>
+      <button class="b" type="button" data-s="paste">粘贴</button>
+      <button class="b" type="button" data-s="mpaste">镜像粘贴</button>
+      <button class="b" type="button" data-s="fit">适合窗口</button>
       <button class="b" type="button" data-s="warp" id="swarp" aria-pressed="false">扭曲</button>
       <button class="b" type="button" data-s="unwarp">复位扭曲</button>
       <button class="b" type="button" data-s="tile" id="stile" aria-pressed="false">平铺</button>
       <label class="sl" style="grid-template-columns:auto 84px"><span>贴花透明度</span><input id="sop" type="range" min="5" max="100" step="1" value="100"></label>
       <label class="sl" style="grid-template-columns:auto 84px"><span>平铺密度</span><input id="sden" type="range" min="5" max="300" step="1" value="100"></label>
-      <label class="sl" style="grid-template-columns:auto 72px" title="平铺的每一张各转一个随机角度，最多转这么多度"><span>方向变化</span><input id="stv" type="range" min="0" max="180" step="1" value="0"></label>
-      <button class="b" type="button" data-s="tf" id="stf" aria-pressed="false" title="平铺的每一张随机左右翻面">随机翻面</button>
-      <label class="f" style="width:150px" title="混合模式：这张贴花和下面的图怎么混"><span>混合</span><select id="sbm"></select></label>
-      <button class="b" type="button" data-s="text" title="在表面上加一段文字（T）">文字 T</button>
-      <button class="b" type="button" data-s="mosaic" id="smzb" aria-pressed="false" title="马赛克画笔：刷过的地方变成格子（M）">马赛克 M</button>
-      <button class="b" type="button" data-s="pen" id="spenb" aria-pressed="false" title="在表面上画线、画形状（P）">钢笔 P</button>
-      <button class="b danger" type="button" data-s="del">删除</button>
-      <button class="b" type="button" data-s="undo">撤销</button>
-      <button class="b go" type="button" data-s="done">完成</button>
+      <label class="sl" style="grid-template-columns:auto 72px"><span>方向变化</span><input id="stv" type="range" min="0" max="180" step="1" value="0"></label>
+      <button class="b" type="button" data-s="tf" id="stf" aria-pressed="false">随机翻面</button>
+      <label class="f" style="width:150px"><span>混合</span><select id="sbm"></select></label>
+      <button class="b" type="button" data-s="text">文字</button>
+      <button class="b" type="button" data-s="mosaic" id="smzb" aria-pressed="false">马赛克</button>
+      <button class="b" type="button" data-s="pen" id="spenb" aria-pressed="false">钢笔</button>
     </div>
     <div id="spbar" hidden>
       <div class="seg" id="sptool">
         <button type="button" data-v="curve" aria-pressed="true">弯度钢笔</button>
         <button type="button" data-v="pen" aria-pressed="false">钢笔</button>
       </div>
+      <label class="chk"><input class="pensplit" type="checkbox"> 手柄分开调</label>
       <label class="chk"><input id="spst" type="checkbox" checked> 描边</label>
-      <input id="spsc" type="color" value="#1e1e1e" title="描边颜色">
+      <input id="spsc" type="color" value="#1e1e1e">
       <label class="sl" style="grid-template-columns:auto 84px"><span>粗细</span><input id="spsw" type="range" min="1" max="60" step="1" value="6"></label>
       <label class="chk"><input id="spfi" type="checkbox"> 填充</label>
-      <input id="spfc" type="color" value="#ffffff" title="填充颜色">
-      <span class="spg" title="沿着路径一颗颗排列一个素材，比如水钻、珍珠">
+      <input id="spfc" type="color" value="#ffffff">
+      <span class="spg">
         <label class="chk"><input id="spbd" type="checkbox"> 排列素材</label>
-        <button class="b" type="button" id="spbm" title="点这里，再点左边素材库里的一个素材">选素材<img id="spbimg" alt="" hidden></button>
+        <button class="b" type="button" id="spbm">选素材<img id="spbimg" alt="" hidden></button>
         <label class="sl" style="grid-template-columns:auto 72px"><span>大小</span><input id="spbsz" type="range" min="2" max="200" step="1" value="30"></label>
-        <label class="sl" style="grid-template-columns:auto 72px" title="100 是一颗挨一颗；往右更密（会叠住），往左更疏"><span>疏密</span><input id="spbden" type="range" min="20" max="300" step="5" value="100"></label>
+        <label class="sl" style="grid-template-columns:auto 72px"><span>疏密</span><input id="spbden" type="range" min="20" max="300" step="5" value="100"></label>
         <label class="chk"><input id="spbrot" type="checkbox" checked> 顺着线转</label>
       </span>
-      <span class="spg" title="字沿着这条路径排，内容和样式在右边的文字面板里改"><label class="chk"><input id="sptx" type="checkbox"> 沿路径排字</label></span>
-      <button class="b go" type="button" id="spok">完成这条路径（回车）</button>
+      <span class="spg"><label class="chk"><input id="sptx" type="checkbox"> 沿路径排字</label></span>
+      <button class="b go" type="button" id="spok">完成这条路径</button>
     </div>
     <div id="mzbar" hidden>
       <div class="seg" id="mztool">
         <button type="button" data-v="brush" aria-pressed="true">画笔</button>
-        <button type="button" data-v="erase" aria-pressed="false" title="擦掉马赛克（E 切换）">橡皮 E</button>
+        <button type="button" data-v="erase" aria-pressed="false">橡皮</button>
       </div>
       <div class="seg" id="mzmode">
-        <button type="button" data-v="px" aria-pressed="true" title="像素化 Pixelate：下面的图变成一格一格的色块">像素化</button>
-        <button type="button" data-v="tile" aria-pressed="false" title="瓷砖 Mosaic tiles：一块块小瓷砖，中间有缝">瓷砖</button>
+        <button type="button" data-v="px" aria-pressed="true">像素化</button>
+        <button type="button" data-v="tile" aria-pressed="false">瓷砖</button>
       </div>
-      <label class="sl" id="mzbsl" style="grid-template-columns:auto 84px" title="[ ] 键也可以调"><span>画笔大小</span><input id="mzbs" type="range" min="2" max="300" step="1" value="60"></label>
+      <label class="sl" id="mzbsl" style="grid-template-columns:auto 84px"><span>画笔大小</span><input id="mzbs" type="range" min="2" max="300" step="1" value="60"></label>
       <label class="sl" style="grid-template-columns:auto 84px"><span>格子大小</span><input id="mzcell" type="range" min="1" max="100" step="1" value="12"></label>
       <span class="spg" id="mztile">
         <label class="sl" style="grid-template-columns:auto 72px"><span>缝</span><input id="mzgap" type="range" min="0" max="60" step="1" value="15"></label>
-        <input id="mzgc" type="color" value="#f4f1ea" title="缝的颜色">
+        <input id="mzgc" type="color" value="#f4f1ea">
       </span>
-      <label class="sl" style="grid-template-columns:auto 72px" title="边缘渐渐过渡，0 是硬边"><span>柔边</span><input id="mzfe" type="range" min="0" max="100" step="1" value="0"></label>
-      <button class="b go" type="button" id="mzok">完成马赛克（Esc）</button>
+      <label class="sl" style="grid-template-columns:auto 72px"><span>柔边</span><input id="mzfe" type="range" min="0" max="100" step="1" value="0"></label>
+      <button class="b go" type="button" id="mzok">完成马赛克</button>
     </div>
-    <div id="shint" hidden>编辑表面：从左边点或拖素材进来 ｜ 拖：移动 ｜ 角点或滚轮：缩放 ｜ Ctrl+滚轮：放大视图，拖空白处平移，F 回到全图 ｜ Ctrl+C/V 复制粘贴，Ctrl+Shift+V 镜像粘贴 ｜ 圆柄：旋转 ｜ 打开“扭曲”后四个角可以各自拖动 ｜ Delete：删除 ｜ 超出轮廓的部分会被裁掉（淡色显示）｜ 回车或 Esc：完成</div>
+    <div id="shint" hidden></div>
   </div>
   <div id="tbar" aria-label="常用操作">
-    <button class="b" type="button" data-k="ctrl+z">撤销</button>
-    <button class="b" type="button" data-k="ctrl+y">重做</button>
-    <button class="b" type="button" data-k="ctrl+d">复制</button>
-    <button class="b" type="button" data-k="Delete">删除</button>
-    <button class="b" type="button" data-k="Escape">取消</button>
-    <button class="b go" type="button" data-k="Enter">完成</button>
+    <button class="b" type="button" data-c="undo" id="undo" disabled>撤销</button>
+    <button class="b" type="button" data-c="redo" id="redo" disabled>重做</button>
+    <button class="b" type="button" data-c="dup">复制</button>
+    <button class="b" type="button" data-c="del">删除</button>
+    <button class="b" type="button" data-c="multi" id="multib" aria-pressed="false">多选</button>
+    <button class="b" type="button" data-c="cancel">取消</button>
+    <button class="b go" type="button" data-c="done">完成</button>
   </div>
   <div id="txp" hidden>
     <b id="txhead">文字</b>
     <textarea id="txt" rows="3" placeholder="在这里打字，回车换行"></textarea>
     <label class="f"><span>字体</span><select id="txfont"></select></label>
-    <div class="txr"><button class="b" id="txlocal" type="button" title="读取这台电脑上装好的字体（Chrome 会问一次是否允许）">读取电脑字体</button><button class="b" id="txup" type="button" title=".ttf .otf .woff 字体文件；用到的会存进作品，换电脑打开也一样">导入字体文件</button></div>
+    <div class="txr"><button class="b" id="txup" type="button" style="flex:1">导入字体文件（.ttf .otf .woff）</button></div>
     <input id="txfile" type="file" accept=".ttf,.otf,.woff,.woff2" multiple hidden>
     <span id="txmsg" hidden></span>
     <div class="txr">
       <label class="f" style="width:78px"><span>字号</span><input id="txsz" type="number" min="1" step="1"></label>
-      <button class="b" id="txb" type="button" aria-pressed="false" title="粗体 Bold"><b>B</b></button>
-      <button class="b" id="txi" type="button" aria-pressed="false" title="斜体 Italic"><i>I</i></button>
+      <button class="b" id="txb" type="button" aria-pressed="false"><b>B</b></button>
+      <button class="b" id="txi" type="button" aria-pressed="false"><i>I</i></button>
       <div class="seg" id="txal">
-        <button type="button" data-v="left" aria-pressed="false" title="左对齐（竖排时是顶对齐）">左</button>
-        <button type="button" data-v="center" aria-pressed="true" title="居中">中</button>
-        <button type="button" data-v="right" aria-pressed="false" title="右对齐（竖排时是底对齐）">右</button>
+        <button type="button" data-v="left" aria-pressed="false">左</button>
+        <button type="button" data-v="center" aria-pressed="true">中</button>
+        <button type="button" data-v="right" aria-pressed="false">右</button>
       </div>
     </div>
     <label class="sl"><span>字间距</span><input id="txls" type="range" min="-30" max="150" step="1" value="0"></label>
     <div id="txlay">
       <label class="sl"><span>行距</span><input id="txlh" type="range" min="60" max="300" step="5" value="125"></label>
       <label class="chk"><input id="txvert" type="checkbox"> 竖排（从右往左一列列排）</label>
-      <label class="sl" title="整行字弯成弧形：往右向上拱，往左向下弯，中间是直的"><span>弧形</span><input id="txarc" type="range" min="-360" max="360" step="5" value="0"></label>
+      <label class="sl"><span>弧形</span><input id="txarc" type="range" min="-360" max="360" step="5" value="0"></label>
     </div>
     <hr>
-    <div class="txr"><span>颜色</span><input id="txcol" type="color" value="#1e1e1e"><label class="chk"><input id="txgr" type="checkbox"> 渐变</label><input id="txcol2" type="color" value="#8a8a8a" title="渐变的第二个颜色"></div>
+    <div class="txr"><span>颜色</span><input id="txcol" type="color" value="#1e1e1e"><label class="chk"><input id="txgr" type="checkbox"> 渐变</label><input id="txcol2" type="color" value="#8a8a8a"></div>
     <label class="sl" id="txgarow"><span>渐变角度</span><input id="txga" type="range" min="0" max="360" step="5" value="90"></label>
     <hr>
     <div class="txr"><label class="chk"><input id="txst" type="checkbox"> 描边</label><input id="txstc" type="color" value="#ffffff"></div>
@@ -712,22 +688,22 @@ hr{border:0;border-top:1px solid var(--line);margin:2px 0;width:100%}
       <legend>大小（%）</legend>
       <div class="row two" style="grid-template-columns:minmax(0,1fr) 30px minmax(0,1fr)">
         <label class="f"><span>宽</span><input id="sw" type="number" step="1" min="1"></label>
-        <button class="b" id="slock" type="button" aria-pressed="true" title="等比：改宽时高跟着变，改高时宽跟着变"><svg viewBox="0 0 16 16"><rect x="3.5" y="7" width="9" height="6.5" rx="1.5"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2"/></svg></button>
+        <button class="b" id="slock" type="button" aria-pressed="true"><svg viewBox="0 0 16 16"><rect x="3.5" y="7" width="9" height="6.5" rx="1.5"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2"/></svg></button>
         <label class="f"><span>高</span><input id="sh" type="number" step="1" min="1"></label>
       </div>
     </fieldset>
     <fieldset id="strandbox" hidden>
       <legend>串</legend>
       <div id="s3src"></div>
-      <label class="f" title="用字母排顺序：AB 是 A、B 交替，AAB 是两颗 A 一颗 B"><span>顺序</span><input id="s3pat" type="text" spellcheck="false" style="text-transform:uppercase"></label>
-      <div style="font-size:10px;color:var(--muted);line-height:1.4">顺序用上面的字母写，会一直重复：AB 是交替，AAB 是两颗 A 一颗 B。<br>改线：拖点（拖到素材上会贴着它），右键点删掉，双击线加点。</div>
+      <label class="f"><span>顺序</span><input id="s3pat" type="text" spellcheck="false" style="text-transform:uppercase"></label>
+      <div style="font-size:10px;color:var(--muted);line-height:1.4">顺序用上面的字母写，会一直重复：AB 是交替，AAB 是两颗 A 一颗 B。<br>改线：拖点（拖到素材上会贴着它），长按点删掉，双击线加点。</div>
       <label class="sl" style="grid-template-columns:40px minmax(0,1fr)"><span>大小</span><input id="s3size" type="range" min="2" max="300" step="1"></label>
-      <label class="sl" style="grid-template-columns:40px minmax(0,1fr)" title="100 是一颗挨一颗；往右更密（会叠住），往左更疏"><span>疏密</span><input id="s3den" type="range" min="10" max="400" step="1"></label>
-      <label class="sl" style="grid-template-columns:40px minmax(0,1fr)" title="整条线离素材表面多远，让项链浮在脖子外面一点"><span>离表面</span><input id="s3lift" type="range" min="0" max="60" step="0.5"></label>
+      <label class="sl" style="grid-template-columns:40px minmax(0,1fr)"><span>疏密</span><input id="s3den" type="range" min="10" max="400" step="1"></label>
+      <label class="sl" style="grid-template-columns:40px minmax(0,1fr)"><span>离表面</span><input id="s3lift" type="range" min="0" max="60" step="0.5"></label>
       <div class="seg" id="s3ori">
-        <button type="button" data-v="path" title="顺着线，正面贴着表面朝外">顺着线</button>
-        <button type="button" data-v="cam" title="每一颗都始终正对镜头">朝镜头</button>
-        <button type="button" data-v="rnd" title="顺着线，再每颗随机转一点">随机</button>
+        <button type="button" data-v="path">顺着线</button>
+        <button type="button" data-v="cam">朝镜头</button>
+        <button type="button" data-v="rnd">随机</button>
       </div>
       <label class="sl" id="s3rndrow" style="grid-template-columns:40px minmax(0,1fr)"><span>随机</span><input id="s3rnd" type="range" min="0" max="180" step="1"></label>
       <label class="chk"><input id="s3closed" type="checkbox"> 闭合成一圈</label>
@@ -737,7 +713,7 @@ hr{border:0;border-top:1px solid var(--line);margin:2px 0;width:100%}
         <label class="f"><span>粗</span><input id="s3tr" type="number" step="0.1" min="0.05"></label>
         <input id="s3tc" type="color" aria-label="管子颜色">
       </div>
-      <button class="b" type="button" id="s3edit" title="加点、删点：进入后点表面或空白处加点，选中一个点按 Delete 删掉">加点 / 删点</button>
+      <button class="b" type="button" id="s3edit">加点 / 删点</button>
     </fieldset>
     <fieldset data-paper>
       <legend>厚度</legend>
@@ -747,8 +723,8 @@ hr{border:0;border-top:1px solid var(--line);margin:2px 0;width:100%}
         <button type="button" data-v="flat" aria-pressed="true">平板</button>
         <button type="button" data-v="round" aria-pressed="false">球形</button>
         <button type="button" data-v="tube" aria-pressed="false">柱形</button>
-        <button type="button" data-v="cushion" aria-pressed="false" title="鼓得快、顶比较平，像塞满棉花的靠垫">软垫</button>
-        <button type="button" data-v="bevel" aria-pressed="false" title="中间平，边缘一圈圆角，像亚克力片、饼干">圆边</button>
+        <button type="button" data-v="cushion" aria-pressed="false">软垫</button>
+        <button type="button" data-v="bevel" aria-pressed="false">圆边</button>
       </div>
     </fieldset>
     <fieldset>
@@ -767,17 +743,17 @@ hr{border:0;border-top:1px solid var(--line);margin:2px 0;width:100%}
       <legend>调色</legend>
       <div id="adjlist"></div>
       <div class="acts" id="adjadd">
-        <button class="b" type="button" data-t="curve" title="曲线 Curves">+ 曲线</button>
-        <button class="b" type="button" data-t="bc" title="亮度/对比度 Brightness/Contrast">+ 亮度对比度</button>
-        <button class="b" type="button" data-t="hsl" title="色相/饱和度 Hue/Saturation">+ 色相饱和度</button>
-        <button class="b" type="button" data-t="gm" title="渐变映射 Gradient Map">+ 渐变映射</button>
+        <button class="b" type="button" data-t="curve">+ 曲线</button>
+        <button class="b" type="button" data-t="bc">+ 亮度对比度</button>
+        <button class="b" type="button" data-t="hsl">+ 色相饱和度</button>
+        <button class="b" type="button" data-t="gm">+ 渐变映射</button>
       </div>
-      <label class="chk" style="font-size:12px" title="只是看一眼，不会改动调色"><input id="adjpeek" type="checkbox"> 暂时看原图</label>
+      <label class="chk" style="font-size:12px"><input id="adjpeek" type="checkbox"> 暂时看原图</label>
     </fieldset>
     <fieldset data-paper>
       <legend>骨架</legend>
       <div class="acts">
-        <button class="b" type="button" data-a="bones">画骨架 B</button>
+        <button class="b" type="button" data-a="bones">画骨架</button>
         <button class="b" type="button" data-a="nobones">清除骨架</button>
       </div>
       <div id="jbox" hidden>
@@ -788,7 +764,9 @@ hr{border:0;border-top:1px solid var(--line);margin:2px 0;width:100%}
           <label class="f"><span>折</span><input id="jbe" type="number" step="1"></label>
           <label class="f"><span>扭</span><input id="jtw" type="number" step="1"></label>
         </div>
-        <label class="chk"><input id="jhard" type="checkbox"> 硬折痕 H</label>
+        <label class="f" id="jwrL" hidden><span>变形范围 %</span><input id="jwr" type="number" step="5" min="20"></label>
+        <label class="chk"><input id="jhard" type="checkbox"> 硬折痕</label>
+        <label class="chk"><input id="jchain" type="checkbox"> 拖关节时带动后面每一节（分叉也算）</label>
         <div class="acts">
           <button class="b" type="button" data-a="jzero">关节归零</button>
           <button class="b" type="button" data-a="allzero">全部归零</button>
@@ -801,9 +779,9 @@ hr{border:0;border-top:1px solid var(--line);margin:2px 0;width:100%}
       <button class="b" type="button" data-a="flip">水平翻转</button>
       <button class="b" type="button" data-a="dup">复制一张</button>
       <button class="b danger" type="button" data-a="del">删除</button>
-      <button class="b" type="button" data-a="mirror" style="grid-column:span 2">镜像复制到另一侧 Shift+D</button>
-      <button class="b" type="button" data-a="center" style="grid-column:span 2">素材移到中心 Shift+F</button>
-      <button class="b" type="button" data-a="reset" style="grid-column:span 2">位置和旋转归零 Shift+R</button>
+      <button class="b" type="button" data-a="mirror" style="grid-column:span 2">镜像复制到另一侧</button>
+      <button class="b" type="button" data-a="center" style="grid-column:span 2">素材移到中心</button>
+      <button class="b" type="button" data-a="reset" style="grid-column:span 2">位置和旋转归零</button>
       <button class="b" type="button" data-a="surface" data-paper style="grid-column:span 2">编辑表面（或双击素材）</button>
     </div>
   </div>
@@ -903,23 +881,23 @@ gridLook();['gcol','gop','bgcol'].forEach(id=>$(id).addEventListener('input',gri
 let mats=[],pieces=[],sel=null,nextId=1,undoStack=[],redoStack=[],redoKeep=null;
 const raycaster=new THREE.Raycaster(),mouse=new THREE.Vector2();
 const plane=new THREE.Plane(),tmpV=new THREE.Vector3(),tmpP=new THREE.Vector3();
-let drag=null,downEmpty=null,wheelT=0;
-var multi=new Set();   /* 多选：按住 Shift（或 Ctrl/Cmd）点场景栏的行或画面里的素材 */
+let drag=null,downEmpty=null,warpNode=-1;   /* warpNode：局部变形时最后拖过的点，“范围”改的是它 */
+var multi=new Set();   /* 多选：打开下方“多选”后点场景栏的行或画面里的素材 */
 var dir2D='front';   /* 2D 模式从哪一面看：front 正面、back 背面、left 左侧、right 右侧 */
 var mode2D=false,sizeLock=true,lockRef=null;   /* sizeLock：宽高等比锁 */
 var mwEdit=false,mwDrag=null,mwRes=4;   /* mwRes：每边几个控制点。2 是 4 个角，3 是 9 个点，4 是 16 个点 */
 var pen=null,penTool='curve';   /* penTool：'curve' 弯度钢笔（默认），'pen' 普通钢笔 */   /* 钢笔抠图：{g 在哪张素材上抠, pts 锚点, closed 是否闭合, drag 正在拉的手柄} */   /* 网格变形：是否在编辑，以及正在拖的那个点 */
    /* 2D 模式：镜头锁在正面、几乎没有透视，拖动只改 X 和 Y，前后交给智能层次 */
 let orbit=null,tc=null,tc2=null,gizMode='move';   /* tc：移动或缩放；tc2：旋转圆环，只在“移动+旋转”时出现 */
-let selJoint=-1,drawing=null,jdrag=null,downDraw=null,libItems=[],surf=null,menuTarget=null,libCat='示例',libSub=null,dirHandle=null,jointMode='rotate',jmenuNode=-1;   /* jointMode：拖关节时做什么，右键关节可以换 */   /* libSub：当前小分类，null 表示这个分类下全部 */
-const RAD=Math.PI/180,HINT=$('hint').textContent;
+let selJoint=-1,drawing=null,jdrag=null,downDraw=null,libItems=[],surf=null,menuTarget=null,libCat='示例',libSub=null,jointMode='rotate',jmenuNode=-1;   /* jointMode：拖关节时做什么，长按关节可以换 */   /* libSub：当前小分类，null 表示这个分类下全部 */
+const RAD=Math.PI/180;
 
 function setRay(e){
   const r=cv.getBoundingClientRect();
   if(e)mouse.set(((e.clientX-r.left)/r.width)*2-1,-((e.clientY-r.top)/r.height)*2+1);else mouse.set(0,0);
   raycaster.setFromCamera(mouse,camera);
 }
-function pickAt(e,all,skip){   /* skip：这张素材当它不存在（选被包素材时用）*/   /* all：连锁定的素材也算（右键菜单用） */
+function pickAt(e,all,skip){   /* skip：这张素材当它不存在（选被包素材时用）*/   /* all：连锁定的素材也算（长按菜单用） */
   setRay(e);
   const hits=raycaster.intersectObjects(pieces,true);
   for(const h of hits){
@@ -957,7 +935,7 @@ cv.addEventListener('pointerdown',e=>{
   if(drawing){downDraw={x:e.clientX,y:e.clientY};return;}   /* 画骨架时：点一下加关节，拖动仍是转视角 */
   if(latEdit&&latMode==='liq'){liqStart(e);return;}   /* 液化：在素材上拖是笔刷，拖空白仍是转视角 */
   const ln=pickLat(e);
-  if(ln>=0&&e.shiftKey){if(latSel.has(ln))latSel.delete(ln);else latSel.add(ln);orbit.enabled=false;latViz();return;}   /* Shift 点：加进这一组或拿出来 */
+  if(ln>=0&&multiOn){if(latSel.has(ln))latSel.delete(ln);else latSel.add(ln);orbit.enabled=false;latViz();return;}   /* 多选开着：点一下加进这一组或拿出来 */
   if(ln>=0){   /* 拖立体网格的点：在正对镜头的平面上拖。点的是已选中的：整组一起动；没选中的：只选它（加上屏幕上和它叠在一起的） */
     snap();orbit.enabled=false;
     const g=sel,pts=latScr(),s0=pts.find(q=>q[0]===ln);
@@ -971,8 +949,8 @@ cv.addEventListener('pointerdown',e=>{
     }
     latDrag={group,hs,grab:ln,moved:false,l0:g.worldToLocal(w0.clone()),start:g.userData.lat.p.map(o=>o.slice())};latViz();return;
   }
-  if(latEdit){   /* 立体网格时：Ctrl/Cmd+拖空白是框选；只是点一下空白是取消选中；拖空白仍是转视角 */
-    if(e.ctrlKey||e.metaKey){orbit.enabled=false;latBox={x0:e.clientX,y0:e.clientY,add:e.shiftKey};}
+  if(latEdit){   /* 立体网格时：多选开着，拖空白是框选（加进这一组）；只是点一下空白是取消选中；拖空白仍是转视角 */
+    if(multiOn){orbit.enabled=false;latBox={x0:e.clientX,y0:e.clientY,add:true};}
     else latDown={x:e.clientX,y:e.clientY};
     return;
   }
@@ -1000,7 +978,8 @@ cv.addEventListener('pointerdown',e=>{
     snap();orbit.enabled=false;tc.enabled=false;tc2.enabled=false;
     jdrag={x:e.clientX,y:e.clientY,moved:false,node:nd};
     if(jk>=0)selJoint=jk;
-    else{   /* 变形和移动都在一个平面上拖：变形用正对镜头的平面，移动关节用纸片自己的平面 */
+    else{
+      if(jointMode==='warp')warpNode=nd;   /* 变形和移动都在一个平面上拖：变形用正对镜头的平面，移动关节用纸片自己的平面 */
       const g=sel;g.updateMatrixWorld();
       const w=boneWorld(g,nd);
       if(jointMode==='move')plane.setFromNormalAndCoplanarPoint(new V3(0,0,1).applyQuaternion(g.getWorldQuaternion(new THREE.Quaternion())),w);
@@ -1011,7 +990,7 @@ cv.addEventListener('pointerdown',e=>{
   }
   if((tc.object&&tc.axis)||(tc2.object&&tc2.axis)){orbit.enabled=false;return;}   /* 点在操纵器上，交给操纵器 */
   const hit=pickAt(e);
-  if(hit&&(e.shiftKey||e.ctrlKey||e.metaKey)){toggleMulti(hit.piece);return;}   /* Shift 点素材：加选或减选 */
+  if(hit&&multiOn){toggleMulti(hit.piece);return;}   /* 多选开着：点素材加选或减选 */
   if(hit){
     snap();
     if(!(multi.size>1&&multi.has(hit.piece))&&!(hit.piece===sel&&multi.size===1))selectGroup(hit.piece);   /* 点到组合里的一张：整组选中；已经选好的不动 */
@@ -1019,7 +998,7 @@ cv.addEventListener('pointerdown',e=>{
     camera.getWorldDirection(tmpV);plane.setFromNormalAndCoplanarPoint(tmpV,hit.point);
     drag={piece:hit.piece,off:hit.piece.position.clone().sub(hit.point),moved:false,
       list:multi.size>1?[...multi].map(p=>[p,p.position.clone()]):null,p0:hit.piece.position.clone()};
-  }else if(!e.shiftKey)downEmpty={x:e.clientX,y:e.clientY};
+  }else if(!multiOn)downEmpty={x:e.clientX,y:e.clientY};
 });
 window.addEventListener('pointermove',e=>{
   if(s3drag){s3DragMove(e);return;}
@@ -1071,7 +1050,7 @@ window.addEventListener('pointermove',e=>{
   }
   if(jdrag){
     const dx=e.clientX-jdrag.x,dy=e.clientY-jdrag.y;jdrag.x=e.clientX;jdrag.y=e.clientY;jdrag.moved=true;
-    if(jdrag.node<0){turnJoints(-dx*0.4,dy*0.4,0,e.shiftKey);return;}
+    if(jdrag.node<0){turnJoints(-dx*0.4,dy*0.4,0,$('jchain').checked);return;}
     setRay(e);
     if(!raycaster.ray.intersectPlane(plane,tmpP))return;
     const g=sel,b=g.userData.bones,n=jdrag.node;
@@ -1097,7 +1076,7 @@ window.addEventListener('pointerup',e=>{
   if(pen){if(pen.drag){pen.drag=null;penViz();}orbit.enabled=true;if(pen.drag===null&&e.button===0)return;}
   if(latDrag){if(!latDrag.moved)unsnap();latDrag=null;orbit.enabled=true;latViz();updatePanel();}
   if(liq)liqEnd();
-  if(latBox){   /* 框里的点选上（按着 Shift 是加选） */
+  if(latBox){   /* 框里的点选上（多选开着时是加选） */
     const B=latBox,x0=Math.min(B.x0,B.x1??B.x0),x1=Math.max(B.x0,B.x1??B.x0),y0=Math.min(B.y0,B.y1??B.y0),y1=Math.max(B.y0,B.y1??B.y0);
     if(!B.add)latSel=new Set();
     if(sel&&latEdit)latScr().forEach(([h,x,y])=>{if(x>=x0&&x<=x1&&y>=y0&&y<=y1)latSel.add(h);});
@@ -1117,33 +1096,11 @@ window.addEventListener('pointerup',e=>{
   if(downEmpty&&Math.hypot(e.clientX-downEmpty.x,e.clientY-downEmpty.y)<4)select(null);
   downEmpty=null;updatePanel();
 });
-cv.addEventListener('wheel',e=>{
-  if(drawing||pen)return;
-  if(sel&&hasBones(sel)&&jointMode==='warp'){
-    const nd=pickNode(e);
-    if(nd>=0){   /* 局部变形时，在点上滚轮：调影响范围 */
-      e.preventDefault();e.stopImmediatePropagation();
-      const now=Date.now();if(now-wheelT>500)snap();wheelT=now;
-      const b=sel.userData.bones,d=b.d[nd]||(b.d[nd]=[0,0,0,1]);
-      d[3]=Math.max(0.2,Math.min(4,d[3]*Math.exp(-(e.deltaY||e.deltaX)*0.002)));deform(sel);return;
-    }
-  }
-  if(sel&&hasBones(sel)&&jointMode==='rotate'){
-    const jk=pickJoint(e);
-    if(jk>=0){   /* 在关节上滚轮：扭转 */
-      e.preventDefault();e.stopImmediatePropagation();
-      const now=Date.now();if(now-wheelT>500)snap();wheelT=now;
-      if(selJoint!==jk){selJoint=jk;}
-      turnJoints(0,0,(e.deltaY||e.deltaX)*0.1,e.shiftKey);return;
-    }
-  }
-  /* 滚轮只管视图缩放，不再推远拉近素材（容易误碰）；素材前后用操纵器的箭头或属性栏的 Z */
-},{passive:false});
 cv.addEventListener('contextmenu',e=>{
   e.preventDefault();
   if(drawing||pen)return;
-  {const g=s3?s3.g:isStrand(sel)?sel:null;if(g){const i=s3Near(e,g);if(i>=0){strandDelPt(g,i);return;}}}   /* 串：右键点在点上就删掉它 */
-  if(sel&&hasBones(sel)){   /* 右键点在关节上：关节菜单 */
+  {const g=s3?s3.g:isStrand(sel)?sel:null;if(g){const i=s3Near(e,g);if(i>=0){strandDelPt(g,i);return;}}}   /* 串：长按点就删掉它 */
+  if(sel&&hasBones(sel)){   /* 长按关节：关节菜单 */
     const nd=pickNode(e,true);
     if(nd>=0){openJMenu(nd,e);return;}
   }
@@ -1248,10 +1205,6 @@ document.querySelectorAll('#bar details.dd').forEach(d=>{
   if(d.hasAttribute('data-close'))d.querySelector('.ddp').addEventListener('click',e=>{if(e.target.closest('button'))d.open=false;});
 });
 function editDD(){$('penb').closest('details').classList.toggle('on',!!(pen||mwEdit||latEdit));}   /* 正在钢笔、平面变形、立体网格时，“编辑”亮着 */
-/* 收起面板 */
-function togglePanels(){const on=document.body.classList.toggle('nopanel');$('panb').setAttribute('aria-pressed',String(on));}
-$('panb').addEventListener('click',togglePanels);
-new MutationObserver(()=>{$('fileinfo').title=$('fileinfo').textContent;}).observe($('fileinfo'),{childList:true,characterData:true,subtree:true});   /* 状态文字被省略时，鼠标停上去能看全 */
 $('latb').addEventListener('click',()=>{if(latEdit)finishLat();else setLat(true);});
 $('latdone').addEventListener('click',finishLat);
 $('latmode').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;latMode=b.dataset.v;latSel=new Set();latUI();latViz();if(latMode!=='liq')$('liqcur').hidden=true;});
@@ -1430,7 +1383,7 @@ function snap(){
   undoStack.push(state());
   if(undoStack.length>60)undoStack.shift();
   redoKeep=redoStack;redoStack=[];   /* 做了新的改动，重做就作废；先留着，万一这一步最后没动（只是点选）还能接回来 */
-  $('undo').disabled=false;$('redo').disabled=true;
+  $('undo').disabled=false;
 }
 function unsnap(){undoStack.pop();if(redoKeep){redoStack=redoKeep;redoKeep=null;}}   /* 只是点了一下没动：这一步不算，重做也接回来 */
 function undo(){
@@ -1595,7 +1548,7 @@ function renderLib(){   /* 衣橱：上面一排大类，下面一排小类；�
   if(!cats.includes(libCat)){libCat=cats.find(c=>libItems.some(i=>i.cat===c))||cats[1]||cats[0]||'';libSub=null;}
   const cb=$('cats');cb.innerHTML='';
   const cnt=c=>c===SETS?sets.length:c===DRAWERS?drawers.length:libItems.filter(i=>i.cat===c).length;
-  cats.forEach(c=>{const b=chip(c+' '+cnt(c),!q&&c===libCat,()=>{libCat=c;libSub=null;$('libq').value='';renderLib();});const w=WARD.find(x=>x.k===c);if(w&&w.en)b.title=w.en;cb.appendChild(b);});
+  cats.forEach(c=>{const b=chip(c+' '+cnt(c),!q&&c===libCat,()=>{libCat=c;libSub=null;$('libq').value='';renderLib();});const w=WARD.find(x=>x.k===c);if(w&&w.en)cb.appendChild(b);});
   const sb=$('subs');sb.innerHTML='';
   if(q){}
   else if(libCat===DRAWERS){if(libSub!=null){sb.appendChild(chip('← 全部抽屉',false,()=>{libSub=null;renderLib();}));sb.appendChild(chip(libSub,true,()=>{}));}}
@@ -1623,8 +1576,8 @@ function renderLib(){   /* 衣橱：上面一排大类，下面一排小类；�
   shown.forEach(([it0,idx])=>{
     const k=vKey(it0);if(k&&done.has(k))return;if(k)done.add(k);
     const sib=k?vSibs(it0):[it0],it=sib.find(i=>i.app===vPick[k])||it0;   /* 颜色版本只显示一格 */
-    const bt=document.createElement('button');bt.type='button';bt.className='th'+(libSel&&libSel.has(it)?' sel':'');bt.draggable=!touchUI;   /* iPad 上点一下放进场景，不拖 */
-    bt.title=(it.name||(it.bones?'放进场景（带骨架）':'放进场景'))+(it.color?' · '+it.color:'');
+    const bt=document.createElement('button');bt.type='button';bt.className='th'+(libSel&&libSel.has(it)?' sel':'');   /* 点一下放进场景 */
+    
     const t=document.createElement('img');t.alt=it.name||('素材 '+(idx+1));t.loading='lazy';t.decoding='async';
     if(it.mat!=null)t.src=mats[it.mat].url;
     else if(it.thumbUrl)t.src=it.thumbUrl;
@@ -1633,20 +1586,19 @@ function renderLib(){   /* 衣橱：上面一排大类，下面一排小类；�
     if(it.bones){const kk=document.createElement('span');kk.className='badge';kk.textContent='骨';bt.appendChild(kk);}
     if(sib.length>1){   /* 颜色圆点：点一下换成这个颜色 */
       const dw=el('span','dots');
-      sib.forEach(s2=>{const d=el('i');d.style.background=s2.dot||'#bbb';d.title=s2.color;if(s2===it)d.className='on';
+      sib.forEach(s2=>{const d=el('i');d.style.background=s2.dot||'#bbb';if(s2===it)d.className='on';
         d.addEventListener('click',ev=>{ev.stopPropagation();vPick[k]=s2.app;renderLib();});dw.append(d);});
       bt.append(dw);
     }
-    if(it.app!=null){   /* ⋯：编辑信息、删除（电脑上也可以右键） */
-      const mb=document.createElement('span');mb.className='thm';mb.textContent='⋯';mb.title='编辑信息、删除';
+    if(it.app!=null){   /* ⋯ 或长按：编辑信息、删除 */
+      const mb=document.createElement('span');mb.className='thm';mb.textContent='⋯';
       mb.addEventListener('click',ev=>{ev.stopPropagation();const r=mb.getBoundingClientRect();thumbMenu(it,r.left,r.bottom+4);});
       bt.appendChild(mb);bt.addEventListener('contextmenu',ev=>{ev.preventDefault();thumbMenu(it,ev.clientX,ev.clientY);});
     }
     bt.addEventListener('click',()=>{
       if(libSel){if(it.app==null)return;if(libSel.has(it))libSel.delete(it);else libSel.add(it);renderLib();return;}   /* 多选时：点一下选中或取消 */
-      useItem(it,null);if(touchUI&&!surf)drawer(null);
+      useItem(it,null);if(!surf)drawer(null);
     });
-    bt.addEventListener('dragstart',e=>{e.dataTransfer.setData('text/plain','lib:'+libItems.indexOf(it));});
     box.appendChild(bt);
   });
   if(!shown.length&&q)box.append(el('p',null,'没有找到'));
@@ -1700,57 +1652,7 @@ function idb(mode,fn,store){   /* store：'kv'（默认，零散的设置）或 
     };
   });
 }
-async function scanDir(dir){
-  /* 两层文件夹：第一层是分类，第二层是小分类；再往下的文件夹并入它所在的小分类。根目录的图片归“未分类”。 */
-  const key=i=>i.cat+'/'+(i.sub||'')+'/'+i.name;
-  const old=new Map(libItems.filter(i=>i.handle).map(i=>[key(i),i])),found=[];
-  const walk=async(d,cat,sub,depth)=>{
-    for await(const[name,h]of d.entries()){
-      if(name.startsWith('.'))continue;
-      if(h.kind==='file'){
-        if(!/\.(png|jpe?g|webp)$/i.test(name))continue;
-        const it={mat:null,bones:null,cat,sub,name,handle:h,t:0},o=old.get(key(it));
-        found.push(o?Object.assign(o,{handle:h}):it);
-      }else if(depth===0)await walk(h,name,'',1);
-      else if(depth===1)await walk(h,cat,name,2);
-      else if(depth<5)await walk(h,cat,sub,depth+1);
-    }
-  };
-  await walk(dir,'未分类','',0);
-  await Promise.all(found.map(it=>it.handle.getFile().then(f=>{it.t=f.lastModified;}).catch(()=>{})));   /* 文件的修改时间：按时间排序用 */
-  const zh=(a,b)=>a.localeCompare(b,'zh');
-  found.sort((a,b)=>a.cat!==b.cat?(a.cat==='未分类'?1:b.cat==='未分类'?-1:zh(a.cat,b.cat)):a.sub!==b.sub?zh(a.sub,b.sub):zh(a.name,b.name));
-  libItems=found.concat(libItems.filter(i=>!i.handle));
-  if(found.length&&!found.some(i=>i.cat===libCat)){libCat=found[0].cat;libSub=null;}
-  $('dirinfo').textContent='已绑定：'+dir.name+'（'+found.length+' 张）';$('bind').textContent='更换素材文件夹';$('rescan').hidden=false;
-  renderLib();
-}
-if(/iPad/.test(navigator.userAgent)||(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1))$('file').removeAttribute('accept');   /* iPad 认不得 .procreate、.glb，限制了就选不中 */
-if(!window.showDirectoryPicker)$('bind').hidden=true;   /* iPad、Safari 不能绑定文件夹 */
-async function bindDir(){
-  if(!window.showDirectoryPicker){$('dirinfo').textContent='这里不能读取文件夹。请用 Chrome 打开保存到电脑上的这个文件。';return;}
-  let h;try{h=await window.showDirectoryPicker({id:'collage-mats',mode:'read'});}catch(err){return;}
-  dirHandle=h;
-  try{await idb('readwrite',st=>st.put(h,'dir'));}catch(err){}
-  try{await scanDir(h);}catch(err){$('dirinfo').textContent='读取文件夹失败，请再试一次。';}
-}
-async function rescanDir(){
-  if(!dirHandle)return;
-  try{
-    if(await dirHandle.queryPermission({mode:'read'})!=='granted'&&await dirHandle.requestPermission({mode:'read'})!=='granted')return;
-    await scanDir(dirHandle);
-  }catch(err){$('dirinfo').textContent='读取文件夹失败，请重新绑定。';}
-}
-$('bind').addEventListener('click',bindDir);
-$('rescan').addEventListener('click',rescanDir);
-(async function(){   /* 打开页面时：上次绑定过就尝试直接连上，需要重新授权时把按钮改成“重新连接” */
-  try{
-    const h=await idb('readonly',st=>st.get('dir'));if(!h)return;
-    dirHandle=h;
-    if(await h.queryPermission({mode:'read'})==='granted')await scanDir(h);
-    else{$('rescan').hidden=false;$('rescan').textContent='重新连接：'+h.name;$('rescan').addEventListener('click',()=>{$('rescan').textContent='刷新文件夹';},{once:true});}
-  }catch(err){}
-})();
+$('file').removeAttribute('accept');   /* iPad 认不得 .procreate、.glb，限制了就选不中 */
 function addPiece(mat,e,bones){
   if(surf){addDecal(mat,e);return;}   /* 编辑表面时，素材是贴到表面上 */
   snap();
@@ -1790,7 +1692,6 @@ const TXDEF={txt:'文字',font:'',sz:60,b:false,i:false,ls:0,lh:1.25,al:'center'
   st:false,stc:'#ffffff',stw:0.06,sh:false,shc:'#000000',sho:0.35,shb:0.08,shx:0.04,shy:0.06};
 let txLast=Object.assign({},TXDEF);   /* 最近用的样式：新加的文字接着用（不含内容、字号、竖排、弧形） */
 const FONTS=new Map();   /* 导入的字体文件：名字 → 文件，用到的会存进作品 */
-let LOCALFONTS=[];       /* 电脑上装好的字体（只记名字，不存进作品） */
 function famCss(f){return !f?'sans-serif':(f==='serif'||f==='monospace')?f:'"'+f.replace(/["\\]/g,'')+'", sans-serif';}
 function txFont(T,px){return(T.i?'italic ':'')+(T.b?'bold ':'')+px+'px '+famCss(T.font);}
 function hexA(h,a){const n=parseInt(h.slice(1),16);return'rgba('+(n>>16&255)+','+(n>>8&255)+','+(n&255)+','+a+')';}
@@ -1943,17 +1844,20 @@ function txTarget(){
   return null;
 }
 function txK(tg){return tg.kind==='piece'?1:tg.kind==='path'?tg.d.s/spenUnit():1/spenUnit();}   /* 面板上的字号：表面上按“粗细”同样的格子算 */
+const IPADFONTS=[['PingFang SC','苹方 PingFang'],['Helvetica Neue','Helvetica Neue'],['Avenir Next','Avenir Next'],['Futura','Futura'],['Gill Sans','Gill Sans'],
+  ['Georgia','Georgia'],['Didot','Didot'],['Baskerville','Baskerville'],['American Typewriter','American Typewriter'],['Courier New','Courier New'],
+  ['Marker Felt','Marker Felt'],['Snell Roundhand','Snell Roundhand'],['Zapfino','Zapfino']];   /* iPad 自带的字体（网页读不到列表，这里列出常用的） */
 function fontOptions(cur){
-  const s=$('txfont'),known=new Set(['','serif','monospace',...FONTS.keys(),...LOCALFONTS]);
-  const sig=[...FONTS.keys()].join('/')+'|'+LOCALFONTS.length+'|'+(known.has(cur)?'':cur);
+  const s=$('txfont'),known=new Set(['','serif','monospace',...IPADFONTS.map(f=>f[0]),...FONTS.keys()]);
+  const sig=[...FONTS.keys()].join('/')+'|'+(known.has(cur)?'':cur);
   if(sig!==s.dataset.sig){
     s.dataset.sig=sig;s.innerHTML='';
     const grp=(label,list)=>{if(!list.length)return;const g=document.createElement('optgroup');g.label=label;
       list.forEach(([v,t])=>{const o=document.createElement('option');o.value=v;o.textContent=t;g.appendChild(o);});s.appendChild(g);};
     grp('基本',[['','默认无衬线 Sans-serif'],['serif','衬线 Serif'],['monospace','等宽 Monospace']]);
-    if(cur&&!known.has(cur))grp('这台电脑上没有',[[cur,cur]]);
+    grp('iPad 自带',IPADFONTS);
+    if(cur&&!known.has(cur))grp('这台 iPad 上没有',[[cur,cur]]);
     grp('导入的字体',[...FONTS.keys()].map(f=>[f,f]));
-    grp('电脑字体',LOCALFONTS.map(f=>[f,f]));
   }
   if(document.activeElement!==s)s.value=cur||'';
 }
@@ -1998,16 +1902,6 @@ $('txfont').addEventListener('change',()=>{   /* 换字体：先等字体准备�
   document.fonts.load(txFont(T,40),$('txt').value||'字A').catch(()=>{}).then(()=>{txCache.clear();txRead();});
 });
 function txMsg(t){const m=$('txmsg');m.textContent=t;m.hidden=!t;}
-async function txLocalFonts(ask){   /* 读取电脑上装好的字体名字（Chrome、Edge 可以） */
-  if(!window.queryLocalFonts){if(ask)txMsg('这个浏览器读不到电脑字体，请用 Chrome 或 Edge 打开');return;}
-  try{
-    const l=await window.queryLocalFonts();
-    LOCALFONTS=[...new Set(l.map(f=>f.family))].sort((a,b)=>a.localeCompare(b,'zh'));
-    $('txlocal').textContent='电脑字体 '+LOCALFONTS.length+' 种';txMsg('');txUI();
-  }catch(err){if(ask)txMsg('没有得到读取电脑字体的允许');}
-}
-$('txlocal').addEventListener('click',()=>txLocalFonts(true));
-try{navigator.permissions.query({name:'local-fonts'}).then(p=>{if(p.state==='granted')txLocalFonts(false);}).catch(()=>{});}catch(err){}   /* 以前允许过：打开就读 */
 $('txup').addEventListener('click',()=>$('txfile').click());
 $('txfile').addEventListener('change',async()=>{
   const fs=[...$('txfile').files];$('txfile').value='';let last=null;
@@ -2019,62 +1913,21 @@ $('txfile').addEventListener('change',async()=>{
   txMsg('');txUI();$('txfont').value=last;txCache.clear();txRead();
 });
 
-/* ---------- 素材库：粘贴、导入存到哪里 ----------
-   现在打开的是绑定文件夹里的分类：直接写进那个文件夹（第一次浏览器会问一次“允许修改这个文件夹吗”）；
-   其他情况（包括 iPad）：存进内置素材库的这个分类。 */
-function pasteDest(){   /* 文件夹里的位置 {cat, sub}；现在打开的不是文件夹里的分类返回 null */
-  if(!dirHandle||!libItems.some(i=>i.handle&&i.cat===libCat))return null;
-  return{cat:libCat,sub:libSub||''};
-}
-function pasteName(f,typed,i,n){   /* 名字：填了用填的；剪贴板的图都叫 image.png，不用它，改用时间 */
+/* ---------- 素材库：导入的图存到哪里：现在打开的分类（开着一个抽屉时顺便放进去） ---------- */
+function itemName(f,typed,i,n){   /* 名字：填了用填的；没有名字的图（截图常叫 image.png）用时间 */
   const now=new Date(),stamp=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0')+'-'+String(now.getDate()).padStart(2,'0')+' '+now.toTimeString().slice(0,8).replace(/:/g,'.');
   let base=typed||(f.name&&!/^image\.\w+$/i.test(f.name)?f.name.replace(/\.\w+$/,''):'粘贴 '+stamp);
   if(n>1&&typed)base+=' '+(i+1);
   return base;
 }
-async function folderWrite(D,files,typed){   /* 写进绑定文件夹的 D 位置，返回存好的文件名 */
-  if(await dirHandle.queryPermission({mode:'readwrite'})!=='granted'&&await dirHandle.requestPermission({mode:'readwrite'})!=='granted')throw Object.assign(new Error('没有得到修改素材文件夹的允许'),{name:'NotAllowedError'});
-  let dir=dirHandle;
-  if(D.cat!=='未分类')dir=await dir.getDirectoryHandle(D.cat);
-  if(D.sub)dir=await dir.getDirectoryHandle(D.sub);
-  const saved=[];
-  for(let i=0;i<files.length;i++){
-    const f=files[i],ext={'image/png':'.png','image/jpeg':'.jpg','image/webp':'.webp'}[f.type],base=pasteName(f,typed,i,files.length);
-    let name=base+ext,n=2;
-    while(true){try{await dir.getFileHandle(name);name=base+' ('+(n++)+')'+ext;}catch(err){break;}}   /* 已经有同名的：加编号，不覆盖 */
-    const fh=await dir.getFileHandle(name,{create:true}),w=await fh.createWritable();
-    try{await w.write(f);await w.close();}catch(err){try{await w.abort();}catch(e2){}throw err;}
-    saved.push(name);
-  }
-  await scanDir(dirHandle);
-  return saved;
-}
 async function libStore(files,typed){   /* 存进现在打开的地方，返回存好的素材 */
   files=files.filter(f=>f&&/^image\/(png|jpeg|webp)$/.test(f.type));
   if(!files.length)return[];
-  const F=pasteDest();
-  if(F){
-    const names=await folderWrite(F,files,typed);
-    return names.map(n=>libItems.find(i=>i.handle&&i.cat===F.cat&&(i.sub||'')===F.sub&&i.name===n)).filter(Boolean);
-  }
   const D=appDest(),out=[];
   const inDr=libCat===DRAWERS&&libSub?[libSub]:null;   /* 开着一个抽屉时粘贴：顺便放进这个抽屉 */
-  for(let i=0;i<files.length;i++)out.push(await appAdd(files[i],D.cat,D.sub,pasteName(files[i],typed,i,files.length),inDr?{dr:inDr}:null));
+  for(let i=0;i<files.length;i++)out.push(await appAdd(files[i],D.cat,D.sub,itemName(files[i],typed,i,files.length),inDr?{dr:inDr}:null));
   if(!inDr){libCat=D.cat;libSub=D.sub||null;}renderLib();
   return out;
-}
-document.addEventListener('paste',e=>{   /* 电脑上按 Ctrl+V：剪贴板里有图就存进现在打开的分类 */
-  if(surf||amE)return;
-  const tag=(document.activeElement&&document.activeElement.tagName||'').toLowerCase();
-  if(tag==='input'||tag==='textarea')return;   /* 在输入框里粘贴文字：照常 */
-  const files=[...(e.clipboardData?e.clipboardData.items:[])].filter(i=>i.kind==='file').map(i=>i.getAsFile());
-  if(!files.length)return;
-  e.preventDefault();pasteSave(files);
-});
-async function pasteSave(files){   /* 电脑上按 Ctrl+V：剪贴板里的图存进现在打开的分类 */
-  if(!files.some(f=>f&&/^image\/(png|jpeg|webp)$/.test(f.type))){libMsg('剪贴板里没有图片（PNG、JPG、WebP）');return;}
-  try{const items=await libStore(files,'');libMsg('已存进去：'+items.map(i=>i.name).join('、'));}
-  catch(err){console.error('粘贴素材失败',err);libMsg('没存成：'+(err.name==='NotFoundError'?'找不到这个文件夹，先点“刷新文件夹”':(err.message||err.name)));}
 }
 /* ---------- 读 Procreate 文件（.procreate）----------
    .procreate 是一个 zip：Document.archive 是 Apple 的二进制 plist（NSKeyedArchiver），记着画布大小、图层名字和顺序；
@@ -2351,7 +2204,7 @@ function vUI(){
   const r=$('vrow'),it=sel&&sel.userData.lib!=null?libItems.find(i=>i.app===sel.userData.lib):null,sib=it?vSibs(it):[];
   r.hidden=sib.length<2;if(r.hidden)return;
   const box=$('vdots');box.innerHTML='';
-  sib.forEach(s=>{const b=el('button','vd');b.type='button';b.title=s.color;b.style.background=s.dot||'#bbb';if(s===it)b.classList.add('on');
+  sib.forEach(s=>{const b=el('button','vd');b.type='button';b.style.background=s.dot||'#bbb';if(s===it)b.classList.add('on');
     b.addEventListener('click',()=>{if(s!==it)swapLib(sel,s);});box.append(b);});
 }
 function replacePiece(g,d){   /* 换掉一张素材（位置、厚度、材质这些照 d），选中状态跟过去 */
@@ -2406,14 +2259,14 @@ async function setFromScene(){
 function renderSets(box){
   const add=el('button','th card');add.type='button';add.append(el('span','big','＋'),el('span',null,'把场景存成搭配'));add.addEventListener('click',setFromScene);box.append(add);
   sets.slice().sort((a,b)=>b.t-a.t).forEach(S=>{
-    const b=el('button','th card');b.type='button';b.title='点一下整套放进场景';
+    const b=el('button','th card');b.type='button';
     const im=el('img');im.src=setThumb(S);im.alt=S.name;b.append(im,el('span','cap',S.name));
     const mb=el('span','thm','⋯');b.append(mb);
     const menu=(x,y)=>popMenu(x,y,[['改名',async()=>{const n=libAsk('改名为',S.name);if(n){S.name=n;await setsSave();renderLib();}}],
       ['删除这套搭配（衣服还在）',async()=>{if(!confirm('删除搭配「'+S.name+'」？衣服本身还在衣橱里。'))return;sets.splice(sets.indexOf(S),1);await setsSave();renderLib();},true]]);
     mb.addEventListener('click',e=>{e.stopPropagation();const r=mb.getBoundingClientRect();menu(r.left,r.bottom+4);});
     b.addEventListener('contextmenu',e=>{e.preventDefault();menu(e.clientX,e.clientY);});
-    b.addEventListener('click',()=>{placeSet(S);if(touchUI)drawer(null);});box.append(b);
+    b.addEventListener('click',()=>{placeSet(S);drawer(null);});box.append(b);
   });
 }
 function renderDrawers(box){
@@ -2551,7 +2404,7 @@ function appPersist(){try{if(navigator.storage&&navigator.storage.persist)naviga
 function appItem(r){const{blob,orig,mask,obx,id,...m}=r;   /* orig、mask、obx 是以前抠图功能留下的，不用了 */
   return Object.assign({mat:null,bones:null},m,{sub:r.sub||'',app:id});}   /* 记录里除了图，别的都带上 */
 async function appBlob(id){const r=await libDB('readonly',st=>st.get(id));if(!r)throw new Error('gone');return r.blob;}
-function itemFile(it){return it.handle?it.handle.getFile():appBlob(it.app);}   /* 文件夹里的或内置的，都拿到图 */
+function itemFile(it){return appBlob(it.app);}
 async function appAdd(blob,cat,sub,name,extra){
   const r=Object.assign({},extra||{},{cat,sub:sub||'',name,t:Date.now(),blob});
   if(!r.dot)r.dot=await blobDot(blob);
@@ -2605,7 +2458,6 @@ async function libRenameCat(){
   appCats=appCats.map(k=>{const[c,s]=k.split('/');if(c!==libCat)return k;if(sub)return s===sub?c+'/'+n:k;return n+(s?'/'+s:'');});
   await appSaveCats();
   {const w=WARD.find(x=>x.k===libCat);if(w){if(sub)w.subs=w.subs.map(u=>u===sub?n:u);else w.k=n;await wardSave();}}
-  if(libItems.some(i=>i.handle&&i.cat===libCat&&(!sub||i.sub===sub)))alert('文件夹里的素材不会跟着改名，只改了内置素材库里的。');
   if(sub)libSub=n;else libCat=n;renderLib();
 }
 async function libDeleteCat(){
@@ -2678,7 +2530,8 @@ const deg=r=>Math.round(r*180/Math.PI*10)/10,r1=v=>Math.round(v*10)/10;
 function setVal(id,v){const el=$(id);if(document.activeElement!==el)el.value=v;}
 function updatePanel(){
   renderLayers();
-  $('undo').disabled=!undoStack.length;$('redo').disabled=!redoStack.length;
+  {const md=!!(surf||pen||drawing||amE||s3||s3add||latEdit||mwEdit);   /* 编辑模式里有自己的撤销、重做，按钮一直能点 */
+   $('undo').disabled=!md&&!undoStack.length;$('redo').disabled=!md&&!redoStack.length;}
   $('penb').disabled=!sel&&!pen;$('mwb').disabled=!sel&&!mwEdit;$('latb').disabled=!sel&&!latEdit;$('mwr').disabled=!mwEdit;   /* 没选中素材时这几个按不了 */
   $('fields').hidden=!sel;$('none').hidden=!!sel;
   if(adjFor!==sel)renderAdj();   /* 换了素材（或撤销后素材重建了）：调色面板重画 */
@@ -2700,7 +2553,9 @@ function updatePanel(){
     const b=sel.userData.bones,segs=b.par.map((q,i)=>q>=0?i:-1).filter(i=>i>=0);
     if(!segs.includes(selJoint))selJoint=segs[0];
     const j=b.j[selJoint];
-    $('jmode').textContent='现在拖关节是：'+{rotate:'转动骨头',warp:'局部变形（点上滚轮调范围）',move:'移动关节位置'}[jointMode]+'。右键关节可以换。';
+    $('jmode').textContent='现在拖关节是：'+{rotate:'转动骨头',warp:'局部变形（拖过的点可以在下面调范围）',move:'移动关节位置'}[jointMode]+'。长按关节可以换。';
+    const wd=jointMode==='warp'&&warpNode>=0&&warpNode<b.pts.length?b.d[warpNode]:null;
+    $('jwrL').hidden=!wd;if(wd)setVal('jwr',Math.round((wd[3]||1)*100));
     $('jname').textContent='骨头 '+(segs.indexOf(selJoint)+1)+' / '+segs.length+(b.par.some((q,i)=>b.par.filter(x=>x===i).length>1)?'（有分叉）':'');
     setVal('jsw',Math.round(j.swing));setVal('jbe',Math.round(j.bend));setVal('jtw',Math.round(j.twist));
     $('jhard').checked=!!j.hard;
@@ -2737,7 +2592,7 @@ function applyField(id){
   $(id).addEventListener('blur',()=>{editing=false;});
 });
 
-/* 数字框拖动：按住左右拖是改数值（Shift 更细），不拖直接点一下是打字，回车确认 */
+/* 数字框拖动：按住左右拖是改数值，不拖直接点一下是打字，键盘上的换行确认 */
 document.querySelectorAll('label.f input[type=number]').forEach(inp=>{
   const box=inp.parentElement;let st=null,scrubbed=false;
   box.addEventListener('pointerdown',e=>{
@@ -2750,7 +2605,7 @@ document.querySelectorAll('label.f input[type=number]').forEach(inp=>{
     const dx=e.clientX-st.x;
     if(!st.moved&&Math.abs(dx)<st.slop)return;
     st.moved=true;
-    let v=Math.round(st.v+dx*(e.shiftKey?0.2:1));
+    let v=Math.round(st.v+dx);
     if(inp.min!=='')v=Math.max(+inp.min,v);
     inp.value=v;inp.dispatchEvent(new Event('input',{bubbles:true}));
   });
@@ -2767,6 +2622,12 @@ document.querySelectorAll('label.f input[type=number]').forEach(inp=>{
   inp.addEventListener('keydown',e=>{if(e.key==='Enter')inp.blur();});
 });
 
+$('jwr').addEventListener('input',()=>{   /* 局部变形的影响范围 */
+  const b=sel&&hasBones(sel)?sel.userData.bones:null,d=b&&b.d[warpNode],v=num('jwr');if(!d||v===null)return;
+  if(!editing){snap();editing=true;}
+  d[3]=Math.max(0.2,Math.min(4,v/100));deform(sel);
+});
+$('jwr').addEventListener('change',()=>{editing=false;updatePanel();});
 $('jhard').addEventListener('change',()=>{
   if(!sel||!hasBones(sel))return;
   snap();sel.userData.bones.j[selJoint].hard=$('jhard').checked;deform(sel);updatePanel();
@@ -3339,10 +3200,10 @@ function liqLocalPos(g,n){   /* 液化格点 n 现在的位置：原位 + 控制
   const m=mats[g.userData.mat],L=g.userData.lat,a=(n%LG)/(LG-1),b=(Math.floor(n/LG)%LG)/(LG-1),c=Math.floor(n/(LG*LG))/(LG-1);
   return[(a-0.5)*m.w+latSample(L.p,a,b,c,0)+L.q[n*3],(b-0.5)*m.h+latSample(L.p,a,b,c,1)+L.q[n*3+1],(c-0.5)*L.d+latSample(L.p,a,b,c,2)+L.q[n*3+2]];
 }
-function liqStart(e){   /* 在素材上按下（或按着 Alt）：开始一笔；点在空白就让视角旋转 */
+function liqStart(e){   /* 在素材上按下：开始一笔；点在空白就让视角旋转 */
   const g=sel;if(!g||!g.userData.lat)return false;
   let hit=pickAt(e,true);if(hit&&hit.piece!==g)hit=null;
-  if(!hit&&!e.altKey)return false;
+  if(!hit)return false;
   const w0=hit?hit.point.clone():g.getWorldPosition(new V3());
   snap();orbit.enabled=false;
   if(!g.userData.lat.q)g.userData.lat.q=new Array(LG*LG*LG*3).fill(0);
@@ -3478,13 +3339,13 @@ async function setLat(on){
 }
 function latUI(){
   $('latb').setAttribute('aria-pressed',String(latEdit));
-  $('latb').textContent=latEdit?'完成立体网格（回车）':'立体网格';
+  $('latb').textContent=latEdit?'完成立体网格':'立体网格';
   $('latbar').hidden=!latEdit;if(latEdit)$('latsym').appendChild($('mwsymL'));editDD();
   if(latEdit&&sel&&sel.userData.lat){
     if(document.activeElement!==$('latd'))$('latd').value=sel.userData.lat.d;
     const[ax]=latAxis(),nm={k:'前后',i:'左右',j:'上下'}[ax],last=String(latRes-1);
     $('latres').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.v===latRes)));
-    $('latlay').title='按'+nm+'分组，跟着你看的方向变';
+    
     $('latlay').querySelectorAll('button').forEach(b=>{
       b.setAttribute('aria-pressed',String(String(latLayer)===b.dataset.v));
       if(b.dataset.v==='all')return;
@@ -3495,8 +3356,8 @@ function latUI(){
     ['liqtool','liqszl','liqstl'].forEach(id=>$(id).style.display=LQ?'':'none');
     ['latres','latlay','latselall'].forEach(id=>$(id).style.display=LQ?'none':'');
     $('hint').hidden=false;
-    if(LQ)$('hint').textContent='液化：在素材上拖动是笔刷，拖空白是转视角（按住 Alt 在哪都能刷）｜ 推：跟着笔刷挪 ｜ 膨胀、收缩、拉出、压进、还原：按住就持续作用 ｜ [ 和 ] 调笔刷大小 ｜ 勾“左右对称”两边一起变 ｜ 回车：完成 ｜ Esc：取消这次修改';
-    else $('hint').textContent='立体网格：3×3×3 分 3 组、4×4×4 分 4 组，一次只调一组，[ 和 ] 换组（第 1 组离你最近，跟着你看的方向变）｜ Shift+点 加选，Ctrl+拖空白 框选，“选中本层”把这一组都选上，拖其中一个一起动 ｜ 点空白：取消选中 ｜ 拖空白转视角 ｜ 回车：完成 ｜ Esc：取消';
+    if(LQ)$('hint').textContent='液化：在素材上拖是笔刷，拖空白是转视角 ｜ 推：跟着笔刷挪 ｜ 膨胀、收缩、拉出、压进、还原：按住就持续作用 ｜ 勾“左右对称”两边一起变 ｜ 完成：定下来 ｜ 取消：放弃这次修改';
+    else $('hint').textContent='立体网格：3×3×3 分 3 组、4×4×4 分 4 组，一次只调一组，上面的数字换组（第 1 组离你最近，跟着你看的方向变）｜ 打开下方“多选”：点点加选，拖空白框选 ｜ “选中这一组”把这一组都选上，拖其中一个一起动 ｜ 点空白：取消选中 ｜ 拖空白转视角 ｜ 完成：定下来 ｜ 取消：放弃';
   }else if(!pen&&!mwEdit)$('hint').hidden=true;
 }
 function finishLat(){
@@ -3512,9 +3373,9 @@ function cancelLat(){
 }
 function mwUI(){
   $('mwb').setAttribute('aria-pressed',String(mwEdit));
-  $('mwb').textContent=mwEdit?'完成平面变形（回车）':'平面变形';
+  $('mwb').textContent=mwEdit?'完成平面变形':'平面变形';
   $('mwbar').hidden=!mwEdit;if(mwEdit)$('mwres').after($('mwr'),$('mwsymL'));editDD();$('mwres').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.v===mwRes)));
-  if(mwEdit){$('hint').hidden=false;$('hint').textContent='网格变形：拖控制点改形状，2×2 是 4 个角、3×3 是 9 个点、4×4 是 16 个点，随时可以换档 ｜ 按 4 或 6 转到侧面看，拖点就是让素材前后弯曲（侧面看时叠在一起的一整行会一起动）｜ 回车或“完成变形”：定下来 ｜ Esc：取消这次变形 ｜ 中键拖动平移、滚轮缩放';}
+  if(mwEdit){$('hint').hidden=false;$('hint').textContent='平面变形：拖控制点改形状，2×2 是 4 个角、3×3 是 9 个点、4×4 是 16 个点，随时可以换档 ｜ 点顶上“侧面”转到侧面看，拖点就是让素材前后弯曲（侧面看时叠在一起的一整行会一起动）｜ 完成：定下来 ｜ 取消：放弃这次变形 ｜ 两指捏合缩放、拖动平移';}
   else if(!pen)$('hint').hidden=true;
 }
 function cancelMW(){
@@ -3571,10 +3432,10 @@ async function bakeMW(g){
 }
 /* ---------- 钢笔抠图（2D 模式） ----------
    和 Photoshop 的钢笔一样：点一下是直角锚点，按住拖出手柄是曲线锚点；点回第一个锚点闭合路径，闭合后自动进入编辑。
-   编辑（也可以随时按 E 切换）：拖锚点移动，拖手柄改弯度（按住 Alt 拖只改这一边），双击锚点在直角和曲线之间转换，
-   点路径上的线加一个点，选中锚点按 Delete 删掉。绘制时点到已有的锚点或手柄，也可以直接拖。
+   编辑（“只编辑”切换）：拖锚点移动，拖手柄改弯度（勾“手柄分开调”只改这一边），双击锚点在直角和曲线之间转换，
+   点路径上的线加一个点，选中锚点按下方“删除”删掉。绘制时点到已有的锚点或手柄，也可以直接拖。
    锚点记在素材自己的平面坐标里 {x,y,ox,oy,ix,iy,sym}：ox/oy 往后的手柄，ix/iy 往前的手柄，sym 两边手柄是否联动。
-   回车：把路径里面的部分抠成一张新素材，原来的不变；Shift+回车：剪下来。抠的是素材现在的图，变形定下来之后就是变形后的样子。 */
+   “完成”或“抠出新素材”：把路径里面的部分抠成一张新素材，原来的不变；“剪下来”：从原图上剪掉。抠的是素材现在的图，变形定下来之后就是变形后的样子。 */
 async function setPen(on){
   if(on){
     if(!sel||drawing||surf||mwBusy||isSolid(sel))return;
@@ -3598,7 +3459,7 @@ function penUI(){
   $('penedit').setAttribute('aria-pressed',String(pen.edit));
   press('pentool',pen.tool);
   $('hint').hidden=false;
-  const common='拖圆点移动 ｜ 双击圆点：直角点 ↔ 曲线点 ｜ 点线上加点 ｜ 选中圆点按 Delete 删掉 ｜ 选中曲线点会出现手柄（小方框），拖小方框改弯度，Alt 只改一边 ｜ 回车：抠出 ｜ Shift+回车：剪下 ｜ Esc：退出';
+  const common='拖圆点移动 ｜ 双击圆点：直角点 ↔ 曲线点 ｜ 点线上加点 ｜ 选中圆点按下方“删除”删掉 ｜ 选中曲线点会出现手柄（小方框），拖小方框改弯度，勾“手柄分开调”只改一边 ｜ 完成：抠出新素材 ｜ 取消：退出';
   $('hint').textContent=pen.edit||pen.closed?'编辑路径：'+common+' ｜ 拖空白是平移'
     :(pen.tool==='curve'?'弯度钢笔：一下一下点，曲线自动顺滑地穿过每个点，点回第一个点闭合 ｜ ':'钢笔：点一下是直角点，按住拖出手柄是曲线点，点回第一个点闭合 ｜ ')+common;
 }
@@ -3651,6 +3512,7 @@ function penHit(e){   /* 点到了什么：选中点的手柄、锚点、线段 
 function bez(p0,p1,p2,p3,t){const u=1-t;return[u*u*u*p0[0]+3*u*u*t*p1[0]+3*u*t*t*p2[0]+t*t*t*p3[0],u*u*u*p0[1]+3*u*u*t*p1[1]+3*u*t*t*p2[1]+t*t*t*p3[1]];}
 function penDown(e){
   const P=pen.pts,h=penHit(e);
+  pen.redo=null;   /* 动了路径，之前撤回的点不能再重做 */
   orbit.enabled=false;
   if(h&&h.t==='h'){pen.drag={t:'h',i:h.i,w:h.w};penViz();return;}
   if(h&&h.t==='a'){
@@ -3689,11 +3551,11 @@ function penMove(e){
     else{a.k='smooth';a.ox=l[0]-a.x;a.oy=l[1]-a.y;a.ix=-a.ox;a.iy=-a.oy;}
   }
   else if(D.t==='a'){const dx=l[0]-D.l[0],dy=l[1]-D.l[1];a.x+=dx;a.y+=dy;D.l=l;}
-  else{   /* 拖手柄：变成手动曲线点；按住 Alt 只改这一边 */
+  else{   /* 拖手柄：变成手动曲线点；勾“手柄分开调”只改这一边 */
     if(a.k==='auto')a.k='smooth';
     const hx=l[0]-a.x,hy=l[1]-a.y,M=Math.hypot(hx,hy)||1;
-    if(D.w==='o'){a.ox=hx;a.oy=hy;if(!e.altKey){const L=Math.hypot(a.ix,a.iy)||M;a.ix=-hx/M*L;a.iy=-hy/M*L;}}
-    else{a.ix=hx;a.iy=hy;if(!e.altKey){const L=Math.hypot(a.ox,a.oy)||M;a.ox=-hx/M*L;a.oy=-hy/M*L;}}
+    if(D.w==='o'){a.ox=hx;a.oy=hy;if(!penSplit){const L=Math.hypot(a.ix,a.iy)||M;a.ix=-hx/M*L;a.iy=-hy/M*L;}}
+    else{a.ix=hx;a.iy=hy;if(!penSplit){const L=Math.hypot(a.ox,a.oy)||M;a.ox=-hx/M*L;a.oy=-hy/M*L;}}
   }
   penAuto();penViz();
 }
@@ -3706,10 +3568,16 @@ function penDbl(e){   /* 双击锚点：直角点 ↔ 曲线点 */
 function penPop(){   /* 删点：有选中的点就删它，没有就撤回最后一个 */
   if(!pen)return;
   const P=pen.pts;
+  if(P.length)(pen.redo||(pen.redo=[])).push(JSON.stringify({pts:P,closed:pen.closed}));   /* 留着给重做 */
   if(pen.sel>=0&&pen.sel<P.length){P.splice(pen.sel,1);pen.sel=-1;}
   else if(pen.closed){pen.closed=false;}
   else P.pop();
   if(P.length<3)pen.closed=false;
+  penAuto();penUI();penViz();
+}
+function penRedo(){   /* 重做：删掉、撤回的点放回来 */
+  if(!pen||!pen.redo||!pen.redo.length)return;
+  const r=JSON.parse(pen.redo.pop());pen.pts.length=0;pen.pts.push(...r.pts);pen.closed=r.closed;pen.sel=-1;
   penAuto();penUI();penViz();
 }
 function penSegs(P,closed,f){   /* 每一段贝塞尔曲线：起点、两个控制点、终点 */
@@ -3914,16 +3782,6 @@ function nearFit(){   /* 镜头凑得很近时，近处的裁切面跟着往前�
   const d=camera.position.distanceTo(orbit.target),n=mode2D?Math.min(40*K2D,d*0.5):Math.min(1,Math.max(0.02,d*0.05));
   if(Math.abs(camera.near-n)>n*0.01){camera.near=n;camera.updateProjectionMatrix();}
 }
-/* 滚轮朝鼠标指着的地方放大：镜头和转动中心一起往那一点挪，放大到的就是你指的地方 */
-cv.addEventListener('wheel',e=>{
-  if(!orbit.enabled||!orbit.enableZoom||!e.deltaY)return;
-  const k=Math.pow(0.95,orbit.zoomSpeed),f=e.deltaY<0?k:1/k,dist=camera.position.distanceTo(orbit.target);
-  if(e.deltaY<0&&dist*f<orbit.minDistance)return;
-  if(e.deltaY>0&&dist*f>orbit.maxDistance)return;
-  camera.getWorldDirection(tmpV);plane.setFromNormalAndCoplanarPoint(tmpV,orbit.target);setRay(e);
-  const P=raycaster.ray.intersectPlane(plane,new V3());if(!P)return;
-  const sh=P.sub(orbit.target).multiplyScalar(1-f);camera.position.add(sh);orbit.target.add(sh);
-},{passive:true});
 function boneFit(){   /* 关节点在屏幕上保持固定大小：视图放大缩小、素材缩放都不影响，不挡住素材 */
   if(!sel||!sel.children[3])return;
   const k=2*Math.tan(camera.fov*RAD/2)/(cv.clientHeight||1)/(Math.abs(sel.scale.y)||1);
@@ -3933,7 +3791,7 @@ function boneFit(){   /* 关节点在屏幕上保持固定大小：视图放大�
     c.scale.setScalar(c.userData.px*k*Math.max(d,1));
   }));
 }
-function pickNode(e,any){   /* 返回点中的关节点编号。any：右键时，转动模式下的把手也算 */
+function pickNode(e,any){   /* 返回点中的关节点编号。any：长按时，转动模式下的把手也算 */
   if(!sel||!hasBones(sel)||drawing)return -1;
   if(!any&&jointMode==='rotate')return -1;
   setRay(e);
@@ -3962,7 +3820,7 @@ function startDraw(from){   /* 进入画骨架，视角正对纸片。from 没�
   const d=camera.position.distanceTo(orbit.target);
   orbit.target.copy(c);camera.position.copy(c).addScaledVector(n,d);orbit.update();
   $('hint').hidden=false;
-  $('hint').textContent='画骨架：在纸片上依次点，每点一下加一个关节 ｜ 要分叉：先点一下已有的关节（变橙色），再接着点 ｜ 回车：完成 ｜ Ctrl/Cmd+Z 或退格：撤回上一个点 ｜ Esc：取消 ｜ 拖动仍可转视角';
+  $('hint').textContent='画骨架：在纸片上依次点，每点一下加一个关节 ｜ 要分叉：先点一下已有的关节（变橙色），再接着点 ｜ 完成：定下来 ｜ 撤销：撤回上一个点，重做：放回来 ｜ 取消：不画了 ｜ 拖动仍可转视角';
   updateBoneViz(g);updatePanel();
 }
 function addBonePoint(e){
@@ -3975,6 +3833,7 @@ function addBonePoint(e){
   plane.setFromNormalAndCoplanarPoint(n,c);
   if(!raycaster.ray.intersectPlane(plane,tmpP))return;
   g.worldToLocal(tmpP);
+  drawing.redo=null;   /* 加了新点，撤回的点不能再重做 */
   b.pts.push([tmpP.x,tmpP.y]);b.par.push(drawing.from);
   b.j.push(drawing.from<0?null:{swing:0,bend:0,twist:0,hard:false});b.d.push(null);
   drawing.from=b.pts.length-1;
@@ -3983,7 +3842,13 @@ function addBonePoint(e){
 function popBonePoint(){   /* 撤回最后加的那个点（它一定是末梢）；一个点都没有时才退出画骨架 */
   const b=drawing.g.userData.bones;
   if(!b.pts.length){undo();return;}
-  b.pts.pop();b.j.pop();b.d.pop();drawing.from=b.par.pop();
+  const r={p:b.pts.pop(),j:b.j.pop(),d:b.d.pop(),par:b.par.pop(),from:drawing.from};
+  (drawing.redo||(drawing.redo=[])).push(r);drawing.from=r.par;
+  updateBoneViz(drawing.g);
+}
+function redoBonePoint(){   /* 重做：撤回的关节点放回来 */
+  const r=drawing.redo&&drawing.redo.pop();if(!r)return;
+  const b=drawing.g.userData.bones;b.pts.push(r.p);b.j.push(r.j);b.d.push(r.d);b.par.push(r.par);drawing.from=r.from;
   updateBoneViz(drawing.g);
 }
 function finishDraw(){
@@ -4156,7 +4021,7 @@ function fxUI(){
   const seg=document.createElement('div');seg.className='fxgrid';
   [['none','纸','Paper：普通纸片'],['plastic','塑料','Plastic'],['glass','玻璃','Glass'],['metal','金属','Metal：像镀铬，反射天空和地平线'],
    ['rubber','橡胶','Rubber / Matte：哑光，没有高光'],['satin','缎面','Satin：顺着一个方向的柔亮光带'],['pearl','珠光','Pearlescent：随角度泛出彩虹色']].forEach(([v,t,ti])=>{
-    const b=document.createElement('button');b.type='button';b.textContent=t;b.title=ti;b.setAttribute('aria-pressed',String(v===cur));
+    const b=document.createElement('button');b.type='button';b.textContent=t;b.setAttribute('aria-pressed',String(v===cur));
     b.addEventListener('click',()=>{
       if(v===cur)return;snap();
       g.userData.fx=v==='none'?null:{t:v,g:F?F.g:70,c:F&&F.c!=null?F.c:70};
@@ -4312,10 +4177,10 @@ function renderAdj(){
   L.forEach((a,i)=>{
     const card=document.createElement('div');card.className='adj'+(a.on?'':' off');
     const hd=document.createElement('div');hd.className='adjh';
-    const on=document.createElement('input');on.type='checkbox';on.checked=a.on;on.title='开 / 关这一项';
+    const on=document.createElement('input');on.type='checkbox';on.checked=a.on;
     on.addEventListener('change',()=>{snap();a.on=on.checked;card.classList.toggle('off',!a.on);adjApply(g);});
     const nm=document.createElement('span');nm.className='nm';nm.textContent=ADJNAME[a.t];
-    const btn=(t,title,fn,dis)=>{const b=document.createElement('button');b.type='button';b.textContent=t;b.title=title;b.disabled=!!dis;b.addEventListener('click',fn);return b;};
+    const btn=(t,title,fn,dis)=>{const b=document.createElement('button');b.type='button';b.textContent=t;b.disabled=!!dis;b.addEventListener('click',fn);return b;};
     const move=d=>{snap();L.splice(i+d,0,L.splice(i,1)[0]);adjApply(g);renderAdj();};
     hd.append(on,nm,
       btn('↑','往前移：先作用',()=>move(-1),i===0),
@@ -4339,7 +4204,7 @@ function adjSlider(lab,mn,mx,val,fn,zero){   /* 一行滑杆；双击回到 zero
   r.addEventListener('input',()=>{adjSnap();o.textContent=r.value;fn(+r.value);});
   r.addEventListener('change',()=>{adjEditing=false;});
   l.addEventListener('dblclick',()=>{snap();r.value=zero;o.textContent=zero;fn(zero);});
-  l.title='双击回到 '+zero;l.append(sp,r,o);return l;
+  l.append(sp,r,o);return l;
 }
 function adjCanvas(h){   /* 画布按屏幕清晰度放大 */
   const c=document.createElement('canvas');c.className='adjcv';c.style.height=h+'px';
@@ -4395,7 +4260,7 @@ function curveUI(body,g,a){
 }
 function gmUI(body,g,a){
   const H=40,BAR=22,[c,fit]=adjCanvas(H);let R=1,cur=0,drag=-1;
-  const col=document.createElement('input');col.type='color';col.title='选中的色标的颜色';
+  const col=document.createElement('input');col.type='color';
   const draw=()=>{
     R=fit();const x=c.getContext('2d'),w=c.width/R;x.setTransform(R,0,0,R,0,0);x.clearRect(0,0,w,H);
     const T=gradTab(a.s);for(let k=0;k<256;k++){x.fillStyle='rgb('+[0,1,2].map(i=>Math.round(T[k*3+i]*255))+')';x.fillRect(k/256*w,0,w/256+0.6,BAR);}
@@ -4429,18 +4294,18 @@ function gmUI(body,g,a){
   c.addEventListener('contextmenu',e=>{e.preventDefault();const i=hit(e);if(i>=0&&a.s.length>2){snap();a.s.splice(i,1);cur=0;adjApply(g);draw();}});
   col.addEventListener('input',()=>{if(!a.s[cur])return;adjSnap();a.s[cur][1]=col.value;adjSoon(g);draw();});
   col.addEventListener('change',()=>{adjEditing=false;});
-  const rev=document.createElement('button');rev.type='button';rev.className='b';rev.textContent='反转';rev.title='色条左右颠倒';
+  const rev=document.createElement('button');rev.type='button';rev.className='b';rev.textContent='反转';
   rev.addEventListener('click',()=>{snap();a.s.forEach(q=>{q[0]=Math.round((1-q[0])*1000)/1000;});adjApply(g);draw();});
   const tip=document.createElement('span');tip.style.cssText='flex:1;font-size:10px;color:var(--muted);line-height:1.3';tip.textContent='点色条加色标，双击改颜色，往下拖出去删掉';
   const r1=document.createElement('div');r1.className='adjrow';r1.append(col,tip,rev);
   /* 预设：存在这个浏览器里，所有素材都能用 */
-  const pre=document.createElement('select');pre.title='渐变预设';
+  const pre=document.createElement('select');
   const fill=sel0=>{const P=gmPresets();pre.innerHTML='';const o0=document.createElement('option');o0.value='';o0.textContent=P.length?'套用预设…':'还没有预设';pre.appendChild(o0);
     P.forEach((q,i)=>{const o=document.createElement('option');o.value=i;o.textContent=q.n;pre.appendChild(o);});pre.value=sel0==null?'':String(sel0);};
   pre.addEventListener('change',()=>{const q=gmPresets()[+pre.value];if(pre.value===''||!q)return;snap();a.s=JSON.parse(JSON.stringify(q.s));cur=0;adjApply(g);draw();});
-  const sv=document.createElement('button');sv.type='button';sv.className='b';sv.textContent='存';sv.title='把现在的色条存成预设';
+  const sv=document.createElement('button');sv.type='button';sv.className='b';sv.textContent='存';
   sv.addEventListener('click',()=>{const P=gmPresets();P.push({n:'渐变 '+(P.length+1),s:JSON.parse(JSON.stringify(a.s))});if(gmSavePresets(P))fill(P.length-1);});
-  const dl=document.createElement('button');dl.type='button';dl.className='b';dl.textContent='删';dl.title='删掉下拉框里选中的预设';
+  const dl=document.createElement('button');dl.type='button';dl.className='b';dl.textContent='删';
   dl.addEventListener('click',()=>{if(pre.value==='')return;const P=gmPresets();P.splice(+pre.value,1);gmSavePresets(P);fill(null);});
   const r2=document.createElement('div');r2.className='adjrow';r2.append(pre,sv,dl);fill(null);
   body.append(c,r1,adjSlider('强度',0,100,a.a,v=>{a.a=v;adjSoon(g);},100),r2);
@@ -4570,9 +4435,9 @@ function s3UI(){
   const on=!!s3;
   $('hint').hidden=!on;
   if(on)$('hint').textContent=s3.mode==='draw'?
-    '立体钢笔：点素材表面或空白处放点（点在表面上会贴着它）｜ 点第一个点闭合成一圈 ｜ Backspace 撤回一个点 ｜ 回车完成 ｜ Esc 取消':
-    '加点删点：点表面或空白处，在离得最近的两点之间加一个点 ｜ 点一个点选中它（出现箭头，可以沿轴拖），Delete 删掉 ｜ 直接拖点可以改位置 ｜ 回车或 Esc 结束';
-  $('s3edit').textContent=s3&&s3.mode==='edit'?'结束加点删点（回车）':'加点 / 删点';
+    '立体钢笔：点素材表面或空白处放点（点在表面上会贴着它）｜ 点第一个点闭合成一圈 ｜ 删除：撤回一个点 ｜ 完成 ｜ 取消：不画了':
+    '加点删点：点表面或空白处，在离得最近的两点之间加一个点 ｜ 点一个点选中它（出现箭头，可以沿轴拖），按下方“删除”删掉 ｜ 直接拖点可以改位置 ｜ 完成：结束';
+  $('s3edit').textContent=s3&&s3.mode==='edit'?'结束加点删点':'加点 / 删点';
   if(!s3||s3.pick<0)tc3.detach();
 }
 function s3Hit(e){   /* 点在哪：素材表面（带表面朝向），或者过转动中心、正对镜头的平面 */
@@ -4659,7 +4524,7 @@ function strandAddPt(g,e){   /* 双击线：在那里加一个点 */
   S.pts.splice(h.seg+1,0,{p:h.p.toArray().map(v=>Math.round(v*100)/100),n:h.n.toArray().map(v=>Math.round(v*1000)/1000)});
   if(s3&&s3.g===g)s3.pick=-1;tc3.detach();strandT(g);markDirty();return true;
 }
-function strandDelPt(g,i){   /* 右键点：删掉；至少留两个点，闭合的少于三个就打开 */
+function strandDelPt(g,i){   /* 长按点：删掉；至少留两个点，闭合的少于三个就打开 */
   const S=g.userData.strand;if(S.pts.length<=2)return;
   snap();S.pts.splice(i,1);if(S.closed&&S.pts.length<3)S.closed=false;
   if(s3&&s3.g===g){s3.pick=-1;tc3.detach();}
@@ -4682,25 +4547,6 @@ function s3End(cancel){
   }
   s3=null;tc3.detach();strandT(g);select(g);s3UI();updatePanel();
 }
-function s3Key(e,k){   /* 立体钢笔时的按键；返回 true 表示处理了 */
-  if(k==='enter'){e.preventDefault();s3End();return true;}
-  if(k==='escape'){e.preventDefault();s3End(s3.mode==='draw');return true;}
-  const S=s3.g.userData.strand;
-  if(k==='backspace'||k==='delete'){
-    e.preventDefault();
-    if(s3.mode==='draw'){if(S.pts.length){snap();S.pts.pop();strandT(s3.g);}}
-    else if(s3.pick>=0&&S.pts.length>2){snap();S.pts.splice(s3.pick,1);s3Pick(-1);}
-    return true;
-  }
-  if((e.ctrlKey||e.metaKey)&&k==='z'){   /* 撤销：撤回上一个点（撤销会把素材整个重建，这里重新接上） */
-    e.preventDefault();const id=s3.g.userData.id,mode=s3.mode,base=s3.base;s3=null;tc3.detach();
-    undo();
-    const ng=pieces.find(p=>p.userData.id===id);
-    if(ng&&isStrand(ng)){s3={g:ng,mode,pick:-1,down:null,base};select(ng);gizDetach();strandT(ng);}
-    s3UI();return true;
-  }
-  return true;   /* 其他快捷键这时不起作用，免得误操作 */
-}
 /* ---------- 属性栏 ---------- */
 function strandUI(){
   const g=sel,box=$('strandbox');box.hidden=!isStrand(g);
@@ -4712,10 +4558,10 @@ function strandUI(){
   S.src.forEach((id,i)=>{   /* 每种素材一个小块：字母、名字、✕ */
     const c=document.createElement('span');c.className='s3k';
     const t=document.createElement('span');t.textContent=String.fromCharCode(65+i)+' '+(src[i]?src[i].userData.name:'（已删除）');
-    const x=document.createElement('button');x.type='button';x.textContent='✕';x.title='从这一串里拿掉这种素材（它本身会重新显示出来）';x.disabled=S.src.length<2;
+    const x=document.createElement('button');x.type='button';x.textContent='✕';x.disabled=S.src.length<2;
     x.addEventListener('click',()=>s3DelSrc(i));c.append(t,x);box2.appendChild(c);
   });
-  const ad=document.createElement('button');ad.type='button';ad.className='b';ad.textContent=s3add?'点一张素材…':'+ 加一种素材';ad.title='点了以后，再点场景里的一张素材，或者左边素材库里的素材';
+  const ad=document.createElement('button');ad.type='button';ad.className='b';ad.textContent=s3add?'点一张素材…':'+ 加一种素材';
   ad.addEventListener('click',()=>{if(s3add)s3AddCancel();else s3AddStart();strandUI();});box2.appendChild(ad);
   }
   const sv=(id,v)=>{if(document.activeElement!==$(id))$(id).value=v;};
@@ -4752,7 +4598,7 @@ var s3add=null;   /* 正在给串加一种素材：串的 id */
 function s3AddStart(){
   if(!isStrand(sel))return;
   s3add=sel.userData.id;$('hint').hidden=false;strandUI();
-  $('hint').textContent='加一种素材：点场景里的一张素材，或者点左边素材库里的素材 ｜ Esc 取消';
+  $('hint').textContent='加一种素材：点场景里的一张素材，或者打开素材抽屉点一个素材 ｜ 取消：不加了';
 }
 function s3AddCancel(){s3add=null;$('hint').hidden=true;strandUI();}
 function s3AddPick(e){
@@ -4896,7 +4742,6 @@ let amSnapT=0;
 function amSnap(){const now=Date.now();if(now-amSnapT>600)snap();amSnapT=now;}
 amv.addEventListener('pointerdown',e=>{
   if(!amE)return;
-  if(e.button===1||(e.button===0&&amSpace)){e.preventDefault();amv.setPointerCapture(e.pointerId);amE.drag={pan:1,x:e.clientX,y:e.clientY,px:amE.px,py:amE.py};return;}
   if(e.button!==0)return;
   amv.setPointerCapture(e.pointerId);
   const g=amG(),A=g.userData.am,p=amS2L(e),r=amv.getBoundingClientRect();
@@ -4920,7 +4765,7 @@ amv.addEventListener('pointermove',e=>{
   const g=amG(),A=g.userData.am,p=amS2L(e),R=amE.sel>=0?A.rs[amE.sel]:null,rd=v=>Math.round(v*100)/100;
   if(D.lasso){const l=D.lasso[D.lasso.length-1];if(Math.hypot(p[0]-l[0],p[1]-l[1])*amE.z>3)D.lasso.push(p);amDraw();return;}
   if(D.make){
-    if(R.t==='ell'){R.rx=rd(Math.abs(p[0]-R.cx));R.ry=rd(e.shiftKey?R.rx:Math.abs(p[1]-R.cy));}   /* Shift：正圆 */
+    if(R.t==='ell'){R.rx=rd(Math.abs(p[0]-R.cx));R.ry=rd(Math.abs(p[1]-R.cy));}
     else{R.x1=rd(p[0]);R.y1=rd(p[1]);}
     amChanged();return;
   }
@@ -4943,21 +4788,6 @@ amv.addEventListener('pointerup',()=>{
     if(tiny){A.rs.splice(A.rs.indexOf(R),1);amE.sel=-1;unsnap();}   /* 只是点了一下：不算 */
     amChanged();}
 });
-amv.addEventListener('wheel',e=>{   /* 放大缩小，鼠标指着的地方不动 */
-  if(!amE)return;e.preventDefault();
-  const r=amv.getBoundingClientRect(),sx=e.clientX-r.left,sy=e.clientY-r.top,vz=Math.max(0.3,Math.min(40,amE.vz*Math.exp(-(e.deltaY||e.deltaX)*0.002))),f=vz/amE.vz;
-  amE.px=sx-(sx-amE.cx)*f-(amv.clientWidth-240)/2;amE.py=sy-(sy-amE.cy)*f-(amv.clientHeight/2+20);amE.vz=vz;amDraw();
-},{passive:false});
-let amSpace=false;
-window.addEventListener('keyup',e=>{if(e.code==='Space')amSpace=false;});
-function amKey(e,k){
-  if(e.code==='Space'){e.preventDefault();amSpace=true;return;}
-  const g=amG(),A=g&&g.userData.am;
-  if(k==='enter'||k==='escape'){e.preventDefault();amClose();return;}
-  if((k==='delete'||k==='backspace')&&amE.sel>=0){e.preventDefault();snap();A.rs.splice(amE.sel,1);amE.sel=-1;amChanged();return;}
-  if((e.ctrlKey||e.metaKey)&&k==='z'){e.preventDefault();const id=amE.id;undo();amE.sel=-1;amE.cache=null;if(!pieces.find(p=>p.userData.id===id))amClose();else amChanged();return;}
-  if(!e.ctrlKey&&!e.metaKey){const T={v:'sel',m:'rect',l:'lasso',g:'grad',e:'ell'}[k];if(T){amE.tool=T;amUI();return;}if(k==='f'){amE.vz=1;amE.px=amE.py=0;amDraw();}}
-}
 function amUI(){
   if(!amE)return;const g=amG();if(!g)return;const A=g.userData.am,R=amE.sel>=0?A.rs[amE.sel]:null;
   $('amtool').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===amE.tool)));
@@ -5268,7 +5098,7 @@ function spenUI(){
   press('sptool',penTool);
   $('shint').hidden=!on;   /* 说明文字只在用钢笔时出现，和钢笔抠图一样 */
   if(on)$('shint').textContent=on
-    ?(penTool==='curve'?'弯度钢笔：一下一下点，曲线自动顺滑地穿过每个点 ｜ ':'钢笔：点一下是直角点，按住拖出手柄是曲线点 ｜ ')+'点回第一个点闭合 ｜ 不闭合就是一条线 ｜ 拖圆点移动，点线上加点，双击圆点：直角 ↔ 曲线，拖小方框改弯度（Alt 只改一边）｜ Delete 删点 ｜ 回车：完成这条，接着画下一条 ｜ Esc：放弃这条，再按一次关掉钢笔'
+    ?(penTool==='curve'?'弯度钢笔：一下一下点，曲线自动顺滑地穿过每个点 ｜ ':'钢笔：点一下是直角点，按住拖出手柄是曲线点 ｜ ')+'点回第一个点闭合 ｜ 不闭合就是一条线 ｜ 拖圆点移动，点线上加点，双击圆点：直角 ↔ 曲线，拖小方框改弯度（勾“手柄分开调”只改一边）｜ 删除：删点 ｜ 完成：这条画好，接着画下一条 ｜ 取消：放弃这条，再点一次关掉钢笔'
 :'';
 }
 function spenStyleSet(){   /* 样式栏改了：钢笔开着就改正在画的；没开就改选中的那条路径 */
@@ -5289,9 +5119,15 @@ $('spbm').addEventListener('click',()=>{if(!surf)return;surf.pickBead=!surf.pick
 $('sptool').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;penTool=b.dataset.v;if(pen&&pen.sv)pen.tool=penTool;spenUI();});
 $('spok').addEventListener('click',()=>{if(surf&&surf.pen)spenCommit();});
 function closeSurf(){if(surf.pen)spenEnd();const g=surf.g;surf=null;$('spbar').hidden=true;$('mzbar').hidden=true;$('surf').hidden=true;applyFaces(g);updatePanel();txUI();}
-function surfSnap(){markDirty();surf.undo.push(JSON.stringify(surf.g.userData.faces));if(surf.undo.length>60)surf.undo.shift();}
-function surfUndo(){
+function surfSnap(){markDirty();surf.undo.push(JSON.stringify(surf.g.userData.faces));if(surf.undo.length>60)surf.undo.shift();surf.redo=[];}
+function surfUndo(quiet){   /* quiet：动作作废时退回去，不算一步，不留给重做 */
   const s=surf.undo.pop();if(!s)return;
+  if(!quiet)(surf.redo||(surf.redo=[])).push(JSON.stringify(surf.g.userData.faces));
+  surf.g.userData.faces=JSON.parse(s);surf.sel=-1;surfDraw();
+}
+function surfRedo(){
+  const s=surf.redo&&surf.redo.pop();if(!s)return;
+  surf.undo.push(JSON.stringify(surf.g.userData.faces));markDirty();
   surf.g.userData.faces=JSON.parse(s);surf.sel=-1;surfDraw();
 }
 function surfPt(e){
@@ -5353,7 +5189,6 @@ function surfDraw(){
 }
 sv.addEventListener('pointerdown',e=>{
   if(!surf)return;
-  if(e.button===1||(e.button===0&&surfSpace)){e.preventDefault();sv.setPointerCapture(e.pointerId);surf.pan={x:e.clientX,y:e.clientY,px:surf.px,py:surf.py};return;}   /* 中键或按住空格拖：平移视图 */
   if(e.button!==0)return;
   sv.setPointerCapture(e.pointerId);
   if(surf.mz){mzDown(e);return;}
@@ -5493,7 +5328,7 @@ function mzUI(){
   const u=spenUnit(),mode=Z?Z.mode:mzStyle.mode,set=(id,v)=>{if(document.activeElement!==$(id))$(id).value=v;};
   press('mzmode',mode);$('mztile').style.display=mode==='tile'?'':'none';
   set('mzbs',mzStyle.bs);set('mzcell',Math.round(Z?Z.cell/u:mzStyle.cell));set('mzgap',Z?Z.gap:mzStyle.gap);set('mzgc',Z?Z.gc:mzStyle.gc);set('mzfe',Math.round(Z?Z.fe*100:mzStyle.fe));
-  if(on){$('shint').hidden=false;$('shint').textContent='马赛克画笔：在表面上刷，每一笔是一张马赛克贴花 ｜ E：画笔和橡皮切换 ｜ [ ]：画笔大小 ｜ 滚轮：放大视图，按住空格拖：平移 ｜ Ctrl+Z：撤销 ｜ Esc 或 M：收起画笔（之后点一张马赛克还能改格子、缝、柔边）';}
+  if(on){$('shint').hidden=false;$('shint').textContent='马赛克画笔：在表面上刷，每一笔是一张马赛克贴花 ｜ 上面切换画笔和橡皮、调大小 ｜ 两指捏合缩放、拖动平移 ｜ “完成马赛克”收起画笔（之后点一张马赛克还能改格子、缝、柔边）';}
 }
 function mzSet(){   /* 样式栏改了：记下来给下一笔用；没开画笔、选中了一张马赛克时，改的是它 */
   const pr=$('mzmode').querySelector('[aria-pressed="true"]');
@@ -5511,21 +5346,12 @@ function mzSet(){   /* 样式栏改了：记下来给下一笔用；没开画笔
 $('mzmode').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;press('mzmode',b.dataset.v);mzSet();});
 $('mztool').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!surf||!surf.mz)return;surf.mz.tool=b.dataset.v;surfDraw();});
 $('mzok').addEventListener('click',()=>mzEnd());
-let surfSpace=false;
-window.addEventListener('keyup',e=>{if(e.code==='Space')surfSpace=false;});
-function surfZoom(e,k){   /* 视图放大缩小，鼠标指着的那一点不动；最多放大到 60 倍 */
+function surfZoom(e,k){   /* 视图放大缩小，两指中间那一点不动；最多放大到 60 倍 */
   const r=sv.getBoundingClientRect(),sx=e.clientX-r.left,sy=e.clientY-r.top,S=surf;
   const vz=Math.max(0.3,Math.min(60,S.vz*k)),f=vz/S.vz;if(f===1)return;
   S.px=sx-(sx-S.cx)*f-sv.clientWidth/2;S.py=sy-(sy-S.cy)*f-(sv.clientHeight/2+26);S.vz=vz;surfDraw();
 }
 function surfFit(){if(!surf)return;surf.vz=1;surf.px=0;surf.py=0;surfDraw();}
-sv.addEventListener('wheel',e=>{   /* Ctrl+滚轮（触控板双指捏合）或没选中贴花时：放大缩小视图 */
-  if(!surf)return;
-  if(e.ctrlKey||e.metaKey||surf.sel<0||surf.pen||surf.mz){e.preventDefault();surfZoom(e,Math.exp(-(e.deltaY||e.deltaX)*0.002));return;}
-  e.preventDefault();
-  const now=Date.now();if(now-surf.wheelT>500)surfSnap();surf.wheelT=now;
-  const d=surfList()[surf.sel];d.s=Math.max(0.02,Math.min(50,d.s*Math.exp(-(e.deltaY||e.deltaX)*0.0015)));surfDraw();
-},{passive:false});
 $('sop').addEventListener('input',()=>{
   if(!surf||surf.sel<0)return;
   const now=Date.now();if(now-surf.wheelT>500)surfSnap();surf.wheelT=now;
@@ -5557,13 +5383,11 @@ function surfPaste(mirror){   /* mirror：以这一面的竖中线为轴镜像�
   surfList().push(d);surf.sel=surfList().length-1;surfDraw();
 }
 function surfAct(a){
-  if(a==='done'){closeSurf();return;}
   if(a==='copy'){surfCopy();return;}
   if(a==='tf'){if(surf.sel<0)return;surfSnap();const d=surfList()[surf.sel];d.tf=!d.tf;if(!d.seed)d.seed=1+Math.floor(Math.random()*9999);surfDraw();return;}
   if(a==='paste'){surfPaste(false);return;}
   if(a==='mpaste'){surfPaste(true);return;}
   if(a==='fit'){surfFit();return;}
-  if(a==='undo'){surfUndo();return;}
   if(a==='warp'){surf.warp=!surf.warp;surfDraw();return;}
   if(a==='mosaic'){if(surf.mz)mzEnd();else mzStart();return;}
   if(a==='pen'){if(surf.pen)spenEnd();else spenStart(-1);return;}
@@ -5621,17 +5445,17 @@ function renderLayers(){
     const u=g.userData,row=document.createElement('div');
     row.className='lr'+(u.hidden?' off':'')+(u.locked?' lk':'')+(u.grp?' gp':'');row.dataset.id=u.id;
     if(u.grp)row.style.setProperty('--gc',['#1e1e1e','#8a8a8a','#4a4a4a','#b5b5b5','#2e2e2e','#6a6a6a'][(u.grp-1)%6]);
-    row.draggable=!busy&&!u.locked;   /* 锁定的不能拖，它在空间里的位置不会被改 */row.title=u.locked?'已锁定：点锁的图标解锁':u.name;
+    row.draggable=!busy&&!u.locked;   /* 锁定的不能拖，它在空间里的位置不会被改 */
     const im=document.createElement('img');im.src=mats[u.mat].url;im.alt='';
     const nm=document.createElement('span');nm.className='nm';nm.textContent=u.name;
-    const eye=document.createElement('button');eye.type='button';eye.className='ib'+(u.hidden?'':' act');eye.innerHTML=u.hidden?ICON.eyeoff:ICON.eye;eye.title=u.hidden?'显示':'隐藏';
-    const lk=document.createElement('button');lk.type='button';lk.className='ib'+(u.locked?' act':'');lk.innerHTML=u.locked?ICON.lock:ICON.unlock;lk.title=u.locked?'解锁':'锁定';
+    const eye=document.createElement('button');eye.type='button';eye.className='ib'+(u.hidden?'':' act');eye.innerHTML=u.hidden?ICON.eyeoff:ICON.eye;
+    const lk=document.createElement('button');lk.type='button';lk.className='ib'+(u.locked?' act':'');lk.innerHTML=u.locked?ICON.lock:ICON.unlock;
     row.append(im,nm,eye,lk);
     row.addEventListener('click',e=>{
       if(busy||e.target.closest('.ib')||e.target.tagName==='INPUT')return;
       if(u.locked)return;
       hideMenu();
-      if(e.shiftKey||e.ctrlKey||e.metaKey){toggleMulti(g);return;}
+      if(multiOn){toggleMulti(g);return;}
       select(g===sel&&multi.size<2?null:g);
     });
     /* 眼睛和锁在按下的那一刻就生效：以前用“点击”，鼠标按下时稍微一动，整行就被当成拖动，点击就丢了 */
@@ -5848,7 +5672,7 @@ $('laysort').addEventListener('click',()=>{
   laySig='';renderLayers();
 });
 
-/* ---------- 动作、菜单、快捷键 ---------- */
+/* ---------- 动作、菜单 ---------- */
 function hideMenu(){menu.style.display='none';$('jmenu').style.display='none';}
 function act(a){
   if(a==='amask'){if(menuTarget&&menuTarget!==sel)select(menuTarget);amOpen();return;}
@@ -5911,87 +5735,73 @@ function setMode(v){
   press('mode',gizMode);
 }
 function setSpace(v){tc.setSpace(v);tc2.setSpace(v);press('space',v);}
-window.addEventListener('keydown',e=>{
-  const tag=(e.target.tagName||'').toLowerCase();
-  if(tag==='input'||tag==='select'||tag==='textarea'||e.target.isContentEditable)return;   /* 打字、粘贴框里按键不当快捷键 */
-  const mod=e.ctrlKey||e.metaKey,k=e.key.toLowerCase();
-  if(mod&&k==='s'){e.preventDefault();saveWork(e.shiftKey);return;}
-  if(mod&&k==='o'){e.preventDefault();openWork();return;}
-  if(amE){amKey(e,k);return;}   /* 透明度分区 */
-  if(s3add&&k==='escape'){e.preventDefault();s3AddCancel();return;}
-  if(s3&&s3Key(e,k))return;   /* 立体钢笔 */
+/* 下方常用按钮：撤销、重做、复制、删除、取消、完成。每种编辑模式各自处理，没在编辑时作用在场景上 */
+let multiOn=false,penSplit=false;   /* multiOn：多选开着时，点素材、场景栏的行、立体网格的点都是加选或减选。penSplit：钢笔拖手柄时两边分开调 */
+function cmd(c){
+  if(c==='multi'){multiOn=!multiOn;$('multib').setAttribute('aria-pressed',String(multiOn));return;}
+  if(amE){
+    if(c==='done'||c==='cancel')amClose();
+    else if(c==='del'){const A=amG()&&amG().userData.am;if(A&&amE.sel>=0){snap();A.rs.splice(amE.sel,1);amE.sel=-1;amChanged();}}
+    else if(c==='undo'||c==='redo'){const id=amE.id;(c==='undo'?undo:redo)();amE.sel=-1;amE.cache=null;if(!pieces.find(p=>p.userData.id===id))amClose();else amChanged();}   /* 撤销会把素材重建，这里重新接上 */
+    return;
+  }
+  if(s3add){if(c==='cancel'||c==='done')s3AddCancel();return;}
+  if(s3){
+    const S=s3.g.userData.strand;
+    if(c==='done')s3End();
+    else if(c==='cancel')s3End(s3.mode==='draw');
+    else if(c==='del'){
+      if(s3.mode==='draw'){if(S.pts.length){snap();S.pts.pop();strandT(s3.g);}}
+      else if(s3.pick>=0&&S.pts.length>2){snap();S.pts.splice(s3.pick,1);s3Pick(-1);}
+    }else if(c==='undo'||c==='redo'){   /* 撤销会把素材整个重建，这里重新接上 */
+      const id=s3.g.userData.id,mode=s3.mode,base=s3.base;s3=null;tc3.detach();
+      (c==='undo'?undo:redo)();
+      const ng=pieces.find(p=>p.userData.id===id);
+      if(ng&&isStrand(ng)){s3={g:ng,mode,pick:-1,down:null,base};select(ng);gizDetach();strandT(ng);}
+      s3UI();
+    }
+    return;
+  }
   if(surf&&surf.pen){   /* 表面钢笔要在钢笔抠图之前处理：两者共用 pen */
-    if(k==='enter'){e.preventDefault();spenCommit();}
-    else if(k==='escape'){e.preventDefault();if(pen.pts.length||surf.pen.orig)spenCancel();else spenEnd();}
-    else if(k==='delete'||k==='backspace'||(mod&&k==='z')){e.preventDefault();if(pen.pts.length)penPop();else if(mod&&k==='z')surfUndo();}
-    else if(k==='p'){spenEnd();}
+    if(c==='done')spenCommit();
+    else if(c==='cancel'){if(pen.pts.length||surf.pen.orig)spenCancel();else spenEnd();}
+    else if(c==='del')penPop();
+    else if(c==='undo'){if(pen.pts.length)penPop();else surfUndo();}
+    else if(c==='redo'){if(pen.redo&&pen.redo.length)penRedo();else surfRedo();}
     return;
   }
   if(pen){
-    if(k==='enter'){e.preventDefault();penCut(e.shiftKey);}
-    else if(k==='escape'){e.preventDefault();setPen(false);}
-    else if(k==='e'&&!mod){e.preventDefault();pen.edit=!pen.edit;pen.sel=-1;penUI();penViz();}
-    else if(k==='backspace'||k==='delete'||(mod&&k==='z')){e.preventDefault();penPop();}
+    if(c==='done')penCut(false);
+    else if(c==='cancel')setPen(false);
+    else if(c==='del'||c==='undo')penPop();
+    else if(c==='redo')penRedo();
     return;
   }
-  if(latEdit){
-    if(k==='enter'){e.preventDefault();finishLat();return;}
-    if(k==='escape'){e.preventDefault();cancelLat();return;}
-    if((k==='['||k===']')&&latMode==='liq'){e.preventDefault();const i=$('liqsz');i.value=Math.max(20,Math.min(400,+i.value*(k===']'?1.15:1/1.15)));return;}
-    if(k==='['||k===']'){e.preventDefault();const o=['all',...Array.from({length:latRes},(_,i)=>i)],i=o.indexOf(latLayer);latLayer=o[(i+(k===']'?1:o.length-1))%o.length];latUI();latViz();return;}
-  }
-  if(mwEdit){
-    if(k==='enter'){e.preventDefault();finishMW();return;}
-    if(k==='escape'){e.preventDefault();cancelMW();return;}
-  }
+  if(latEdit&&(c==='done'||c==='cancel')){if(c==='done')finishLat();else cancelLat();return;}
+  if(mwEdit&&(c==='done'||c==='cancel')){if(c==='done')finishMW();else cancelMW();return;}
   if(surf){
-    if(e.code==='Space'&&!surf.pen){e.preventDefault();surfSpace=true;return;}
-    if(surf.mz){   /* 马赛克画笔：Esc 或 M 收起，E 画笔/橡皮，[ ] 画笔大小 */
-      if(k==='escape'||(k==='m'&&!mod)){e.preventDefault();mzEnd();return;}
-      if(k==='e'&&!mod){surf.mz.tool=surf.mz.tool==='brush'?'erase':'brush';surfDraw();return;}
-      if(k==='['||k===']'){e.preventDefault();const i=$('mzbs');i.value=Math.max(2,Math.min(300,+i.value*(k===']'?1.15:1/1.15)));mzSet();return;}
-    }
-    if(k==='m'&&!mod&&!surf.pen){mzStart();return;}
-    if(k==='p'&&!mod){spenStart(-1);return;}
-    if(k==='t'&&!mod&&!surf.pen){e.preventDefault();surfAct('text');return;}
-    if(!surf.pen){
-      if(mod&&k==='c'){e.preventDefault();surfCopy();return;}
-      if(mod&&k==='v'){e.preventDefault();surfPaste(e.shiftKey);return;}
-      if(mod&&k==='d'){e.preventDefault();if(surfCopy())surfPaste(false);return;}
-      if(!mod&&e.shiftKey&&k==='d'){e.preventDefault();if(surfCopy())surfPaste(true);return;}
-      if(!mod&&k==='f'){e.preventDefault();surfFit();return;}
-    }
-    if(k==='enter'||k==='escape'){e.preventDefault();closeSurf();}
-    else if(k==='delete'||k==='backspace'){e.preventDefault();surfAct('del');}
-    else if(mod&&k==='z'){e.preventDefault();surfUndo();}
+    if(surf.mz&&c==='cancel'){mzEnd();return;}
+    if(c==='dup'){if(surfCopy())surfPaste(false);}
+    else if(c==='done'||c==='cancel')closeSurf();
+    else if(c==='del')surfAct('del');
+    else if(c==='undo')surfUndo();
+    else if(c==='redo')surfRedo();
     return;
   }
   if(drawing){
-    if(k==='enter'){e.preventDefault();finishDraw();}
-    else if(k==='backspace'||(mod&&k==='z')){e.preventDefault();popBonePoint();}
-    else if(k==='escape'){e.preventDefault();undo();}
+    if(c==='done')finishDraw();
+    else if(c==='del'||c==='undo')popBonePoint();
+    else if(c==='redo')redoBonePoint();
+    else if(c==='cancel')undo();
     return;
   }
-  if(mod&&(k==='y'||(k==='z'&&e.shiftKey))){e.preventDefault();redo();}
-  else if(mod&&k==='z'){e.preventDefault();undo();}
-  else if(mod&&k==='d'){e.preventDefault();act('dup');}
-  else if(mod&&k==='g'){e.preventDefault();if(e.shiftKey)ungroupSel();else groupSel();}
-  else if(!mod&&e.shiftKey&&k==='d')act('mirror');
-  else if(mod)return;
-  else if(e.shiftKey&&k==='r')act('reset');
-  else if(k==='f'){if(e.shiftKey)act('center');else homeView();}
-  else if(k==='tab'){e.preventDefault();set2D(!mode2D);}
-  else if(k==='p'&&sel)setPen(true);
-  else if(VIEWKEY[k])setView(VIEWKEY[k]);
-  else if(k==='b')act('bones');
-  else if(k==='`'&&!mod){e.preventDefault();togglePanels();}
-  else if(k==='h'){if(sel&&hasBones(sel)){$('jhard').checked=!$('jhard').checked;$('jhard').dispatchEvent(new Event('change'));}}
-  else if(k==='w'||k==='e')setMode('move');
-  else if(k==='r')setMode('scale');
-  else if(k==='q')setSpace(tc.space==='world'?'local':'world');
-  else if(k==='delete'||k==='backspace'){if(sel){e.preventDefault();act('del');}}
-  else if(k==='escape'){select(null);hideMenu();}
-});
+  if(c==='redo')redo();
+  else if(c==='undo')undo();
+  else if(c==='dup')act('dup');
+  else if(c==='del'){if(sel)act('del');}
+  else if(c==='cancel'){select(null);hideMenu();}
+  else if(c==='done'){select(null);hideMenu();drawer(null);}   /* 没在做什么的时候：放下选中的素材、收起抽屉 */
+}
 $('mode').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setMode(b.dataset.v);});
 $('shape').addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b||!sel||drawing||sel.userData.shape===b.dataset.v)return;
@@ -6000,7 +5810,6 @@ $('shape').addEventListener('click',e=>{
 $('space').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setSpace(b.dataset.v);});
 const VIEWS={front:[0,0,1],back:[0,0,-1],left:[-1,0,0],side:[1,0,0],top:[0,1,0.001],bottom:[0,-1,0.001],
   iso:[-0.42,0.18,0.9],fl:[-0.7,0.12,0.7],fr:[0.7,0.12,0.7],bl:[-0.7,0.12,-0.7],br:[0.7,0.12,-0.7]};
-const VIEWKEY={'2':'front','8':'back','4':'left','6':'side','5':'top','0':'bottom','1':'fl','3':'fr','7':'bl','9':'br'};
 const DIR2D={front:[0,0,1],back:[0,0,-1],left:[-1,0,0],right:[1,0,0],top:[0,1,0]},DIRNAME={front:'正面',back:'背面',left:'左侧',right:'右侧',top:'顶面'};
 function set2DDir(dir,target){   /* 2D 模式换一个方向看；target 给了就同时把画面中心挪到那里 */
   dir2D=dir;
@@ -6013,7 +5822,7 @@ function set2DDir(dir,target){   /* 2D 模式换一个方向看；target 给了�
   const side=dir==='left'||dir==='right',top=dir==='top';
   tc.showX=!side;tc.showY=!top;tc.showZ=side||top;
   tc2.showX=side;tc2.showY=top;tc2.showZ=!side&&!top;
-  $('badge2d').textContent='2D 模式 · '+DIRNAME[dir]+'：几乎没有透视，拖素材只在这个平面上移动'+(side||top?'':'，前后层次自动处理')+' ｜ 2 正面 8 背面 4 左侧 6 右侧 5 顶面';
+  $('badge2d').textContent='2D 模式 · '+DIRNAME[dir]+'：几乎没有透视，拖素材只在这个平面上移动'+(side||top?'':'，前后层次自动处理')+' ｜ 顶上可以换正面、背面、侧面、顶面';
 }
 function faceDir(g){   /* 正对这张素材的那个方向 */
   g.updateMatrixWorld();
@@ -6101,26 +5910,108 @@ function set2D(on){
 }
 $('m2d').addEventListener('click',()=>set2D(!mode2D));
 $('home').addEventListener('click',homeView);
-$('undo').addEventListener('click',()=>{if(drawing)popBonePoint();else undo();});
-$('redo').addEventListener('click',()=>{redo();updatePanel();});
 $('clear').addEventListener('click',()=>{if(!pieces.length||drawing||surf)return;snap();removeAll();updatePanel();});
 $('imp').addEventListener('click',()=>$('file').click());
 $('file').addEventListener('change',e=>{importFiles(e.target.files,null);e.target.value='';});
 stage.addEventListener('dragover',e=>e.preventDefault());
-stage.addEventListener('drop',e=>{
+stage.addEventListener('drop',e=>{   /* 分屏时从“文件”或“照片”拖图进来 */
   e.preventDefault();
-  if(e.dataTransfer.files&&e.dataTransfer.files.length){importFiles(e.dataTransfer.files,e);return;}
-  const t=e.dataTransfer.getData('text/plain');
-  if(t&&t.startsWith('lib:')){const it=libItems[+t.slice(4)];if(it)useItem(it,e);}
+  if(e.dataTransfer.files&&e.dataTransfer.files.length)importFiles(e.dataTransfer.files,e);
 });
 
-/* ---------- 操作说明：平时不显示，点顶部按钮才出现 ---------- */
+/* ---------- 操作说明：平时不显示，点“文件 ▾ → 操作说明”才出现。可以分类看，也可以搜 ---------- */
+const HELP=[
+ ['基本手势','一根手指','拖素材：移动素材。拖空白处：3D 时转视角，2D 时平移画面。'],
+ ['基本手势','两根手指','捏合：放大缩小视图。两指一起拖：平移视图。两根手指放下时，刚才那根手指开始的拖动会作废，不会误移素材。'],
+ ['基本手势','长按 = 菜单','在素材上长按，出现菜单：锁定、复制、镜像、翻转、正对镜头、记住大小或位置、删除等。在空白处长按：有锁定的素材时可以全部解锁。'],
+ ['基本手势','双击','双击素材：进入编辑表面。双击场景栏的名字：改名。'],
+ ['基本手势','下方常用按钮','撤销、重做、复制、删除、多选、取消、完成。在各种编辑模式里也一样用：比如钢笔里“删除”是删点，“完成”是抠出来。没有在做什么的时候，“完成”是放下选中的素材、收起抽屉。'],
+ ['基本手势','顶部的 素材、场景、属性','打开左边或右边的抽屉，再点一次收起。抽屉往外一划（左边的往左划，右边的往右划）或点抽屉顶上的“收起”，也能收起。点场景空白处会自动收起素材、场景抽屉，属性抽屉留着边看边改。'],
+ ['Pencil 和手指','Pencil 能做的','和手指一样：点选、拖素材、拖操纵器、拖滑杆、滚动面板。拖空白处在 3D 时转视角。长按、双击也一样。'],
+ ['Pencil 和手指','用过 Pencil 之后','画东西的工具（钢笔抠图、画骨架、立体钢笔、液化、马赛克、透明度分区、表面上的钢笔）只认 Pencil，手指只负责移动和缩放视图，像 Procreate。'],
+ ['Pencil 和手指','随手写（Scribble）','这个程序里关掉了：Pencil 在场景、画布、数字框、文字框上写不会变成文字。要打字，用手指点文字框，弹出键盘。'],
+ ['Pencil 和手指','数字框','左右拖：改数值。点一下：弹出键盘直接打数字，按键盘上的换行（return）确认。'],
+ ['素材库和衣橱','导入素材','素材抽屉最上面的“导入 PNG、Procreate 或 .glb”。可以一次选好几张。导入的图存在 App 里，关掉再开还在。'],
+ ['素材库和衣橱','放进场景','点一下缩略图就放进场景。从 Procreate 来的素材会照原画布上的位置放，几件衣服能直接对齐。'],
+ ['素材库和衣橱','分类和小分类','上面一排是大类（上衣、裙子……），下面一排是小类。“全部”看这一大类的所有件，“未分”是没进小类的。“素材库 ▾”里可以新建、改名、删除分类。'],
+ ['素材库和衣橱','待整理','新导入、没指定分类的素材先放在“待整理”。长按缩略图（或点角上的 ⋯）选“编辑信息”归类。'],
+ ['素材库和衣橱','编辑信息','长按缩略图或点 ⋯：改名字、颜色、分类、小分类，放进抽屉；删除这个颜色或整件。'],
+ ['素材库和衣橱','颜色版本','同一个名字、不同颜色的素材算一件衣服。选中场景里的这件，属性抽屉最上面有一排小圆点，点一下换颜色，位置和形态都不变。'],
+ ['素材库和衣橱','搭配','“搭配”分类里点“把场景存成搭配”，存下场景里所有从衣橱放进来的素材。以后点一下整套放进场景。'],
+ ['素材库和衣橱','抽屉','跨分类收藏一组素材，比如“夏天”“项目 A”。一件可以放进好几个抽屉，删抽屉不会删衣服。'],
+ ['素材库和衣橱','多选','点“多选”，再点几件，可以一次编辑信息（归类、放进抽屉）或删除，点“完成”结束。'],
+ ['素材库和衣橱','排列和搜索','“新、旧、随机”换排列顺序，随机再点一次重新打乱。搜索框可以搜名字、颜色、分类。'],
+ ['素材库和衣橱','zip 导入导出','“素材库 ▾”里：导入 zip（第一层文件夹是分类，第二层是小分类），导出整个素材库做备份或换设备。'],
+ ['Procreate 导入','怎么导入','在 Procreate 里分享原文件（.procreate）存到“文件”，再在这里点导入选它。每个图层是一件素材，从上到下是从前到后。导入时可以勾选要哪些图层、统一归到哪个分类，也可以导入后整套放进场景。'],
+ ['Procreate 导入','图层命名','图层名写成“小类_名字_颜色”，比如“T恤_条纹_蓝”，导入时自动分好。小类要是衣橱里已有的。也可以用图层组：组名写小类（或“大类_小类”），组里的图层都归进去。'],
+ ['Procreate 导入','方向不对','导入面板上可以点“上下颠倒、左右镜像、转 90°、前后顺序反了”，改一次会记住。'],
+ ['Procreate 导入','改了画再导入','同一个文件改过以后再导入，会更新原来的素材，不会多出一份。'],
+ ['摆放和调整','操纵器','选中素材后出现：箭头是移动，圆环是旋转。顶栏“缩放”换成缩放把手。“全局 / 自身”切换按场景方向还是素材自己的方向操纵。'],
+ ['摆放和调整','属性抽屉','位置 X Y Z、旋转、大小（宽、高，锁链图标是等比）、厚度、形状、不透明度、侧面颜色、调色、骨架都在这里。'],
+ ['摆放和调整','记住大小、位置','把素材缩放、摆好，长按选“记住这个大小”“记住这个位置”。以后从素材库放进来就是这样，同一件的所有颜色一起记。“忘掉记住的大小和位置”清掉。'],
+ ['摆放和调整','复制、镜像','下方“复制”复制一张。长按菜单的“镜像复制”：以场景中线为镜子，在另一侧做一张，适合左右对称的袖子、鞋子。'],
+ ['摆放和调整','锁定','长按选“锁定”：锁住的素材点不中、拖不动，不会误碰。长按它选“解锁”，或在空白处长按“全部解锁”。'],
+ ['摆放和调整','回到原位','属性抽屉里：“素材移到中心”“位置和旋转归零”“正对镜头”“水平翻转”。'],
+ ['视角和 2D','2D 模式','顶栏“2D”：正面平视，拖素材只在平面上移动，前后层次自动处理，像换装游戏。打开时默认是 2D。再点一次回到 3D，角度回到之前的样子。'],
+ ['视角和 2D','切换视角','顶栏“正面、背面、侧面、顶面”，或 3D 时右上角的小方块：点哪个面就从哪边看，小箭头转到相邻的面。“回中心”让视角回到场景中心。'],
+ ['视角和 2D','显示','“显示 ▾”里改背景颜色、地面网格的颜色和深浅（拉到最左就看不见）。'],
+ ['厚度、形状、材质','厚度','属性抽屉里拉“厚度”滑杆或拖数字框。“新素材的默认厚度”决定之后放进来的素材多厚。'],
+ ['厚度、形状、材质','形状','平板、球形、柱形、软垫、圆边。柱形按素材每处的宽度做成圆棍，最厚只到那里有多宽，所以细带子拉到一定厚度就不会再变厚。'],
+ ['厚度、形状、材质','调色','属性抽屉“调色”：曲线、亮度对比度、色相饱和度、渐变映射，可以叠几层。勾“暂时看原图”对比。'],
+ ['厚度、形状、材质','光照','属性抽屉最下面：主光、环境光的强弱和方向，“光跟随镜头”时转视角光也跟着转。'],
+ ['编辑表面','进入和退出','双击素材，或长按选“编辑表面”。下方“完成”退出。撤销、重做、复制（复制一份贴花）、删除（删掉选中的贴花）都用下方按钮。'],
+ ['编辑表面','贴花','打开素材抽屉点一个素材，就贴到表面上。拖：移动；拖角点：缩放；拖圆柄：旋转；“扭曲”打开后四个角能各自拖。超出轮廓的部分会被裁掉。'],
+ ['编辑表面','看得更清楚','两根手指捏合放大、拖动平移，“适合窗口”回到全图。'],
+ ['编辑表面','正面、背面','上面切换正面和背面分别编辑。“复制、粘贴、镜像粘贴”可以把贴花对称地贴一份。'],
+ ['编辑表面','平铺','选中贴花打开“平铺”，铺满整个表面，可以调密度、随机方向、随机翻面，做印花布料。'],
+ ['编辑表面','字体','字体可以选 iPad 自带的几种，也可以“导入字体文件”（.ttf .otf .woff，从“文件”里选），导入的字体会存进作品。'],
+ ['编辑表面','文字','点“文字”加一段文字，字体、字号、颜色、渐变、描边、阴影、竖排、弧形在文字面板里改。也可以在素材抽屉最下面“新建文字”，做成单独的一张素材。'],
+ ['编辑表面','马赛克','点“马赛克”，用 Pencil 刷。像素化或瓷砖两种，橡皮擦掉，可以调画笔大小、格子大小、柔边。'],
+ ['编辑表面','钢笔（画线和形状）','点“钢笔”，用 Pencil 点出路径，可以描边、填充，也可以沿路径排列素材（水钻、珍珠）或沿路径排字。'],
+ ['抠图和变形','钢笔抠图','选中素材，“编辑 ▾”里点“钢笔抠图”，会进 2D。用 Pencil 点：点一下是直角点，按住拖是曲线点；点第一个点闭合。“抠出新素材”保留原图，“剪下来”从原图上剪掉。抠的是你现在看到的样子，变形过的也可以。'],
+ ['抠图和变形','改点','闭合后可以拖点改形状；“只编辑”时不会加新点；“删点”或下方“删除”删掉选中的点。撤销撤回上一个点，重做放回来。勾“手柄分开调”时，拖手柄只改这一边的弯度。'],
+ ['抠图和变形','平面变形','选中素材，“编辑 ▾ → 平面变形”，拖控制点改轮廓，2×2、3×3、4×4 三档。“复位网格”拉回平整，“完成”画进图里。'],
+ ['抠图和变形','立体网格','“编辑 ▾ → 立体网格”：在 3D 里从各个方向捏素材的立体形态，整体、中等、细节三档点。“左右对称”时一边捏另一边跟着动。打开下方“多选”：点点加选，拖空白框选，选好的一起拖。'],
+ ['抠图和变形','液化','立体网格里切到“液化”：推、膨胀、收缩、拉出、压进、还原，用 Pencil 在素材上刷，可以调大小和力度。'],
+ ['抠图和变形','透明度分区','“编辑 ▾ → 透明度分区”：用矩形、椭圆、套索、线性渐变框出区域，各自设不透明度，边缘自然过渡。“选择”工具可以挪动、改大小。区域越后画越在上面。'],
+ ['骨架','画骨架','属性抽屉“画骨架”，在素材上一个个点关节，点“完成”。先点一下已有的关节再接着点，就能分叉（两条裤腿、两只袖子）。'],
+ ['骨架','摆姿势','拖关节：摆和折。“摆、折、扭”数字框可以细调（扭只能在这里调）。勾“带动后面每一节”时，拖一节后面的都跟着转。“硬折痕”在关节处折出一道折痕。“关节归零、全部归零”复原。'],
+ ['骨架','局部变形','长按关节选“局部变形”，拖点就是局部推动素材。拖过的点可以在属性抽屉的“变形范围”里调影响多大。'],
+ ['骨架','关节菜单','长按关节：转动骨头、局部变形、移动关节位置、从这里接着画、清除变形、删除这个点和后面的骨头。'],
+ ['骨架','存成素材','“存为带骨架的素材”：把骨架和姿势存成新的缩略图，下次直接用。'],
+ ['立体钢笔（串）','做项链、腰带','选好一张素材，“编辑 ▾ → 立体钢笔”，在 3D 里用 Pencil 点出一条线，素材沿着线排成一串。点“完成”结束。'],
+ ['立体钢笔（串）','调整','属性抽屉“串”：顺序（AB 交替、AAB）、大小、疏密、离表面、朝向、闭合成一圈、显示管子。拖点改线，拖到素材上会贴着它；长按点删掉；双击线加点。'],
+ ['场景和图层','场景抽屉','列出场景里所有素材，从前到后。点一行选中，再点一次取消；拖动排前后；眼睛是显示隐藏，锁是锁定；双击名字改名。'],
+ ['场景和图层','整理按钮','按前后排序、一键整理（整体居中落地）、压紧层次、组合、解组、合并选中。'],
+ ['场景和图层','多选','点下方“多选”（变黑是开着），再点场景里的素材或场景抽屉里的行，一张张加选或减选，选好可以一起拖、组合、合并。用完再点一下关掉。'],
+ ['文件和备份','保存','“文件 ▾ → 保存（存到文件）”：先整理好作品，起个名字，点“存到文件”，在弹出的面板里选“存储到文件”，再选放在哪里（iCloud 云盘也可以）。作品是 .collage 文件，素材、字体、视角都存在里面。'],
+ ['文件和备份','打开','“文件 ▾ → 打开”，在“文件”里选 .collage 作品。'],
+ ['文件和备份','自动备份','每隔一会儿、切到别的 App 时，自动在 App 里备份一份。“文件 ▾ → 恢复自动备份”找回。'],
+ ['文件和备份','清空','“文件 ▾ → 清空”清掉场景，清错了可以撤销。'],
+ ['录像和动画','延时录像','“录像 ▾”：场景有变化就存一帧，可以跟随你的视角或用固定机位，导出 30 秒或全长视频。'],
+ ['录像和动画','旋转动画','“录像 ▾ → 旋转动画”：镜头转一圈，或在几个记下的视角之间平滑过渡，导出 MP4。'],
+];
 (function(){
-  const rows=t=>t.split('｜').map(x=>'<span>'+x.trim()+'</span>').join('');
-  $('help').innerHTML='<b>立体场景</b>'+rows(HINT)+'<b>编辑表面</b>'+rows($('shint').textContent.replace('编辑表面：',''));
-  $('helpb').addEventListener('click',()=>{
-    const open=$('help').hidden;$('help').hidden=!open;$('helpb').setAttribute('aria-pressed',String(open));
-  });
+  const H=$('help');let cat='全部';
+  H.innerHTML='<div id="helph"><input id="helpq" type="search" placeholder="搜索操作说明" aria-label="搜索操作说明"><button class="b" id="helpx" type="button">关闭</button></div><div id="helpc"></div><div id="helpl"></div>';
+  function draw(){
+    const L=HELP,q=$('helpq').value.trim().toLowerCase(),cats=['全部',...new Set(L.map(r=>r[0]))];
+    if(!cats.includes(cat))cat='全部';
+    const C=$('helpc');C.innerHTML='';C.hidden=!!q;
+    cats.forEach(c=>C.appendChild(chip(c,c===cat,()=>{cat=c;draw();})));
+    const words=q.split(/\s+/).filter(Boolean);
+    const hit=L.filter(r=>q?words.every(w=>(r[1]+r[2]).toLowerCase().includes(w)):cat==='全部'||r[0]===cat);
+    const B=$('helpl');B.innerHTML='';let last='';
+    hit.forEach(r=>{
+      if(r[0]!==last&&(q||cat==='全部')){B.appendChild(el('b','',r[0]));last=r[0];}
+      const d=el('div','hr');d.appendChild(el('i','',r[1]));if(r[2]!==r[1])d.appendChild(el('span','',r[2]));B.appendChild(d);
+    });
+    if(!hit.length)B.appendChild(el('span','','没有找到。换个词试试，比如“厚度”“抠图”“颜色”。'));
+  }
+  $('helpq').addEventListener('input',draw);
+  const show=open=>{H.hidden=!open;$('helpb').setAttribute('aria-pressed',String(open));if(open)draw();};
+  $('helpb').addEventListener('click',()=>show(H.hidden));
+  $('helpx').addEventListener('click',()=>show(false));
 })();
 
 /* ---------- 延时录像 ----------
@@ -6248,9 +6139,9 @@ function rotUI(){
   const box=$('rotkeys');box.innerHTML='';
   ROT.keys.forEach((k,i)=>{   /* 每个视角一个小块：编号（点一下转过去、拖动换顺序）和 ✕（删掉） */
     const chip=document.createElement('span');chip.className='rk';chip.draggable=true;
-    const b=document.createElement('button');b.type='button';b.textContent=i+1;b.title='点一下：转到这个视角 ｜ 拖动：换顺序';
+    const b=document.createElement('button');b.type='button';b.textContent=i+1;
     b.addEventListener('click',()=>{rotStop();rotSet(rotKeyPose(k));});
-    const x=document.createElement('button');x.type='button';x.textContent='✕';x.title='删掉这个视角';
+    const x=document.createElement('button');x.type='button';x.textContent='✕';
     x.addEventListener('click',()=>{rotStop();ROT.keys.splice(i,1);markDirty();rotUI();});
     chip.addEventListener('contextmenu',e=>{e.preventDefault();rotStop();ROT.keys.splice(i,1);markDirty();rotUI();});
     chip.addEventListener('dragstart',e=>{e.dataTransfer.setData('text/plain',String(i));});
@@ -6365,7 +6256,7 @@ $('rotexp').addEventListener('click',rotExport);
    一个作品存成一个 .collage 文件，里面有：场景里每张素材的设置（位置、厚度、形状、骨架、贴花、锁定……）、
    用到的素材图片本身、视角、光照、延时录像的帧。图片是存进去的，所以素材文件夹以后改了、删了，作品照样能打开。
    文件结构：开头 8 个字节 COLLAGE1，接着 4 个字节是说明部分的长度，然后是说明（JSON），最后是图片和帧原样排在后面。 */
-let fileHandle=null,fileName='',dirty=false,savedAt='';
+let fileName='',dirty=false,savedAt='';
 function fileInfo(){
   $('fileinfo').textContent=(fileName||'未保存')+(dirty&&pieces.length?' · 有改动':savedAt?' · '+savedAt+' 已保存':'');
 }
@@ -6409,40 +6300,29 @@ async function buildFile(){
   new DataView(len.buffer).setUint32(0,hb.length,true);
   return new Blob([new TextEncoder().encode('COLLAGE1'),len,hb,...blobs],{type:'application/octet-stream'});
 }
-async function saveWork(as){
+async function saveWork(){   /* iPad：先整理成一个 .collage 文件，再点“存到文件”用系统的分享面板存（可以选 iCloud 云盘里的位置）；分享不了就下载到“文件”App 的“下载” */
   if(drawing){fileInfo();return;}
-  try{
-    if(as||!fileHandle){
-      if(!window.showSaveFilePicker){   /* 不能选保存位置时，直接下载 */
-        const a=document.createElement('a');a.href=URL.createObjectURL(await buildFile());a.download=(fileName||'立体拼贴')+'.collage';
-        document.body.appendChild(a);a.click();a.remove();dirty=false;savedAt=new Date().toTimeString().slice(0,5);fileInfo();return;
-      }
-      try{
-        fileHandle=await window.showSaveFilePicker({suggestedName:(fileName||'立体拼贴')+'.collage',
-          types:[{description:'立体拼贴作品',accept:{'application/octet-stream':['.collage']}}]});
-      }catch(err){return;}   /* 取消了 */
-      fileName=fileHandle.name.replace(/\.collage$/i,'');
+  $('fileinfo').textContent='正在整理作品…';
+  let blob;
+  try{blob=await buildFile();}
+  catch(err){console.error('保存失败',err);$('fileinfo').textContent='保存失败：'+(err.matName?'素材“'+err.matName+'”的图读不到':(err.message||err.name||''));return;}
+  fileInfo();
+  let inp;
+  sheetOpen('保存作品',B=>{
+    B.append(el('p','','起个名字，点“存到文件”，在弹出的面板里选“存储到文件”，再选放在哪里。'));
+    const L=el('label','f');L.append(el('span','','名字'));inp=document.createElement('input');inp.value=fileName||'立体拼贴';L.append(inp);B.append(L);
+  },'存到文件',async()=>{
+    const name=(inp.value||'').trim().replace(/\.collage$/i,'')||'立体拼贴';
+    const f=new File([blob],name+'.collage',{type:'application/octet-stream'});
+    const ok=()=>{fileName=name;dirty=false;savedAt=new Date().toTimeString().slice(0,5);fileInfo();};
+    if(navigator.canShare&&navigator.canShare({files:[f]})){
+      try{await navigator.share({files:[f]});ok();return true;}
+      catch(err){if(err.name==='AbortError')return false;}   /* 在分享面板里取消了：留着这个框，可以再点 */
     }
-    /* 先拿到写入权限、打开文件，再去整理作品：整理大作品要好几秒，等整理完浏览器就不让弹“允许修改”了，以前多半是这样失败的 */
-    $('fileinfo').textContent='正在保存…';
-    if(fileHandle.queryPermission&&await fileHandle.queryPermission({mode:'readwrite'})!=='granted'&&
-       await fileHandle.requestPermission({mode:'readwrite'})!=='granted')throw Object.assign(new Error('没有得到修改这个文件的允许'),{name:'NotAllowedError'});
-    const w=await fileHandle.createWritable();
-    let blob;
-    try{blob=await buildFile();await w.write(blob);await w.close();}
-    catch(err){try{await w.abort();}catch(e2){}err.blob=blob;throw err;}
-    dirty=false;savedAt=new Date().toTimeString().slice(0,5);fileInfo();
-  }catch(err){
-    console.error('保存失败',err);
-    const why=err.name==='NotAllowedError'||err.name==='SecurityError'?'浏览器没有允许修改这个文件':
-      err.name==='QuotaExceededError'?'磁盘空间不够':err.name==='NoModificationAllowedError'||err.name==='InvalidStateError'?'文件被别的程序占用，或者位置不能写入':
-      err.matName?'素材“'+err.matName+'”的图读不到':(err.name||'')+' '+(err.message||'');
-    /* 作品不能丢：改成下载一份到“下载”文件夹 */
-    let dl=false;
-    try{const b=err.blob||await buildFile();const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=(fileName||'立体拼贴')+'.collage';
-      document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000);dl=true;}catch(e3){}
-    $('fileinfo').textContent='保存失败：'+why+(dl?'。已另外下载了一份到“下载”文件夹':'。请用“另存为”换个位置再试');
-  }
+    const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;   /* 分享不了：下载一份 */
+    document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000);
+    ok();$('fileinfo').textContent+='（在“文件”App 的“下载”里）';return true;
+  });
 }
 async function memBlob(f){return new Blob([await f.arrayBuffer()],{type:f.type});}   /* 硬盘上的文件复制一份到内存：原文件之后被改、被覆盖都不影响 */
 async function readWork(file){
@@ -6481,37 +6361,25 @@ async function readWork(file){
 async function openWork(){
   if(drawing||surf)return;
   try{
-    let h=null,file;
-    if(window.showOpenFilePicker){
-      try{[h]=await window.showOpenFilePicker({types:[{description:'立体拼贴作品',accept:{'application/octet-stream':['.collage']}}]});}catch(err){return;}
-      file=await h.getFile();
-    }else{
-      file=await new Promise(r=>{   /* 输入框放进页面里再点：iPad 的 Safari 对不在页面里的输入框有时不报“选好了” */
-        const i=document.createElement('input');i.type='file';i.hidden=true;if(!IPAD)i.accept='.collage';   /* iPad 认不得 .collage，限制了就选不中 */
-        i.addEventListener('change',()=>{r(i.files[0]);i.remove();});document.body.appendChild(i);i.click();
-      });
-      if(!file)return;
-    }
+    const file=await new Promise(r=>{   /* 输入框放进页面里再点：iPad 的 Safari 对不在页面里的输入框有时不报“选好了”。不限类型：iPad 认不得 .collage，限制了就选不中 */
+      const i=document.createElement('input');i.type='file';i.hidden=true;
+      i.addEventListener('change',()=>{r(i.files[0]);i.remove();});document.body.appendChild(i);i.click();
+    });
+    if(!file)return;
     await readWork(file);
-    fileHandle=h;fileName=file.name.replace(/\.collage$/i,'');dirty=false;savedAt='';fileInfo();
+    fileName=file.name.replace(/\.collage$/i,'');dirty=false;savedAt='';fileInfo();
   }catch(err){$('fileinfo').textContent='打开失败：'+(err.message||'文件可能已损坏');}
 }
-$('fsave').addEventListener('click',()=>saveWork(false));
-$('fsaveas').addEventListener('click',()=>saveWork(true));
+$('fsave').addEventListener('click',saveWork);
 $('fopen').addEventListener('click',openWork);
 
-/* ---------- iPad、触屏 ----------
-   iPad（或其他触屏）上自动换成触屏布局：两侧面板变成抽屉，按钮放大，屏幕下方一排常用按钮（代替快捷键）。“显示 ▾”里可以手动开关。
+/* ---------- iPad ----------
+   两侧面板是抽屉，按钮放大，屏幕下方一排常用按钮。
    手势：一根手指拖素材；拖空白处是转视角（2D 时是平移）；两根手指捏合缩放、拖动平移。
    用过 Apple Pencil 之后，画东西的工具（钢笔、画骨架、马赛克、透明度分区、立体钢笔、液化）只认 Pencil，手指只负责移动视图，像 Procreate。
-   长按 = 右键菜单，双击照常。 */
-const IPAD=/iPad/.test(navigator.userAgent)||(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1);
-let touchUI=false,pencilSeen=false,lastPT='mouse';
+   长按 = 菜单（发出 contextmenu），双击照常。 */
+let pencilSeen=false;
 const fingerNav=e=>e.pointerType==='touch'&&pencilSeen;
-function setTouchUI(on){
-  touchUI=on;document.body.classList.toggle('touch',on);$('touchb').setAttribute('aria-pressed',String(on));
-  if(!on)drawer(null);renderLib();
-}
 function drawer(name){   /* 打开一个抽屉（再点一次收起） */
   const cur=document.body.dataset.drawer||'';
   document.body.dataset.drawer=name&&name!==cur?name:'';
@@ -6521,7 +6389,7 @@ $('drw').addEventListener('click',e=>{const b=e.target.closest('button');if(b)dr
 /* 抽屉往外一划就收起：左边的往左划，右边的往右划；也可以点抽屉顶上的“收起” */
 ['lib','lay','prop'].forEach(id=>{
   const P=$(id);let sw=null;
-  P.addEventListener('pointerdown',e=>{sw=touchUI&&e.pointerType!=='mouse'&&!e.target.closest('input,select,textarea,[contenteditable],canvas')?{x:e.clientX,y:e.clientY,id:e.pointerId}:null;},true);   /* 拖滑杆、在框里打字不算 */
+  P.addEventListener('pointerdown',e=>{sw=!e.target.closest('input,select,textarea,[contenteditable],canvas')?{x:e.clientX,y:e.clientY,id:e.pointerId}:null;},true);   /* 拖滑杆、在框里打字不算 */
   P.addEventListener('pointermove',e=>{
     if(!sw||e.pointerId!==sw.id)return;
     const dx=e.clientX-sw.x,dy=e.clientY-sw.y;
@@ -6532,23 +6400,16 @@ $('drw').addEventListener('click',e=>{const b=e.target.closest('button');if(b)dr
   const h=el('button','b drwx','收起');h.type='button';h.addEventListener('click',()=>drawer(null));P.prepend(h);
 });
 /* 点场景空白处：收起素材、场景抽屉（属性抽屉留着，边看边改） */
-cv.addEventListener('pointerdown',()=>{const d=document.body.dataset.drawer;if(touchUI&&(d==='lib'||d==='lay'))drawer(null);},true);
-$('touchb').addEventListener('click',()=>{setTouchUI(!touchUI);try{localStorage.setItem('collage-touch',touchUI?'1':'0');}catch(err){}});
-{let v=null;try{v=localStorage.getItem('collage-touch');}catch(err){}setTouchUI(v==null?(IPAD||matchMedia('(pointer:coarse)').matches):v==='1');}
-window.addEventListener('pointerdown',e=>{lastPT=e.pointerType;if(e.pointerType==='pen')pencilSeen=true;},true);
+cv.addEventListener('pointerdown',()=>{const d=document.body.dataset.drawer;if(d==='lib'||d==='lay')drawer(null);},true);
+window.addEventListener('pointerdown',e=>{if(e.pointerType==='pen')pencilSeen=true;},true);
 document.addEventListener('gesturestart',e=>e.preventDefault());   /* Safari：别把整个页面捏合放大 */
-/* 下方的常用按钮：发出和键盘一样的按键，走原来的快捷键逻辑 */
-$('tbar').addEventListener('click',e=>{
-  const b=e.target.closest('button');if(!b)return;
-  const[k,m]=b.dataset.k.split('+').reverse(),mod=!!m;
-  if(k==='Enter'&&!(surf||pen||amE||drawing||s3||s3add||latEdit||mwEdit)){select(null);hideMenu();drawer(null);return;}   /* 没有在做什么的时候，“完成”就是放下选中的素材、收起抽屉 */
-  window.dispatchEvent(new KeyboardEvent('keydown',{key:k,ctrlKey:mod,metaKey:false,shiftKey:false,bubbles:true,cancelable:true}));
-});
-/* 长按 → 右键菜单；双击：iPad 自己发的不可靠，自己判断 */
+document.querySelectorAll('.pensplit').forEach(c=>c.addEventListener('change',()=>{penSplit=c.checked;document.querySelectorAll('.pensplit').forEach(o=>{o.checked=penSplit;});}));   /* 两个钢笔栏的勾选同步 */
+$('tbar').addEventListener('click',e=>{const b=e.target.closest('button[data-c]');if(b){cmd(b.dataset.c);updatePanel();}});
+/* 长按 → 菜单；双击：iPad 自己发的不可靠，自己判断 */
 let lpress=null,lastTap=null;
 window.addEventListener('pointerdown',e=>{
   if(lpress){clearTimeout(lpress.t);lpress=null;return;}   /* 第二根手指：不是长按 */
-  if(!touchUI||e.pointerType==='mouse'||e.target.closest('input,textarea,select,#tbar'))return;
+  if(e.target.closest('input,textarea,select,#tbar'))return;
   const L={x:e.clientX,y:e.clientY,id:e.pointerId,target:e.target};
   L.t=setTimeout(()=>{if(lpress!==L)return;lpress=null;L.target.dispatchEvent(new MouseEvent('contextmenu',{bubbles:true,cancelable:true,clientX:L.x,clientY:L.y,button:2}));},550);
   lpress=L;
@@ -6558,14 +6419,13 @@ const lpEnd=e=>{if(lpress&&e.pointerId===lpress.id){clearTimeout(lpress.t);lpres
 window.addEventListener('pointercancel',lpEnd,true);
 window.addEventListener('pointerup',e=>{
   lpEnd(e);
-  if(!touchUI||e.pointerType==='mouse')return;
   const now=performance.now();
   if(lastTap&&now-lastTap.t<330&&Math.hypot(e.clientX-lastTap.x,e.clientY-lastTap.y)<24&&lastTap.target===e.target){
     lastTap=null;const t=e.target,x=e.clientX,y=e.clientY;
     setTimeout(()=>t.dispatchEvent(new MouseEvent('dblclick',{bubbles:true,cancelable:true,clientX:x,clientY:y,button:0})),0);
   }else lastTap={t:now,x:e.clientX,y:e.clientY,target:e.target};
 },true);
-window.addEventListener('dblclick',e=>{if(touchUI&&e.isTrusted&&lastPT!=='mouse')e.stopImmediatePropagation();},true);   /* 只留上面自己发的那一次 */
+window.addEventListener('dblclick',e=>{if(e.isTrusted)e.stopImmediatePropagation();},true);   /* 只留上面自己发的那一次 */
 /* Apple Pencil 在 Safari 里同时发 touch 事件，轨道控制器会把它当手指转视角：拦下来，Pencil 只走 pointer 事件 */
 window.addEventListener('touchstart',e=>{
   if(e.target===cv&&[...e.changedTouches].some(t=>t.touchType==='stylus'))e.stopPropagation();
@@ -6620,16 +6480,19 @@ function pinchOn(el,o){
   };
   el.addEventListener('pointerup',up,true);el.addEventListener('pointercancel',up,true);
 }
-const wheelZoom=(el,x,y,k)=>el.dispatchEvent(new WheelEvent('wheel',{clientX:x,clientY:y,deltaY:-Math.log(k)/0.002,ctrlKey:true,bubbles:true,cancelable:true}));
+function amZoom(x,y,k){   /* 透明度分区的视图放大缩小，两指中间那一点不动 */
+  const r=amv.getBoundingClientRect(),sx=x-r.left,sy=y-r.top,vz=Math.max(0.3,Math.min(40,amE.vz*k)),f=vz/amE.vz;
+  amE.px=sx-(sx-amE.cx)*f-(amv.clientWidth-240)/2;amE.py=sy-(sy-amE.cy)*f-(amv.clientHeight/2+20);amE.vz=vz;amDraw();
+}
 pinchOn(sv,{
-  cancel(){if(!surf)return;if(surf.drag&&surf.drag.snapped)surfUndo();surf.drag=null;surf.pan=null;if(surf.mzd){mzUp();surfUndo();}if(pen&&pen.drag)pen.drag=null;surfDraw();},
-  zoom:(x,y,k)=>surf&&wheelZoom(sv,x,y,k),
+  cancel(){if(!surf)return;if(surf.drag&&surf.drag.snapped)surfUndo(true);surf.drag=null;surf.pan=null;if(surf.mzd){mzUp();surfUndo(true);}if(pen&&pen.drag)pen.drag=null;surfDraw();},
+  zoom:(x,y,k)=>surf&&surfZoom({clientX:x,clientY:y},k),
   pan(dx,dy){if(!surf)return;surf.px+=dx;surf.py+=dy;surfDraw();},
   navOnly:e=>!!surf&&(!!surf.pen||!!surf.mz)&&fingerNav(e)
 });
 pinchOn(amv,{
   cancel(){if(amE&&amE.drag){if(amE.drag.make||amE.drag.lasso)undo();amE.drag=null;amDraw();}},
-  zoom:(x,y,k)=>amE&&wheelZoom(amv,x,y,k),
+  zoom:(x,y,k)=>amE&&amZoom(x,y,k),
   pan(dx,dy){if(!amE)return;amE.px+=dx;amE.py+=dy;amDraw();},
   navOnly:e=>!!amE&&amE.tool!=='sel'&&fingerNav(e)
 });
@@ -6657,7 +6520,7 @@ $('fbk').addEventListener('click',async()=>{
   try{
     const r=await idb('readonly',st=>st.get('backup'));if(!r)return;
     if(dirty&&pieces.length&&!confirm('现在的改动还没保存，换成自动备份吗？'))return;
-    await readWork(r.blob);fileHandle=null;fileName=r.name||'';dirty=true;savedAt='';fileInfo();
+    await readWork(r.blob);fileName=r.name||'';dirty=true;savedAt='';fileInfo();
   }catch(err){$('fileinfo').textContent='自动备份读不出来';}
 });
 bkUI();
