@@ -524,7 +524,7 @@ body.touch #help{width:420px;font-size:13px;max-height:calc(100% - 96px)}   /* �
     <label class="f" style="width:96px"><span>盒子深</span><input id="latd" type="number" step="1" min="1"></label>
     <button class="b" type="button" id="latselall">选中这一组</button>
     <span id="latsym"></span>
-    <button class="b" type="button" id="latdone">完成</button>
+    <button class="b" type="button" id="latfit">按现在的形状重新套</button>
     <button class="b" type="button" id="latreset">复位</button>
     <button class="b" type="button" id="latdone">完成</button>
   </div>
@@ -1248,16 +1248,20 @@ document.querySelectorAll('#bar details.dd').forEach(d=>{
 });
 function editDD(){$('penb').closest('details').classList.toggle('on',!!(pen||mwEdit||latEdit));}   /* 正在钢笔、平面变形、立体网格时，“编辑”亮着 */
 $('latb').addEventListener('click',()=>{if(latEdit)finishLat();else setLat(true);});
-$('latdone').addEventListener('click',finishLat);
 $('latmode').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;latMode=b.dataset.v;latSel=new Set();latUI();latViz();if(latMode!=='liq')$('liqcur').hidden=true;});
 $('liqtool').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;liqTool=b.dataset.v;press('liqtool',liqTool);});
 $('latselall').addEventListener('click',()=>{if(!latEdit||!sel)return;const N=latRes**3;latSel=new Set();for(let h=0;h<N;h++)if(inLayer(h))latSel.add(h);latViz();});
 $('latres').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;latRes=+b.dataset.v;latSel=new Set();latLayer=latRes>2?0:'all';   /* 3×3×3、4×4×4 分组调：从第 1 组（最近）开始，一次只出现一组点 */latUI();latViz();});
+$('latfit').addEventListener('click',()=>{   /* 素材换了姿势、厚度以后：重新套网格（会清掉网格变形） */
+  if(!latEdit||!sel)return;const L=sel.userData.lat;
+  if(!latPristine(L)&&!confirm('重新套网格会清掉现在立体网格的变形，继续吗？'))return;
+  snap();L.p=L.p.map(()=>[0,0,0]);L.q=null;latFit(sel);latViz();latUI();
+});
 $('latreset').addEventListener('click',()=>{if(!latEdit||!sel)return;snap();sel.userData.lat.p=sel.userData.lat.p.map(()=>[0,0,0]);sel.userData.lat.q=null;applyT(sel);latViz();});
 $('latlay').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;latLayer=b.dataset.v==='all'?'all':+b.dataset.v;latUI();latViz();});
 $('latd').addEventListener('input',()=>{
   if(!latEdit||!sel)return;const v=parseFloat($('latd').value);if(!(v>0))return;
-  sel.userData.lat.d=v;applyT(sel);latViz();
+  const L=sel.userData.lat;L.d=v;if(L.b){const c=L.b[4]+L.b[5]/2;L.b[4]=c-v/2;L.b[5]=v;}applyT(sel);latViz();   /* 盒子深：中间不动，前后一起变 */
 });
 $('latd').addEventListener('change',()=>snap());
 $('mwb').addEventListener('click',()=>{if(mwEdit)finishMW();else setMW(true);});
@@ -3038,13 +3042,14 @@ function deform(g){
     for(let v=0,c=0;c<arr.length;v++,c+=3){
       _v.set(rest[c],rest[c+1],rest[c+2]);
       if(MW)mwAdd(MW,mm,_v);
-      if(LT)latAdd(LT,mm,_v,LP);   /* 立体网格 */
-      if(!k){arr[c]=_v.x;arr[c+1]=_v.y;arr[c+2]=_v.z;continue;}
-      warpAdd(W,_v,k,w.b1[v]);
-      if(!still){
-        const bx=_v.x,by=_v.y,bz=_v.z;posFor(k,J,on,_v,w.b1[v],w.s1[v]);
-        if(w.w2[v]>0){_v2.set(bx,by,bz);posFor(k,J,on,_v2,w.b2[v],w.s2[v]);_v.lerp(_v2,w.w2[v]);}
+      if(k){
+        warpAdd(W,_v,k,w.b1[v]);
+        if(!still){
+          const bx=_v.x,by=_v.y,bz=_v.z;posFor(k,J,on,_v,w.b1[v],w.s1[v]);
+          if(w.w2[v]>0){_v2.set(bx,by,bz);posFor(k,J,on,_v2,w.b2[v],w.s2[v]);_v.lerp(_v2,w.w2[v]);}
+        }
       }
+      if(LT)latAdd(LT,mm,_v,LP);   /* 立体网格最后做：按素材现在的样子（摆好姿势以后）在空间里变形 */
       arr[c]=_v.x;arr[c+1]=_v.y;arr[c+2]=_v.z;
     }
   });
@@ -3161,11 +3166,13 @@ let latEdit=false,latDrag=null,latOrig=null,latLayer='all',latRes=2,latKey='',la
 /* latRes：2 整体（8 个点）、3 中等（27 个点）、4 细节（64 个点）。数据始终是 64 个点：
    整体和中等的每个控制点（下面叫“把手” h）带着 64 个点按离它的远近一起动；细节的把手就是那 64 个点本身。
    把手编号 h=(ic*L+ib)*L+ia，L 是每边几个点。latSel：选中的把手（一组一起拖）。 */
+/* 立体网格的盒子：lat.b=[x0,宽,y0,高,z0,深]，按套网格时素材的实际形状（含骨头姿势、厚度、起伏）算出来；没有 b 的旧作品用素材原图大小和 lat.d */
+const LB=(L,m)=>L.b||[-m.w/2,m.w,-m.h/2,m.h,-L.d/2,L.d];
 function hIdx(h,L){L=L||latRes;return[h%L,Math.floor(h/L)%L,Math.floor(h/(L*L))];}
 function hLocal(g,h){   /* 把手现在的位置（素材自己的坐标） */
-  const m=mats[g.userData.mat],LT=g.userData.lat,L=latRes,[a,b,c]=hIdx(h).map(x=>x/(L-1));
-  if(L===4){const o=LT.p[h];return new V3((a-0.5)*m.w+o[0],(b-0.5)*m.h+o[1],(c-0.5)*LT.d+o[2]);}
-  return new V3((a-0.5)*m.w+latSample(LT.p,a,b,c,0),(b-0.5)*m.h+latSample(LT.p,a,b,c,1),(c-0.5)*LT.d+latSample(LT.p,a,b,c,2));
+  const m=mats[g.userData.mat],LT=g.userData.lat,L=latRes,[a,b,c]=hIdx(h).map(x=>x/(L-1)),B=LB(LT,m);
+  if(L===4){const o=LT.p[h];return new V3(B[0]+a*B[1]+o[0],B[2]+b*B[3]+o[1],B[4]+c*B[5]+o[2]);}
+  return new V3(B[0]+a*B[1]+latSample(LT.p,a,b,c,0),B[2]+b*B[3]+latSample(LT.p,a,b,c,1),B[4]+c*B[5]+latSample(LT.p,a,b,c,2));
 }
 function hWts(h){   /* 拖把手 h 时，64 个点各跟着动多少；再整体放大，让把手所在的地方正好跟着鼠标走 */
   const L=latRes,st=1/(L-1),q=hIdx(h).map(x=>x*st),w=new Float32Array(64);
@@ -3225,7 +3232,7 @@ function latPads(L){   /* 每次变形算一次：控制点和液化两张格子
 }
 const _lo=new Float32Array(3);
 function latAdd(L,m,v,pads){
-  const u=v.x/m.w+0.5,q=v.y/m.h+0.5,w=v.z/L.d+0.5;
+  const B=LB(L,m),u=(v.x-B[0])/B[1],q=(v.y-B[2])/B[3],w=(v.z-B[4])/B[5];
   _lo[0]=_lo[1]=_lo[2]=0;fieldAdd(pads.p,4,u,q,w,_lo);if(pads.q)fieldAdd(pads.q,LG,u,q,w,_lo);   /* 液化 */
   v.x+=_lo[0];v.y+=_lo[1];v.z+=_lo[2];
 }
@@ -3250,7 +3257,8 @@ function gridSample(Q,G,u,v,w,axis){   /* 和 latSample 一样的平滑插值，
 let latMode='pt',liqTool='push',liq=null;   /* liq：正在画的这一笔 */
 function liqLocalPos(g,n){   /* 液化格点 n 现在的位置：原位 + 控制点的变形 + 液化 */
   const m=mats[g.userData.mat],L=g.userData.lat,a=(n%LG)/(LG-1),b=(Math.floor(n/LG)%LG)/(LG-1),c=Math.floor(n/(LG*LG))/(LG-1);
-  return[(a-0.5)*m.w+latSample(L.p,a,b,c,0)+L.q[n*3],(b-0.5)*m.h+latSample(L.p,a,b,c,1)+L.q[n*3+1],(c-0.5)*L.d+latSample(L.p,a,b,c,2)+L.q[n*3+2]];
+  const B=LB(L,m);
+  return[B[0]+a*B[1]+latSample(L.p,a,b,c,0)+L.q[n*3],B[2]+b*B[3]+latSample(L.p,a,b,c,1)+L.q[n*3+1],B[4]+c*B[5]+latSample(L.p,a,b,c,2)+L.q[n*3+2]];
 }
 function liqStart(e){   /* 在素材上按下：开始一笔；点在空白就让视角旋转 */
   const g=sel;if(!g||!g.userData.lat)return false;
@@ -3381,20 +3389,32 @@ async function setLat(on){
     latOrig=g.userData.lat?JSON.parse(JSON.stringify(g.userData.lat)):null;
     if(!g.userData.lat){
       const t=g.userData.t||2,dz=g.userData.shape==='flat'?t:Math.max(t,2);
-      g.userData.lat={d:Math.round(Math.max(dz,2)*1.1*10)/10,p:Array.from({length:64},()=>[0,0,0])};applyT(g);
+      g.userData.lat={d:Math.round(Math.max(dz,2)*1.1*10)/10,p:Array.from({length:64},()=>[0,0,0])};
     }
+    if(latPristine(g.userData.lat))latFit(g);   /* 还没调过：按素材现在的形状重新套盒子 */
+    else applyT(g);
     gizDetach();isolate(g,true);
   }else{
     latEdit=false;isolate(null);if(sel)gizAttach(sel);
   }
   latUI();latViz();if(!latEdit)$('liqcur').hidden=true;
 }
+const latPristine=L=>L.p.every(o=>!o[0]&&!o[1]&&!o[2])&&!(L.q&&L.q.some(v=>v));
+function latFit(g){   /* 把盒子套在素材现在的形状外面（含骨头姿势、厚度、起伏），四周留一点边 */
+  const L=g.userData.lat;g.userData.lat=null;applyT(g);
+  const bb=new THREE.Box3();for(let i=0;i<3;i++){const ge=g.children[i]&&g.children[i].geometry;if(ge&&ge.attributes&&ge.attributes.position){ge.computeBoundingBox();bb.union(ge.boundingBox);}}   /* 正面、背面、侧面三块现在的形状 */
+  if(bb.isEmpty()){const m=mats[g.userData.mat];bb.set(new V3(-m.w/2,-m.h/2,-L.d/2),new V3(m.w/2,m.h/2,L.d/2));}
+  const sz=bb.getSize(new V3()),pad=Math.max(sz.x,sz.y)*0.04,R=v=>Math.round(v*100)/100;
+  const dz=Math.max(sz.z+2*pad,2),cz=(bb.min.z+bb.max.z)/2;
+  L.b=[R(bb.min.x-pad),R(sz.x+2*pad),R(bb.min.y-pad),R(sz.y+2*pad),R(cz-dz/2),R(dz)];L.d=L.b[5];
+  g.userData.lat=L;applyT(g);
+}
 function latUI(){
   $('latb').setAttribute('aria-pressed',String(latEdit));
   $('latb').textContent=latEdit?'完成立体网格':'立体网格';
   $('latbar').hidden=!latEdit;if(latEdit)$('latsym').appendChild($('mwsymL'));editDD();
   if(latEdit&&sel&&sel.userData.lat){
-    if(document.activeElement!==$('latd'))$('latd').value=sel.userData.lat.d;
+    if(document.activeElement!==$('latd'))$('latd').value=Math.round((sel.userData.lat.b?sel.userData.lat.b[5]:sel.userData.lat.d)*10)/10;
     const[ax]=latAxis(),nm={k:'前后',i:'左右',j:'上下'}[ax],last=String(latRes-1);
     $('latres').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.v===latRes)));
     
@@ -3494,7 +3514,7 @@ async function setPen(on){
     let g=sel;
     if(mwEdit||g.userData.mw)g=await finishMW(g);   /* 先把变形定下来，抠的才是看到的样子 */
     if(!g)return;
-    to2DFacing(g);   /* 转到正对这张素材的方向 */
+    /* 不转视角：从现在看的角度抠，看到什么样就抠什么样（变过形、转过角度都按屏幕上的样子） */
     pen={g,pts:[],closed:false,drag:null,sel:-1,edit:false,tool:penTool};gizDetach();isolate(g,true);updateBoneViz(g);   /* 其余素材半透明当参考 */
   }else{
     const g=pen&&pen.g;pen=null;
@@ -5212,12 +5232,21 @@ function surfDraw(){   /* 位置、缩放马上算好（点选要用）；真正
   const S=surf;if(!S)return;
   const W=sv.clientWidth,H=sv.clientHeight,m=mats[S.g.userData.mat];
   S.fit=Math.max(0.05,Math.min((W-120)/m.w,(H-200)/m.h));S.z=S.fit*S.vz;S.cx=W/2+S.px;S.cy=H/2+26+S.py;
+  surfPaint.full=true;
   if(!surfRaf)surfRaf=requestAnimationFrame(()=>{surfRaf=0;if(surf)surfPaint();});
 }
+function surfLite(){if(!surfRaf)surfRaf=requestAnimationFrame(()=>{surfRaf=0;if(surf)surfPaint();});}   /* 只有笔尖的圈、正在画的那一笔变了：下一帧用存好的画面再盖上它们，不重画整个表面 */
 function surfPaint(){
   const S=surf,W=sv.clientWidth,H=sv.clientHeight,dpr=Math.min(window.devicePixelRatio||1,2);
-  if(sv.width!==Math.round(W*dpr)||sv.height!==Math.round(H*dpr)){sv.width=Math.round(W*dpr);sv.height=Math.round(H*dpr);}
-  const x=sv.getContext('2d');x.setTransform(dpr,0,0,dpr,0,0);x.clearRect(0,0,W,H);
+  if(sv.width!==Math.round(W*dpr)||sv.height!==Math.round(H*dpr)){sv.width=Math.round(W*dpr);sv.height=Math.round(H*dpr);surfPaint.full=true;}
+  const x=sv.getContext('2d');
+  const sn=surfPaint.snap;
+  if(!surfPaint.full&&sn&&sn.width===sv.width&&sn.height===sv.height&&(S.pc||S.er)){   /* 快：铺上存好的画面，再画这一笔和笔尖的圈 */
+    x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,sv.width,sv.height);x.drawImage(sn,0,0);x.setTransform(dpr,0,0,dpr,0,0);
+    liveDraw(x,S,W,H,dpr);pcCursor(x,S);return;
+  }
+  surfPaint.full=false;
+  x.setTransform(dpr,0,0,dpr,0,0);x.clearRect(0,0,W,H);
   const m=mats[S.g.userData.mat];
   x.save();x.translate(S.cx,S.cy);x.scale(S.z,S.z);x.globalAlpha=0.22;drawDecals(x,surfList(),true);x.restore();   /* 被裁掉的部分淡淡显示 */
   if(!surfPaint.c||!S.live){   /* 正在画一笔时用画这笔之前的样子，这一笔另外直接画在屏幕上 */
@@ -5227,7 +5256,6 @@ function surfPaint(){
   const bc=surfPaint.c;   /* 编辑时底图按不透明显示，方便看清 */
   x.save();x.translate(S.cx,S.cy);x.scale(S.face==='back'?-1:1,1);
   x.drawImage(bc,-m.w*S.z/2,-m.h*S.z/2,m.w*S.z,m.h*S.z);x.restore();
-  liveDraw(x,S,W,H,dpr);
   const h=surfHandles();
   if(h){
     x.strokeStyle='#1e1e1e';x.lineWidth=1.2;x.fillStyle='#fff';
@@ -5244,10 +5272,11 @@ function surfPaint(){
     x.beginPath();x.arc(S.mzp[0],S.mzp[1],Math.max(1,mzStyle.bs*spenUnit()/2*S.z),0,Math.PI*2);
     x.strokeStyle='#1e1e1e';x.lineWidth=1;x.setLineDash(S.mz.tool==='erase'?[4,3]:[]);x.stroke();x.setLineDash([]);
   }
-  if((S.pc||S.er)&&S.pcp){   /* 铅笔、橡皮的圈 */
-    const er=S.er||pcStyle.tool==='erase',w=S.er?erStyle.w:pcStyle.tool==='erase'?pcStyle.pew:pcStyle.w;
-    x.beginPath();x.arc(S.pcp[0],S.pcp[1],Math.max(1,w*spenUnit()/2*S.z),0,Math.PI*2);
-    x.strokeStyle='#1e1e1e';x.lineWidth=1;x.setLineDash(er?[4,3]:[]);x.stroke();x.setLineDash([]);
+  if(S.pc||S.er){   /* 铅笔、橡皮：把这时的画面存起来，之后笔动时只铺它再盖上笔迹，快 */
+    if(!surfPaint.snap||surfPaint.snap.width!==sv.width||surfPaint.snap.height!==sv.height)surfPaint.snap=mkCv(sv.width,sv.height);
+    const q=surfPaint.snap.getContext('2d');q.clearRect(0,0,sv.width,sv.height);q.drawImage(sv,0,0);
+    if(S.live)S.live.n=0;   /* 画面重做过：这一笔从头再画一次 */
+    liveDraw(x,S,W,H,dpr);pcCursor(x,S);
   }
   spenUI();mzUI();pcUI();erUI();txUI();
   $('stile').setAttribute('aria-pressed',String(S.sel>=0&&!!surfList()[S.sel].tile));
@@ -5439,8 +5468,10 @@ function pcStroke(x,s){   /* 在已经变换好（这一面的坐标，y 向上�
   const P=s.p,f=pr=>s.pz?0.2+0.8*(pr==null?0.5:pr):1;
   x.lineCap=x.lineJoin='round';
   if(P.length===1){x.beginPath();x.arc(P[0][0],-P[0][1],s.w*f(P[0][2]),0,Math.PI*2);x.fill();return;}
-  if(!s.pz){x.lineWidth=2*s.w;x.beginPath();P.forEach(([a,b],i)=>i?x.lineTo(a,-b):x.moveTo(a,-b));x.stroke();return;}
-  for(let i=1;i<P.length;i++){x.lineWidth=2*s.w*f((P[i-1][2]+P[i][2])/2);x.beginPath();x.moveTo(P[i-1][0],-P[i-1][1]);x.lineTo(P[i][0],-P[i][1]);x.stroke();}
+  const M=i=>[(P[i][0]+P[i+1][0])/2,(P[i][1]+P[i+1][1])/2],n=P.length;   /* 用中点连二次曲线：线是圆滑的，和画的时候屏幕上看到的一样 */
+  if(!s.pz){x.lineWidth=2*s.w;x.beginPath();x.moveTo(P[0][0],-P[0][1]);for(let i=1;i<n-1;i++){const c=M(i);x.quadraticCurveTo(P[i][0],-P[i][1],c[0],-c[1]);}x.lineTo(P[n-1][0],-P[n-1][1]);x.stroke();return;}
+  for(let i=1;i<n-1;i++){const a=i===1?P[0]:M(i-1),c=M(i);x.lineWidth=2*s.w*f(P[i][2]);x.beginPath();x.moveTo(a[0],-a[1]);x.quadraticCurveTo(P[i][0],-P[i][1],c[0],-c[1]);x.stroke();}
+  {const a=n>2?M(n-2):P[0];x.lineWidth=2*s.w*f(P[n-1][2]);x.beginPath();x.moveTo(a[0],-a[1]);x.lineTo(P[n-1][0],-P[n-1][1]);x.stroke();}
 }
 const dabCache=new Map();
 function dabSprite(h){   /* 一个圆点：中间实，往外渐渐透明；h 是硬度（实心的部分占多少） */
@@ -5546,13 +5577,13 @@ function pcDown(e){   /* 铅笔、铅笔里的橡皮、橡皮工具都从这里�
   /* 画的时候先在屏幕上直接画这一笔（快），松手再把整张表面重新合成一次 */
   const er=!!surf.er||pcStyle.tool!=='draw',ws=surf.er?Math.max(0.3,erStyle.w*u/2):er?Math.max(0.3,pcStyle.pew*u/2):Math.max(0.3,pcStyle.w*u/2),S0=surf.er?surf.pcd[0][0]:null;
   surf.live={er,w:ws,c:pcStyle.c,o:surf.er?erStyle.o/100:er?1:pcStyle.o/100,g:!er&&pcStyle.gr,pz:surf.er?erStyle.pz:pcStyle.pz,h:S0?S0.h:0.85,x:S0?S0.x:1,p:[[p.x,p.y,pr]]};
-  surf.sm=[p.x,p.y];
-  surfSoon();
+  surf.live.n=0;surf.sm=[p.x,p.y];
+  surfLite();
 }
 function pcMove(e){
   const p0=surfPt(e);surf.pcp=[p0.sx,p0.sy];
   if(surf.pcd){
-    const R=v=>Math.round(v*100)/100,k=surf.er?0:Math.min(0.9,pcStyle.sm/100*0.9);   /* 平滑：笔迹慢慢跟上笔尖，抖动被抹平（橡皮不平滑） */
+    const R=v=>Math.round(v*100)/100,k=surf.er?0:0.97*Math.sqrt(pcStyle.sm/100);   /* 平滑：笔迹慢慢跟上笔尖，抖动被抹平（橡皮不平滑） */
     const evs=e.getCoalescedEvents?e.getCoalescedEvents():[];
     for(const ev of evs.length?evs:[e]){   /* Pencil 两次刷新之间的点也用上，线更顺 */
       const p=surfPt(ev),pr=ev.pointerType==='pen'&&ev.pressure>0?ev.pressure:0.5;
@@ -5562,21 +5593,53 @@ function pcMove(e){
       const L=surf.live.p,l=L[L.length-1];if(Math.hypot(x-l[0],y-l[1])>surf.live.w*0.1)L.push([x,y,pr]);
     }
   }
-  surfSoon();
+  surfLite();
 }
-function pcUp(){if(!surf.pcd)return;surf.pcd=null;surf.live=null;surfDraw();}
-let liveCv=null;
-function liveDraw(x,S,W,H,dpr){   /* 正在画的这一笔：直接画在屏幕上（铅笔按自己的样子，橡皮用背景色盖一下当预览） */
+function pcUp(){   /* 松手：笔迹追上笔尖最后的位置，再整张重新合成 */
+  if(!surf.pcd)return;
+  if(surf.pcp&&surf.live&&!surf.er){const R=v=>Math.round(v*100)/100,r=sv.getBoundingClientRect(),p=surfPt({clientX:surf.pcp[0]+r.left,clientY:surf.pcp[1]+r.top}),l=surf.live.p[surf.live.p.length-1];
+    surf.pcd.forEach(([s,f])=>{const q=f(p.x,p.y);s.p.push([R(q[0]),R(q[1]),l?l[2]:0.5]);});}
+  surf.pcd=null;surf.live=null;surfDraw();
+}
+let liveCv=null;const tintCache=new Map();
+function tintGrain(c){   /* 带颜色的铅笔颗粒，直接当笔刷的颜色用 */
+  let t=tintCache.get(c);if(t)return t;
+  pcGrain(document.createElement('canvas').getContext('2d'));
+  t=mkCv(96,96);const x=t.getContext('2d');x.drawImage(pcGrainC,0,0);x.globalCompositeOperation='source-in';x.fillStyle=c;x.fillRect(0,0,96,96);
+  if(tintCache.size>20)tintCache.clear();tintCache.set(c,t);return t;
+}
+function liveDraw(x,S,W,H,dpr){   /* 正在画的这一笔：每帧只补画新的几段，画在一张屏幕大小的透明画布上，再整张按不透明度盖上去 */
   const L=S.live;if(!L||!L.p.length)return;
-  const w=Math.round(W*dpr),h=Math.round(H*dpr);if(!liveCv||liveCv.width!==w||liveCv.height!==h)liveCv=mkCv(w,h);
-  const t=liveCv.getContext('2d');t.setTransform(1,0,0,1,0,0);t.globalCompositeOperation='source-over';t.clearRect(0,0,w,h);
-  t.setTransform(dpr*S.z,0,0,dpr*S.z,dpr*S.cx,dpr*S.cy);
-  const st={w:L.w,pz:L.pz?1:0,h:L.h,x:L.x,p:L.p};
-  if(L.er)softStroke(t,st);else{t.strokeStyle=t.fillStyle=L.c;pcStroke(t,st);}
-  t.setTransform(1,0,0,1,0,0);
-  if(L.er){t.globalCompositeOperation='source-in';t.fillStyle=(getComputedStyle(document.body).getPropertyValue('--bench')||'').trim()||'#e6e9e7';t.fillRect(0,0,w,h);}
-  else if(L.g){t.globalCompositeOperation='destination-in';t.fillStyle=pcGrain(t);t.fillRect(0,0,w,h);}
+  const w=Math.round(W*dpr),h=Math.round(H*dpr);
+  if(!liveCv||liveCv.width!==w||liveCv.height!==h){liveCv=mkCv(w,h);L.n=0;}
+  const t=liveCv.getContext('2d');t.setTransform(1,0,0,1,0,0);
+  if(!L.n){t.clearRect(0,0,w,h);L.n=0;}
+  const sc=dpr*S.z,P=L.p.map(([a,b,pr])=>[dpr*S.cx+a*sc,dpr*S.cy-b*sc,pr==null?0.5:pr]);
+  const f=pr=>L.pz?(L.er?0.25+0.75*pr:0.2+0.8*pr):1,rw=L.w*sc;
+  if(L.er){   /* 橡皮预览：一串软圆点，用背景色 */
+    const spr=dabSprite(L.h==null?1:L.h),X=L.x||1;
+    const dab=(a,b,r)=>t.drawImage(spr,a-r,b-r,2*r,2*r);
+    if(L.n===0){dab(P[0][0],P[0][1],rw*X*f(P[0][2]));L.n=1;}
+    for(let i=Math.max(1,L.n);i<P.length;i++){const[a0,b0,p0]=P[i-1],[a1,b1,p1]=P[i],r=rw*X*f((p0+p1)/2),n=Math.max(1,Math.ceil(Math.hypot(a1-a0,b1-b0)/Math.max(r*0.2,0.5)));for(let j=1;j<=n;j++)dab(a0+(a1-a0)*j/n,b0+(b1-b0)*j/n,r);}
+    L.n=P.length;
+    x.save();x.setTransform(1,0,0,1,0,0);x.globalAlpha=L.o;
+    const T2=mkLiveTint(w,h);const q=T2.getContext('2d');q.globalCompositeOperation='source-over';q.clearRect(0,0,w,h);q.drawImage(liveCv,0,0);q.globalCompositeOperation='source-in';q.fillStyle=(getComputedStyle(document.body).getPropertyValue('--bench')||'').trim()||'#e6e9e7';q.fillRect(0,0,w,h);
+    x.drawImage(T2,0,0);x.restore();return;
+  }
+  t.lineCap=t.lineJoin='round';t.strokeStyle=t.fillStyle=L.g?t.createPattern(tintGrain(L.c),'repeat'):L.c;
+  const M=i=>[(P[i][0]+P[i+1][0])/2,(P[i][1]+P[i+1][1])/2];   /* 两点中间：用中点连二次曲线，线是圆滑的 */
+  if(L.n===0){t.beginPath();t.arc(P[0][0],P[0][1],rw*f(P[0][2]),0,Math.PI*2);t.fill();L.n=1;}
+  for(let i=Math.max(1,L.n);i<P.length-1;i++){   /* 第 i 段：从 M(i-1) 经过 P[i] 到 M(i) */
+    const a=i===1?P[0]:M(i-1),c=M(i);t.lineWidth=2*rw*f(P[i][2]);t.beginPath();t.moveTo(a[0],a[1]);t.quadraticCurveTo(P[i][0],P[i][1],c[0],c[1]);t.stroke();L.n=i+1;
+  }
   x.save();x.setTransform(1,0,0,1,0,0);x.globalAlpha=L.o;x.drawImage(liveCv,0,0);x.restore();
+}
+let liveTint=null;const mkLiveTint=(w,h)=>{if(!liveTint||liveTint.width!==w||liveTint.height!==h)liveTint=mkCv(w,h);return liveTint;};
+function pcCursor(x,S){   /* 铅笔、橡皮笔尖的圈 */
+  if(!S.pcp)return;
+  const er=S.er||pcStyle.tool==='erase',w=S.er?erStyle.w:pcStyle.tool==='erase'?pcStyle.pew:pcStyle.w;
+  x.beginPath();x.arc(S.pcp[0],S.pcp[1],Math.max(1,w*spenUnit()/2*S.z),0,Math.PI*2);
+  x.strokeStyle='#1e1e1e';x.lineWidth=1;x.setLineDash(er?[4,3]:[]);x.stroke();x.setLineDash([]);
 }
 function pcUI(){
   const on=!!(surf&&surf.pc);$('spcb').setAttribute('aria-pressed',String(on));$('pcbar').hidden=!on;if(!on)return;
@@ -6088,7 +6151,7 @@ function faceDir(g){   /* 正对这张素材的那个方向 */
   const n=new THREE.Vector3(0,0,1).applyQuaternion(g.getWorldQuaternion(new THREE.Quaternion()));
   return Math.abs(n.z)>=Math.abs(n.x)?(n.z>=0?'front':'back'):(n.x>=0?'right':'left');
 }
-function to2DFacing(g){   /* 网格变形和钢笔：进 2D，并转到正对这张素材的方向 */
+function to2DFacing(g){   /* 平面变形：进 2D，并转到正对这张素材的方向 */
   const d=faceDir(g);
   if(!mode2D)set2D(true);
   if(d!==dir2D)set2DDir(d,g.getWorldPosition(new THREE.Vector3()));
@@ -6228,10 +6291,10 @@ const HELP=[
  ['编辑表面','橡皮','和铅笔、钢笔并列的工具。打开前先点选一张贴花，就擦这一张；没选就擦素材本身（也可以在“擦哪一层”里换）。像软气笔：可以调大小、力度（一次擦掉多少，多擦几次越来越透）、柔和（边缘过渡：前一半让实心的部分变小，后一半让边缘再往外扩，最大是 2.5 倍的过渡带）。擦素材本身时两面都穿透。不改原图，撤销一笔一笔退。'],
  ['编辑表面','马赛克','点“马赛克”，用 Pencil 刷。像素化或瓷砖两种，橡皮擦掉，可以调画笔大小、格子大小、柔边。'],
  ['编辑表面','钢笔（画线和形状）','点“钢笔”，用 Pencil 点出路径，可以描边、填充，也可以沿路径排列素材（水钻、珍珠）或沿路径排字。'],
- ['抠图和变形','钢笔抠图','选中素材，“编辑 ▾”里点“钢笔抠图”，会进 2D。用 Pencil 点：点一下是直角点，按住拖是曲线点；点第一个点闭合。“抠出新素材”保留原图，“剪下来”从原图上剪掉。抠的是你现在看到的样子，变形过的也可以。'],
+ ['抠图和变形','钢笔抠图','选中素材，“编辑 ▾”里点“钢笔抠图”，视角不变：从现在看的角度抠，屏幕上看到什么样就抠什么样（变过形、转了角度都可以）。用 Pencil 点：点一下是直角点，按住拖是曲线点；点第一个点闭合。“抠出新素材”保留原图，“剪下来”从原图上剪掉。抠的是你现在看到的样子，变形过的也可以。'],
  ['抠图和变形','改点','闭合后可以拖点改形状；“只编辑”时不会加新点；“删点”或下方“删除”删掉选中的点。撤销撤回上一个点，重做放回来。勾“手柄分开调”时，拖手柄只改这一边的弯度。'],
  ['抠图和变形','平面变形','选中素材，“编辑 ▾ → 平面变形”，拖控制点改轮廓，2×2、3×3、4×4 三档。“复位网格”拉回平整，“完成”画进图里。'],
- ['抠图和变形','立体网格','“编辑 ▾ → 立体网格”：在 3D 里从各个方向捏素材的立体形态，整体、中等、细节三档点。“左右对称”时一边捏另一边跟着动。打开下方“多选”：点点加选，拖空白框选，选好的一起拖。'],
+ ['抠图和变形','立体网格','“编辑 ▾ → 立体网格”：在 3D 里从各个方向捏素材的立体形态，整体、中等、细节三档点。网格按素材现在的实际形状（摆好的姿势、厚度、鼓起）套上，第一次打开时自动套；姿势、厚度改了以后点“按现在的形状重新套”（会清掉网格变形）。“左右对称”时一边捏另一边跟着动。打开下方“多选”：点点加选，拖空白框选，选好的一起拖。'],
  ['抠图和变形','液化','立体网格里切到“液化”：推、膨胀、收缩、拉出、压进、还原，用 Pencil 在素材上刷，可以调大小和力度。'],
  ['抠图和变形','透明度分区','“编辑 ▾ → 透明度分区”：用矩形、椭圆、套索、线性渐变框出区域，各自设不透明度，边缘自然过渡。“选择”工具可以挪动、改大小。区域越后画越在上面。'],
  ['骨架','画骨架','属性抽屉“画骨架”，在素材上一个个点关节，点“完成”。先点一下已有的关节再接着点，就能分叉（两条裤腿、两只袖子）。'],
@@ -6301,7 +6364,7 @@ function tlKey(){
   return JSON.stringify([pieces.map(ser),$('lsun').value,$('lamb').value,$('laz').value,$('lel').value,$('lfollow').checked]);
 }
 function tlCapture(){
-  if(!TL.on||TL.busy||TL.exporting||drawing||document.hidden)return;
+  if(!TL.on||TL.busy||TL.exporting||drawing||document.hidden||(surf&&surf.live))return;   /* 正在画一笔时不录，免得卡一下 */
   if(performance.now()-TL.lastT<TL.gap*1000)return;   /* 不录太密，也不频繁比较（比较要把整个场景转成文字） */
   if(!TL.frames.length&&!pieces.length)return;   /* 场景还是空的，不录 */
   TL.lastT=performance.now();
