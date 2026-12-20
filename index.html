@@ -109,7 +109,9 @@ aside p{margin:0;color:var(--muted);font-size:11px}
 #lib>*{flex-shrink:0}   /* 素材栏内容多了要滚动，不要把每一块压扁 */
 /* 衣橱 */
 #libq{font:inherit;font-size:12px;border:1px solid var(--line);border-radius:6px;padding:5px 8px;background:#fff;width:100%}
-#libtools{display:flex;gap:6px}#libtools>*{flex:1}
+#libtools{display:flex;gap:6px}#libtools>.b{flex:0 0 auto}#libtools .seg{flex:1}
+#libsort button{white-space:nowrap;padding-left:2px;padding-right:2px}
+#dirinfo:empty{display:none}
 #libselbar{display:flex;gap:6px;flex-wrap:wrap;align-items:center;font-size:12px}#libselbar[hidden]{display:none}
 .th.sel{outline:2px solid var(--ink);outline-offset:1px}
 .th .dots{position:absolute;left:0;right:0;bottom:3px;display:flex;justify-content:center;gap:3px;flex-wrap:wrap}
@@ -294,19 +296,8 @@ hr{border:0;border-top:1px solid var(--line);margin:2px 0;width:100%}
 #txp hr{border:0;border-top:1px solid var(--line);margin:1px 0;width:100%}
 #txp [hidden]{display:none}
 #txmsg{color:var(--muted);font-size:11px}
-#pastezone{min-height:64px;border:1px dashed var(--muted);border-radius:6px;background:#fff;display:flex;align-items:center;justify-content:center;text-align:center;
-  padding:8px;color:var(--muted);font-size:12px;outline:none;-webkit-user-select:text;user-select:text;cursor:text;caret-color:transparent}
-#pastezone:empty::before{content:attr(data-tip)}
-#pastezone:focus{border-style:solid;border-color:var(--ink);color:var(--ink)}
-.pzrow{display:flex;flex-wrap:wrap;gap:6px}.pzrow input{flex:1 1 100%;min-width:0}.pzrow .b{flex:1}   /* 素材栏窄：文件名一行，按钮一行 */
-#pastebox{border:1px dashed var(--muted);border-radius:6px;padding:6px;display:flex;flex-direction:column;gap:6px;font-size:12px}
-#pastebox[hidden]{display:none}
-#pastebox.over{border-color:var(--ink);border-style:solid;background:#fff}
-#pastebox .b{width:100%}
 #libsort{display:flex}
 #libsort button{flex:1}
-#pastebox input{font:inherit;font-size:12px;border:1px solid var(--line);border-radius:5px;padding:3px 6px;min-width:0}
-#pastemsg{color:var(--muted);font-size:11px}
 #shint{position:absolute;left:14px;right:14px;bottom:10px;color:var(--muted);font-size:11px;pointer-events:none}
 #help{position:absolute;top:10px;right:10px;z-index:4;width:300px;max-width:calc(100% - 20px);max-height:calc(100% - 20px);overflow:auto;
   background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:12px;display:flex;flex-direction:column;gap:5px}
@@ -336,18 +327,19 @@ hr{border:0;border-top:1px solid var(--line);margin:2px 0;width:100%}
 <body>
 <aside id="lib">
   <h1>素材</h1>
+  <button id="imp" type="button" title="PNG、Procreate 文件，或者立体造型台、Blender、Nomad 导出的 .glb 模型；也可以直接拖进场景">导入 PNG、Procreate 或 .glb</button>
+  <input id="file" type="file" accept="image/*,.glb,model/gltf-binary,.procreate" multiple hidden>
   <div class="acts">
     <button class="b" id="bind" type="button" style="grid-column:span 2">绑定素材文件夹</button>
     <button class="b" id="rescan" type="button" style="grid-column:span 2" hidden>刷新文件夹</button>
   </div>
-  <p id="dirinfo">绑定后，文件夹里的每个子文件夹是一个分类，分类里面还可以再建一层小分类。</p>
+  <p id="dirinfo"></p>
   <details class="dd" id="libman"><summary class="b">素材库 ▾</summary><div class="ddp">
     <button class="b" type="button" data-l="newcat">新建分类</button>
     <button class="b" type="button" data-l="newsub">在当前分类里新建小分类</button>
     <button class="b" type="button" data-l="ren">改名当前分类</button>
     <button class="b" type="button" data-l="del">删除当前分类</button>
     <hr>
-    <button class="b" type="button" data-l="imp">导入图片或 Procreate 文件</button>
     <button class="b" type="button" data-l="zip">导入 zip（文件夹结构变成分类）</button>
     <button class="b" type="button" data-l="exp">导出整个内置素材库（zip）</button>
   </div></details>
@@ -356,24 +348,15 @@ hr{border:0;border-top:1px solid var(--line);margin:2px 0;width:100%}
   <input id="libq" type="search" placeholder="搜索衣橱（名字、颜色、分类）" aria-label="搜索衣橱">
   <div id="cats"></div>
   <div id="subs"></div>
-  <div id="pastebox" hidden title="剪贴板里抠好的图直接存进现在打开的这个分类文件夹；也可以把图片文件拖到这里">
-    <b>粘贴到 <span id="pastewhere"></span></b>
-    <div id="pastezone" contenteditable="true" inputmode="none" spellcheck="false" aria-label="粘贴框"></div>
-    <div class="pzrow"><input id="pastename" type="text" placeholder="文件名（可以不填）"><button class="b" id="pasteb" type="button" title="直接读剪贴板">读剪贴板</button></div>
-    <span id="pastemsg"></span>
-  </div>
-  <div id="libtools"><button class="b" id="libmulti" type="button" aria-pressed="false" title="一次选好几件：归类、放进抽屉、删除">多选</button></div>
+  <div id="libtools"><button class="b" id="libmulti" type="button" aria-pressed="false" title="一次选好几件：归类、放进抽屉、删除">多选</button>
+    <div class="seg" id="libsort" title="排列顺序">
+      <button type="button" data-v="new" aria-pressed="true" title="最新的在前">新</button>
+      <button type="button" data-v="old" aria-pressed="false" title="最旧的在前">旧</button>
+      <button type="button" data-v="rnd" aria-pressed="false" title="随机；再点一次重新打乱">随机</button>
+    </div></div>
   <div id="libselbar" hidden><button class="b" type="button" data-m="info">编辑信息</button><button class="b" type="button" data-m="del">删除</button><button class="b go" type="button" data-m="done">完成</button></div>
-  <div class="seg" id="libsort" title="素材的排列顺序">
-    <button type="button" data-v="new" aria-pressed="true">最新在前</button>
-    <button type="button" data-v="old" aria-pressed="false">最旧在前</button>
-    <button type="button" data-v="rnd" aria-pressed="false" title="再点一次重新打乱">随机</button>
-  </div>
   <div id="thumbs"></div>
   <button class="b" id="txnew" type="button" title="新建一段文字素材；编辑表面时是加一段文字贴花">新建文字 T</button>
-  <button id="imp" type="button" title="PNG 抠图，或者立体造型台、Blender、Nomad 导出的 .glb 模型">导入 PNG 或 .glb 模型</button>
-  <input id="file" type="file" accept="image/*,.glb,model/gltf-binary,.procreate" multiple hidden>
-  <p>点一下放到场景中央，或直接拖进场景。</p>
 </aside>
 
 <aside id="lay">
@@ -1586,7 +1569,7 @@ function renderLib(){   /* 衣橱：上面一排大类，下面一排小类；�
       if(loose)sb.appendChild(chip('未分 '+loose,libSub==='',()=>{libSub='';renderLib();}));
     }else libSub=null;
   }
-  pasteUI();press('libsort',libSort);
+  press('libsort',libSort);
   const box=$('thumbs');box.innerHTML='';
   if(!q&&libCat===SETS){renderSets(box);return;}
   if(!q&&libCat===DRAWERS&&libSub==null){renderDrawers(box);return;}
@@ -1701,7 +1684,7 @@ async function scanDir(dir){
   renderLib();
 }
 if(/iPad/.test(navigator.userAgent)||(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1))$('file').removeAttribute('accept');   /* iPad 认不得 .procreate、.glb，限制了就选不中 */
-if(!window.showDirectoryPicker){$('bind').hidden=true;$('dirinfo').textContent='素材存在这个 App 里：点“素材库 ▾”新建分类、导入图片或 zip；也可以复制抠好的图回来点“粘贴”。';}   /* iPad、Safari 不能绑定文件夹 */
+if(!window.showDirectoryPicker)$('bind').hidden=true;   /* iPad、Safari 不能绑定文件夹 */
 async function bindDir(){
   if(!window.showDirectoryPicker){$('dirinfo').textContent='这里不能读取文件夹。请用 Chrome 打开保存到电脑上的这个文件。';return;}
   let h;try{h=await window.showDirectoryPicker({id:'collage-mats',mode:'read'});}catch(err){return;}
@@ -2001,12 +1984,6 @@ function pasteDest(){   /* 文件夹里的位置 {cat, sub}；现在打开的不
   if(!dirHandle||!libItems.some(i=>i.handle&&i.cat===libCat))return null;
   return{cat:libCat,sub:libSub||''};
 }
-function pasteUI(){
-  const F=pasteDest(),D=F||appDest();
-  $('pastebox').hidden=false;
-  $('pastewhere').textContent='「'+D.cat+(D.sub?' / '+D.sub:'')+'」'+(F?'':'（内置）');
-}
-function pasteMsg(t){$('pastemsg').textContent=t;}
 function pasteName(f,typed,i,n){   /* 名字：填了用填的；剪贴板的图都叫 image.png，不用它，改用时间 */
   const now=new Date(),stamp=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0')+'-'+String(now.getDate()).padStart(2,'0')+' '+now.toTimeString().slice(0,8).replace(/:/g,'.');
   let base=typed||(f.name&&!/^image\.\w+$/i.test(f.name)?f.name.replace(/\.\w+$/,''):'粘贴 '+stamp);
@@ -2044,37 +2021,19 @@ async function libStore(files,typed){   /* 存进现在打开的地方，返回�
   if(!inDr){libCat=D.cat;libSub=D.sub||null;}renderLib();
   return out;
 }
-async function pasteSave(files){
-  const n=files.filter(f=>f&&/^image\/(png|jpeg|webp)$/.test(f.type)).length;
-  if(!n){pasteMsg('剪贴板里没有图片（PNG、JPG、WebP）');return;}
-  try{
-    const items=await libStore(files,$('pastename').value.trim().replace(/[\\/:*?"<>|]/g,'_'));
-    $('pastename').value='';
-    pasteMsg('已存进去：'+items.map(i=>i.name).join('、'));
-  }catch(err){console.error('粘贴素材失败',err);pasteMsg('没存成：'+(err.name==='NotFoundError'?'找不到这个文件夹，先点“刷新文件夹”':(err.message||err.name)));}
-}
-$('pasteb').addEventListener('click',async()=>{   /* 点按钮：直接读剪贴板里的图（第一次 Chrome 会问是否允许读剪贴板） */
-  if(!navigator.clipboard||!navigator.clipboard.read){pasteMsg('这个浏览器不能直接读剪贴板，请在场景里按 Ctrl+V');return;}
-  try{
-    const files=[];
-    for(const item of await navigator.clipboard.read()){
-      const tp=item.types.find(t=>/^image\/(png|jpeg|webp)$/.test(t));
-      if(tp)files.push(await item.getType(tp));
-    }
-    pasteSave(files);
-  }catch(err){pasteMsg(err.name==='NotAllowedError'?'没有得到读剪贴板的允许，可以改在场景里按 Ctrl+V':'剪贴板里没有图片');}
-});
-document.addEventListener('paste',e=>{   /* 场景里按 Ctrl+V：剪贴板里有图就存进现在打开的分类文件夹 */
-  if($('pastebox').hidden||surf||amE)return;
+document.addEventListener('paste',e=>{   /* 电脑上按 Ctrl+V：剪贴板里有图就存进现在打开的分类 */
+  if(surf||amE)return;
   const tag=(document.activeElement&&document.activeElement.tagName||'').toLowerCase();
-  if((tag==='input'||tag==='textarea')&&document.activeElement!==$('pastename'))return;   /* 在别的输入框里粘贴文字：照常 */
+  if(tag==='input'||tag==='textarea')return;   /* 在输入框里粘贴文字：照常 */
   const files=[...(e.clipboardData?e.clipboardData.items:[])].filter(i=>i.kind==='file').map(i=>i.getAsFile());
   if(!files.length)return;
   e.preventDefault();pasteSave(files);
 });
-$('pastebox').addEventListener('dragover',e=>{if([...e.dataTransfer.types].includes('Files')){e.preventDefault();e.stopPropagation();$('pastebox').classList.add('over');}});
-$('pastebox').addEventListener('dragleave',()=>$('pastebox').classList.remove('over'));
-$('pastebox').addEventListener('drop',e=>{e.preventDefault();e.stopPropagation();$('pastebox').classList.remove('over');pasteSave([...e.dataTransfer.files]);});
+async function pasteSave(files){   /* 电脑上按 Ctrl+V：剪贴板里的图存进现在打开的分类 */
+  if(!files.some(f=>f&&/^image\/(png|jpeg|webp)$/.test(f.type))){libMsg('剪贴板里没有图片（PNG、JPG、WebP）');return;}
+  try{const items=await libStore(files,'');libMsg('已存进去：'+items.map(i=>i.name).join('、'));}
+  catch(err){console.error('粘贴素材失败',err);libMsg('没存成：'+(err.name==='NotFoundError'?'找不到这个文件夹，先点“刷新文件夹”':(err.message||err.name)));}
+}
 /* ---------- 读 Procreate 文件（.procreate）----------
    .procreate 是一个 zip：Document.archive 是 Apple 的二进制 plist（NSKeyedArchiver），记着画布大小、图层名字和顺序；
    每个图层一个文件夹（名字是图层的 UUID），里面是一块块 “列~行.chunk”，每块是 LZO 压缩的 RGBA（新一点的版本可能是 LZ4）。
@@ -6557,6 +6516,13 @@ window.addEventListener('dblclick',e=>{if(touchUI&&e.isTrusted&&lastPT!=='mouse'
 window.addEventListener('touchstart',e=>{
   if(e.target===cv&&[...e.changedTouches].some(t=>t.touchType==='stylus'))e.stopPropagation();
 },{capture:true,passive:true});
+/* iPad 的“随手写”（Scribble）：Pencil 一动就想把笔迹认成文字，拖操纵器、调大小时会抢走动作。
+   Pencil 在文字框以外移动时告诉系统“这一下我们自己处理”，它就不插手；画布上连按下也拦掉（画布不需要点击事件）。
+   手指不受影响，文字框里照样可以用随手写。 */
+const isTextBox=t=>!!(t&&t.closest&&t.closest('input:not([type=range]):not([type=checkbox]),textarea,select,[contenteditable]'));
+const stylus=e=>[...e.changedTouches].some(t=>t.touchType==='stylus');
+document.addEventListener('touchmove',e=>{if(stylus(e)&&!isTextBox(e.target))e.preventDefault();},{passive:false});
+document.addEventListener('touchstart',e=>{if(stylus(e)&&e.target.tagName==='CANVAS')e.preventDefault();},{passive:false});
 /* 场景画布：手指 */
 const touchIds=new Set();
 function touchCancel(){   /* 第二根手指放下：刚才一根手指开始的拖动作废，交给视图缩放平移 */
@@ -6599,14 +6565,6 @@ function pinchOn(el,o){
     if(one){one=null;e.stopImmediatePropagation();}
   };
   el.addEventListener('pointerup',up,true);el.addEventListener('pointercancel',up,true);
-}
-/* 粘贴框：iPad 上长按（或点一下）框里，弹出「粘贴」点它；电脑上点框再按 Ctrl+V。框里不留东西，也不弹键盘 */
-{const z=$('pastezone');
-  const tip=()=>{z.dataset.tip=touchUI?'长按这里 → 点「粘贴」':'点这里，然后按 Ctrl+V（Mac 是 Cmd+V）';};tip();
-  $('touchb').addEventListener('click',tip);
-  z.addEventListener('input',()=>{z.innerHTML='';});   /* 粘进来的文字之类：清掉 */
-  z.addEventListener('drop',e=>{e.preventDefault();});
-  pasteMsg('复制抠好的图（比如在照片里长按主体→拷贝），回到这里粘贴，就存进上面这个分类');
 }
 const wheelZoom=(el,x,y,k)=>el.dispatchEvent(new WheelEvent('wheel',{clientX:x,clientY:y,deltaY:-Math.log(k)/0.002,ctrlKey:true,bubbles:true,cancelable:true}));
 pinchOn(sv,{
@@ -6681,14 +6639,9 @@ const SAMPLES=[
   svg(200,200,[0,1,2,3,4,5].map(i=>`<circle cx="${100+58*Math.cos(i*Math.PI/3)}" cy="${100+58*Math.sin(i*Math.PI/3)}" r="38" fill="#e0ae36"/>`).join('')+'<circle cx="100" cy="100" r="30" fill="#8a5a1c"/>'),
   svg(320,110,'<path d="M10 40Q90 0 160 45T310 40L310 75Q230 115 160 80T10 75Z" fill="#6f9463"/>')
 ];
-const q=(x,y,z)=>new THREE.Quaternion().setFromEuler(new THREE.Euler(x,y,z)).toArray();
 const SNAMES=['脸','上衣','裙子','手臂','腿','花','叶子'];
-SAMPLES.reduce((pr,u,i)=>pr.then(()=>loadMat(u,true)).then(id=>{mats[id].name=SNAMES[i];}),Promise.resolve()).then(()=>{
-  [[1,[0,0,0],q(0,0,0),1],[0,[0,175,20],q(0,0,0),0.7],[2,[0,-170,45],q(0,0,0),1],
-   [3,[-125,-10,-45],q(0,0,-0.25),0.9],[5,[130,90,110],q(0,0.6,0),0.6]
-  ].forEach(([mat,pos,quat,s])=>makePiece({id:nextId++,mat,t:10,color:mats[mat].avg,pos,quat,scale:[s,s,1]}));
-  updatePanel();fileInfo();
-});
+SAMPLES.reduce((pr,u,i)=>pr.then(()=>loadMat(u,true)).then(id=>{mats[id].name=SNAMES[i];}),Promise.resolve()).then(()=>{updatePanel();fileInfo();});   /* 示例图只放进素材栏，场景一开始是空的 */
+set2D(true);   /* 打开时是 2D */
 updatePanel();
 })();
 </script>
