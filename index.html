@@ -5976,7 +5976,7 @@ async function mergeSel(){
   const bw=box.max.x-box.min.x,bh=box.max.y-box.min.y;
   k=Math.min(k,2048/Math.max(bw,bh));
   const W=Math.max(1,Math.ceil(bw*k)),H=Math.max(1,Math.ceil(bh*k)),SS=Math.min(2,4096/Math.max(W,H));   /* 先放大一倍画，再缩小，边缘更平滑 */
-  const RW=Math.round(W*SS),RH=Math.round(H*SS),rt=new THREE.WebGLRenderTarget(RW,RH);
+  const RW=Math.round(W*SS),RH=Math.round(H*SS),rt=new THREE.WebGLRenderTarget(RW,RH,{stencilBuffer:true});   /* 带模板缓冲才有 24 位深度（默认只有 16 位，层与层会互相穿插） */
   const cam=new THREE.OrthographicCamera(-bw/2,bw/2,bh/2,-bh/2,0.1,100000),cx=(box.min.x+box.max.x)/2,cy=(box.min.y+box.max.y)/2;
   cam.position.set(cx,cy,box.max.z+1000);cam.lookAt(cx,cy,box.min.z);cam.updateMatrixWorld();
   const keepVis=pieces.map(p=>p.visible),ga=grid.visible,t1=tc.visible,t2=tc2.visible,ai=amb.intensity,si=sun.intensity,vz=list.map(g=>g.children[3].visible);
@@ -6724,7 +6724,7 @@ function rotPreview(){
 }
 function rotFrame(p,W,H,SS=2,gridOn=ROT.grid){   /* 按这个机位画一帧（不动屏幕上的画面），返回画好的 W×H 画布；SS：先放大几倍画 */
   const RW=W*SS,RH=H*SS;
-  if(!ROT.rt||ROT.rt.width!==RW){if(ROT.rt)ROT.rt.dispose();ROT.rt=new THREE.WebGLRenderTarget(RW,RH);ROT.px=new Uint8Array(RW*RH*4);
+  if(!ROT.rt||ROT.rt.width!==RW){if(ROT.rt)ROT.rt.dispose();ROT.rt=new THREE.WebGLRenderTarget(RW,RH,{stencilBuffer:true});   /* 24 位深度，和屏幕一样精细；默认 16 位时离得近的层会互相穿插（穿模） */ROT.px=new Uint8Array(RW*RH*4);
     ROT.big=document.createElement('canvas');ROT.big.width=RW;ROT.big.height=RH;ROT.out=document.createElement('canvas');ROT.out.width=W;ROT.out.height=H;}
   const cp=camera.position.clone(),cq=camera.quaternion.clone(),ca=camera.aspect,gv=grid.visible,t1=tc.visible,t2=tc2.visible,hid=[];
   scene.traverse(o=>{if(o.userData&&o.userData.viz&&o.visible)hid.push(o);});   /* 骨架点、网格变形的点这些辅助标记 */
