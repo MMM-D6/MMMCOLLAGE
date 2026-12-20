@@ -1122,7 +1122,7 @@ cv.addEventListener('contextmenu',e=>{
 cv.addEventListener('dblclick',e=>{
   if(pen){penDbl(e);return;}
   {const g=s3?s3.g:isStrand(sel)?sel:null;if(g&&strandAddPt(g,e))return;}   /* 串：双击线就在那里加一个点 */
-  if(drawing||surf||mwEdit)return;
+  if(drawing||surf||mwEdit||latEdit||amE||s3add)return;   /* 在调网格、变形这些时，双击不进编辑表面 */
   const hit=pickAt(e);if(hit){select(hit.piece);act('surface');}
 });
 
@@ -6415,8 +6415,9 @@ document.addEventListener('gesturestart',e=>e.preventDefault());   /* Safari：�
 document.querySelectorAll('.pensplit').forEach(c=>c.addEventListener('change',()=>{penSplit=c.checked;document.querySelectorAll('.pensplit').forEach(o=>{o.checked=penSplit;});}));   /* 两个钢笔栏的勾选同步 */
 $('tbar').addEventListener('click',e=>{const b=e.target.closest('button[data-c]');if(b){cmd(b.dataset.c);updatePanel();}});
 /* 长按 → 菜单；双击：iPad 自己发的不可靠，自己判断 */
-let lpress=null,lastTap=null;
+let lpress=null,lastTap=null;const downAt=new Map();   /* downAt：每根手指、笔按下的位置和时间，用来分辨“点”和“拖” */
 window.addEventListener('pointerdown',e=>{
+  downAt.set(e.pointerId,{x:e.clientX,y:e.clientY,t:performance.now()});
   if(lpress){clearTimeout(lpress.t);lpress=null;return;}   /* 第二根手指：不是长按 */
   if(e.target.closest('input,textarea,select,#tbar'))return;
   const L={x:e.clientX,y:e.clientY,id:e.pointerId,target:e.target};
@@ -6425,10 +6426,11 @@ window.addEventListener('pointerdown',e=>{
 },true);
 window.addEventListener('pointermove',e=>{if(lpress&&e.pointerId===lpress.id&&Math.hypot(e.clientX-lpress.x,e.clientY-lpress.y)>10){clearTimeout(lpress.t);lpress=null;}},true);
 const lpEnd=e=>{if(lpress&&e.pointerId===lpress.id){clearTimeout(lpress.t);lpress=null;}};
-window.addEventListener('pointercancel',lpEnd,true);
+window.addEventListener('pointercancel',e=>{lpEnd(e);downAt.delete(e.pointerId);},true);
 window.addEventListener('pointerup',e=>{
   lpEnd(e);
-  const now=performance.now();
+  const now=performance.now(),d=downAt.get(e.pointerId);downAt.delete(e.pointerId);
+  if(!d||now-d.t>350||Math.hypot(e.clientX-d.x,e.clientY-d.y)>10){lastTap=null;return;}   /* 拖过或按久了：不是点，不算双击 */
   if(lastTap&&now-lastTap.t<330&&Math.hypot(e.clientX-lastTap.x,e.clientY-lastTap.y)<24&&lastTap.target===e.target){
     lastTap=null;const t=e.target,x=e.clientX,y=e.clientY;
     setTimeout(()=>t.dispatchEvent(new MouseEvent('dblclick',{bubbles:true,cancelable:true,clientX:x,clientY:y,button:0})),0);
