@@ -851,6 +851,8 @@ hr{border:0;border-top:1px solid var(--line);margin:2px 0;width:100%}
   <button type="button" data-a="surface">编辑表面</button>
   <button type="button" data-a="amask">透明度分区</button>
   <button type="button" data-a="savesz">记住这个大小</button>
+  <button type="button" data-a="savexy">记住这个位置</button>
+  <button type="button" data-a="forget">忘掉记住的大小和位置</button>
   <button type="button" data-a="del" class="danger">删除</button>
 </div>
 
@@ -1151,11 +1153,11 @@ cv.addEventListener('contextmenu',e=>{
   if(mode==='piece')select(hit.piece);
   menu.querySelectorAll('button').forEach(b=>{
     const a=b.dataset.a;
-    b.hidden=mode==='piece'?(a==='unlock'||a==='unlockall'||(a==='savesz'&&hit.piece.userData.lib==null)):mode==='locked'?a!=='unlock':a!=='unlockall';   /* 记住大小：只有从内置素材库放进来的才有 */
+    b.hidden=mode==='piece'?(a==='unlock'||a==='unlockall'||(['savesz','savexy','forget'].includes(a)&&!libOf(hit.piece))||(a==='forget'&&!(libOf(hit.piece).sz||libOf(hit.piece).xy))):mode==='locked'?a!=='unlock':a!=='unlockall';   /* 记住大小：只有从内置素材库放进来的才有 */
   });
   menu.style.display='block';
   menu.style.left=Math.min(e.clientX,innerWidth-150)+'px';
-  menu.style.top=Math.min(e.clientY,innerHeight-340)+'px';
+  menu.style.top=Math.min(e.clientY,innerHeight-400)+'px';
 });
 cv.addEventListener('dblclick',e=>{
   if(pen){penDbl(e);return;}
@@ -1546,17 +1548,28 @@ function useItem(it,e){
     szUse(it,mat);
   }).catch(()=>{it.loading=null;});
 }
-/* 记住大小：把场景里这张的宽高比例存进素材（同一件的所有颜色一起），以后放进来就是这个大小 */
+/* 记住大小、位置：把场景里这张的宽高比例、左右上下的位置存进素材（同一件的所有颜色一起），以后放进来就是这样 */
+const libOf=g=>g.userData.lib==null?null:libItems.find(i=>i.app!=null&&i.app===g.userData.lib)||null;
 function szUse(it,mat){
-  if(!it.sz||!sel||sel.userData.mat!==mat)return;
-  sel.scale.x=(sel.scale.x<0?-1:1)*it.sz[0];sel.scale.y=(sel.scale.y<0?-1:1)*it.sz[1];updatePanel();
+  if(!sel||sel.userData.mat!==mat||surf||s3add)return;
+  if(it.sz){sel.scale.x=(sel.scale.x<0?-1:1)*it.sz[0];sel.scale.y=(sel.scale.y<0?-1:1)*it.sz[1];}
+  if(it.xy){sel.position.x=it.xy[0];sel.position.y=it.xy[1];}   /* 前后（z）照常，免得叠在同一个平面 */
+  if(it.sz||it.xy)updatePanel();
 }
-async function szSave(g){
-  const it=libItems.find(i=>i.app!=null&&i.app===g.userData.lib);if(!it)return;
+let libQ=Promise.resolve();   /* 一个个写，连着点两次也不会互相盖掉 */
+function libRemember(it,patch,msg){
+  vSibs(it).forEach(s=>{Object.assign(s,patch);libQ=libQ.then(()=>appPut(s.app,patch)).catch(()=>{});});
+  libMsg('「'+(it.name||'未命名')+'」'+msg);
+}
+function szSave(g){
+  const it=libOf(g);if(!it)return;
   const r=v=>Math.round(Math.abs(v)*1000)/1000,sz=[r(g.scale.x),r(g.scale.y)];
   const keep=!(sz[0]===1&&sz[1]===1);   /* 原大小就等于不用记 */
-  for(const s of vSibs(it)){s.sz=keep?sz:null;await appPut(s.app,{sz:s.sz});}
-  libMsg(keep?'记住了「'+(it.name||'未命名')+'」的大小：'+Math.round(sz[0]*100)+'% × '+Math.round(sz[1]*100)+'%':'「'+(it.name||'未命名')+'」改回原大小');
+  libRemember(it,{sz:keep?sz:null},keep?'记住了大小：'+Math.round(sz[0]*100)+'% × '+Math.round(sz[1]*100)+'%':'改回原大小');
+}
+function xySave(g){
+  const it=libOf(g);if(!it)return;
+  libRemember(it,{xy:[Math.round(g.position.x*10)/10,Math.round(g.position.y*10)/10]},'记住了位置');
 }
 function chip(text,on,fn){
   const b=document.createElement('button');b.type='button';b.className='chip';b.textContent=text;
@@ -5829,6 +5842,8 @@ function act(a){
   }
   if(!sel||drawing||surf)return;
   if(a==='savesz'){szSave(sel);return;}
+  if(a==='savexy'){xySave(sel);return;}
+  if(a==='forget'){const it=libOf(sel);if(it)libRemember(it,{sz:null,xy:null},'不再记大小和位置');return;}
   if(a==='savemat'){   /* 把当前骨架和姿势存成一个新的素材缩略图 */
     if(hasBones(sel))addThumb(sel.userData.mat,JSON.parse(JSON.stringify(sel.userData.bones)));
     return;
