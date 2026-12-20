@@ -850,6 +850,7 @@ hr{border:0;border-top:1px solid var(--line);margin:2px 0;width:100%}
   <button type="button" data-a="reset">位置和旋转归零</button>
   <button type="button" data-a="surface">编辑表面</button>
   <button type="button" data-a="amask">透明度分区</button>
+  <button type="button" data-a="savesz">记住这个大小</button>
   <button type="button" data-a="del" class="danger">删除</button>
 </div>
 
@@ -1150,11 +1151,11 @@ cv.addEventListener('contextmenu',e=>{
   if(mode==='piece')select(hit.piece);
   menu.querySelectorAll('button').forEach(b=>{
     const a=b.dataset.a;
-    b.hidden=mode==='piece'?(a==='unlock'||a==='unlockall'):mode==='locked'?a!=='unlock':a!=='unlockall';
+    b.hidden=mode==='piece'?(a==='unlock'||a==='unlockall'||(a==='savesz'&&hit.piece.userData.lib==null)):mode==='locked'?a!=='unlock':a!=='unlockall';   /* 记住大小：只有从内置素材库放进来的才有 */
   });
   menu.style.display='block';
   menu.style.left=Math.min(e.clientX,innerWidth-150)+'px';
-  menu.style.top=Math.min(e.clientY,innerHeight-310)+'px';
+  menu.style.top=Math.min(e.clientY,innerHeight-340)+'px';
 });
 cv.addEventListener('dblclick',e=>{
   if(pen){penDbl(e);return;}
@@ -1539,10 +1540,23 @@ function ensureMat(it){
 function useItem(it,e){
   const at=e?{clientX:e.clientX,clientY:e.clientY}:null;
   ensureMat(it).then(mat=>{
-    if(it.cv&&it.bx&&!surf&&!at&&!s3add){placeAligned(it,mat);return;}   /* 衣橱里从画布来的：点一下就穿到原来的位置 */
+    if(it.cv&&it.bx&&!surf&&!at&&!s3add){placeAligned(it,mat);szUse(it,mat);return;}   /* 衣橱里从画布来的：点一下就穿到原来的位置 */
     addPiece(mat,at,it.bones);
     if(it.app!=null&&sel&&sel.userData.mat===mat)sel.userData.lib=it.app;
+    szUse(it,mat);
   }).catch(()=>{it.loading=null;});
+}
+/* 记住大小：把场景里这张的宽高比例存进素材（同一件的所有颜色一起），以后放进来就是这个大小 */
+function szUse(it,mat){
+  if(!it.sz||!sel||sel.userData.mat!==mat)return;
+  sel.scale.x=(sel.scale.x<0?-1:1)*it.sz[0];sel.scale.y=(sel.scale.y<0?-1:1)*it.sz[1];updatePanel();
+}
+async function szSave(g){
+  const it=libItems.find(i=>i.app!=null&&i.app===g.userData.lib);if(!it)return;
+  const r=v=>Math.round(Math.abs(v)*1000)/1000,sz=[r(g.scale.x),r(g.scale.y)];
+  const keep=!(sz[0]===1&&sz[1]===1);   /* 原大小就等于不用记 */
+  for(const s of vSibs(it)){s.sz=keep?sz:null;await appPut(s.app,{sz:s.sz});}
+  libMsg(keep?'记住了「'+(it.name||'未命名')+'」的大小：'+Math.round(sz[0]*100)+'% × '+Math.round(sz[1]*100)+'%':'「'+(it.name||'未命名')+'」改回原大小');
 }
 function chip(text,on,fn){
   const b=document.createElement('button');b.type='button';b.className='chip';b.textContent=text;
@@ -5814,6 +5828,7 @@ function act(a){
     updatePanel();return;
   }
   if(!sel||drawing||surf)return;
+  if(a==='savesz'){szSave(sel);return;}
   if(a==='savemat'){   /* 把当前骨架和姿势存成一个新的素材缩略图 */
     if(hasBones(sel))addThumb(sel.userData.mat,JSON.parse(JSON.stringify(sel.userData.bones)));
     return;
@@ -6435,7 +6450,10 @@ async function openWork(){
       try{[h]=await window.showOpenFilePicker({types:[{description:'立体拼贴作品',accept:{'application/octet-stream':['.collage']}}]});}catch(err){return;}
       file=await h.getFile();
     }else{
-      file=await new Promise(r=>{const i=document.createElement('input');i.type='file';if(!IPAD)i.accept='.collage';i.onchange=()=>r(i.files[0]);i.click();});   /* iPad 认不得 .collage，限制了就选不中 */
+      file=await new Promise(r=>{   /* 输入框放进页面里再点：iPad 的 Safari 对不在页面里的输入框有时不报“选好了” */
+        const i=document.createElement('input');i.type='file';i.hidden=true;if(!IPAD)i.accept='.collage';   /* iPad 认不得 .collage，限制了就选不中 */
+        i.addEventListener('change',()=>{r(i.files[0]);i.remove();});document.body.appendChild(i);i.click();
+      });
       if(!file)return;
     }
     await readWork(file);
