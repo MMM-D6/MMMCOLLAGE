@@ -201,6 +201,7 @@ body.touch #tbar button{min-height:44px;min-width:64px;font-size:15px}
 #latbar button{white-space:nowrap}
 #penbar{width:max-content;max-width:calc(100% - 20px);flex-wrap:wrap;justify-content:center}
 #penbar button{white-space:nowrap}
+#tlsq{position:absolute;pointer-events:none;border:1.5px dashed rgba(0,0,0,.35);box-shadow:0 0 0 9999px rgba(0,0,0,.06)}   /* 延时录像录的范围 */
 #hint{position:absolute;left:14px;right:14px;bottom:calc(76px + env(safe-area-inset-bottom));color:var(--muted);font-size:11px;pointer-events:none}
 #err{position:absolute;inset:0;display:none;align-items:center;justify-content:center;padding:24px;text-align:center}
 
@@ -429,6 +430,7 @@ body.touch #help{width:420px;font-size:13px;max-height:calc(100% - 96px)}   /* �
 <main id="stage">
   <div id="err">三维组件没有加载成功，请检查网络后刷新页面。</div>
   <div id="hint" hidden></div>
+  <div id="tlsq" hidden></div>
   <div id="rotbar" hidden>
     <div class="seg" id="rotmode">
       <button type="button" data-v="spin" aria-pressed="true">转一圈</button>
@@ -1086,7 +1088,8 @@ window.addEventListener('pointermove',e=>{
     updatePanel();
   }
 });
-window.addEventListener('pointerup',e=>{
+function onUp(e){   /* 手指、笔抬起；系统打断（pointercancel）也走这里，免得拖到一半卡住 */
+  if(e.type==='pointercancel')[tc,tc2,tc3].forEach(t=>{if(t&&t.dragging&&t.pointerUp)t.pointerUp({button:0});});   /* 操纵器拖到一半被打断：让它松手 */
   if(s3drag){const i=s3DragEnd();if(i>=0)s3PointClick(i);return;}
   if(s3){s3Up(e);return;}
   if(pen){if(pen.drag){pen.drag=null;penViz();}orbit.enabled=true;if(pen.drag===null&&e.button===0)return;}
@@ -1111,7 +1114,9 @@ window.addEventListener('pointerup',e=>{
   drag=null;orbit.enabled=true;
   if(downEmpty&&Math.hypot(e.clientX-downEmpty.x,e.clientY-downEmpty.y)<4)select(null);
   downEmpty=null;updatePanel();
-});
+}
+window.addEventListener('pointerup',onUp);
+window.addEventListener('pointercancel',onUp);
 cv.addEventListener('contextmenu',e=>{
   e.preventDefault();
   if(drawing||pen)return;
@@ -6011,7 +6016,7 @@ const HELP=[
  ['文件和备份','打开','“文件 ▾ → 打开（从文件夹）”，在“文件”里选 .collage 作品。'],
  ['文件和备份','新作品','“文件 ▾ → 新作品”：清空场景开始新的。'],
  ['文件和备份','App 存了什么','只存素材库（素材、分类、抽屉、搭配）和几项设置。打开 App 时会自动检查，系统没清掉的旧数据多了就自动整理掉。“文件 ▾”里能看到 App 占了多少空间。'],
- ['录像和动画','延时录像','打开 App 就自动在录：场景有变化时存一帧，最多每 3 秒一帧（“录像 ▾”里可以改成 1 秒或 10 秒），最多留 1200 帧，超过就隔一帧删一帧，整个过程都在、只是更快。可以跟随你的视角或用固定机位，导出 30 秒或全长视频。“停止录延时”会记住，下次打开也不录。要删掉一段、只留一段或加速，用“剪辑延时录像”。'],
+ ['录像和动画','延时录像','录的是画面正中的正方形（屏幕上的虚线框，框外稍暗），1080×1080。打开 App 就自动在录：场景有变化时存一帧，最多每 3 秒一帧（“录像 ▾”里可以改成 1 秒或 10 秒），最多留 1200 帧，超过就隔一帧删一帧，整个过程都在、只是更快。可以跟随你的视角或用固定机位，导出 30 秒或全长视频。“停止录延时”会记住，下次打开也不录。要删掉一段、只留一段或加速，用“剪辑延时录像”。'],
  ['录像和动画','剪辑延时录像','“录像 ▾ → 剪辑延时录像…”全屏打开，像 Premiere：先切，再删。手指左右拉时间轴找画面，黄线（播放头）固定在正中；最上面的全貌条显示整段录像，点或拖它直接跳过去；时间轴上方有时间刻度；点“✂ 在这里切”在黄线处切一刀；点一段选中它（白框，可以选好几段），“删除选中的段”删掉，后面的自动接上；“选中的段加速 ×2”隔一帧留一帧。“上一刀、下一刀”跳到切点，“一帧”逐帧走，“播放”从黄线往后放。两根手指捏合时间轴放大缩小，放到最大一格就是一帧。可以撤销、重做，点“完成”才算数。'],
  ['录像和动画','旋转动画','“录像 ▾ → 旋转动画”：镜头转一圈，或在几个记下的视角之间平滑过渡，导出 MP4。'],
 ];
@@ -6044,7 +6049,8 @@ const HELP=[
    存的只是画面：不带操纵器、骨架标记、选框和任何界面文字。帧会存进作品，所以不录太密：有变化时最多每几秒一帧（可选），
    最多留 TLMAX 帧，超过就隔一帧删一帧，整个过程都还在，只是更快。打开 App 就自动在录，关掉会记住。 */
 const TLMAX=1200;   /* 1200 帧 = 成片 80 秒，大约 60～100 MB */
-const TL={on:true,gap:3,lastT:0,frames:[],key:'',busy:false,exporting:false,w:1280,h:720,cv:document.createElement('canvas'),
+const TL={on:true,gap:3,lastT:0,frames:[],key:'',busy:false,exporting:false,w:1080,h:1080,   /* 录正方形：画面正中最大的那个正方形 */
+  cv:document.createElement('canvas'),
   fixed:false,pose:{pos:[-460,200,1000],target:[0,0,0]}};
 TL.cv.width=TL.w;TL.cv.height=TL.h;
 function tlInfo(t){
@@ -6085,21 +6091,27 @@ function tlCapture(){
     src=cv;
     tc.visible=tv;tc2.visible=tv2;if(sel)sel.children[3].visible=bv;
   }
-  const f=Math.min((TL.w-pad*2)/src.width,(TL.h-pad*2)/src.height),dw=src.width*f,dh=src.height*f;
-  x.drawImage(src,(TL.w-dw)/2,(TL.h-dh)/2,dw,dh);
+  if(src===cv){   /* 立体场景：裁出画面正中的正方形（和屏幕上的虚线框一样） */
+    const sq=Math.min(src.width,src.height);x.drawImage(src,(src.width-sq)/2,(src.height-sq)/2,sq,sq,0,0,TL.w,TL.h);
+  }else{const f=Math.min((TL.w-pad*2)/src.width,(TL.h-pad*2)/src.height),dw=src.width*f,dh=src.height*f;x.drawImage(src,(TL.w-dw)/2,(TL.h-dh)/2,dw,dh);}
   TL.busy=true;
   TL.cv.toBlob(b=>{
     TL.busy=false;if(!b)return;
     TL.frames.push(b);
     if(TL.frames.length>TLMAX)TL.frames=TL.frames.filter((fr,i)=>i%2===0);   /* 太多时隔一帧留一帧 */
     tlInfo();
-  },'image/jpeg',0.82);
+  },'image/jpeg',0.9);
 }
 setInterval(tlCapture,300);
+function tlSquare(){   /* 屏幕上的录制范围：正中的正方形虚线框，录像开着、不在编辑表面时显示 */
+  const q=$('tlsq'),w=stage.clientWidth,h=stage.clientHeight,s=Math.min(w,h);
+  q.hidden=!TL.on||!!surf;q.style.width=q.style.height=s+'px';q.style.left=(w-s)/2+'px';q.style.top=(h-s)/2+'px';
+}
+setInterval(tlSquare,500);
 /* 剪辑延时录像（像 Premiere）：全屏打开。先在时间轴上“切”成几段，再点选不要的段“删除”，剩下的自动接上。
    下面有两条：
    全貌条：整段录像缩成一条，方框是下面时间轴正在看的范围；点或拖它直接跳过去。
-   时间轴：上面是时间刻度；黄线（播放头）固定在正中，手指左右拉动时间轴来找画面；点一段是选中或取消选中它（白框，可以选好几段）；
+   时间轴：上面是时间刻度；黄线（播放头）平时在正中，手指左右拉动时间轴来找画面（到开头、结尾时时间轴贴边，黄线往两头走）；点一段是选中或取消选中它（白框，可以选好几段）；
    两根手指捏合放大缩小，放到最大一格就是一帧。
    在副本上改，点“完成”才换进作品，点“取消”就是不改。帧只是引用，剪来剪去不占多少内存。 */
 function tlClip(){
@@ -6122,9 +6134,9 @@ function tlClip(){
   document.body.appendChild(V);
   const img=V.querySelector('#cvimg'),bar=V.querySelector('#cvbar'),ov=V.querySelector('#cvov'),info=V.querySelector('#cvinfo');
   const W=()=>bar.clientWidth||800,H=RU+TH+20,minSpan=()=>Math.max(2,Math.floor(W()/SLOT));
-  const v0=()=>cur-span/2;   /* 黄线固定在正中：看得到的是 cur 前后各半屏 */
+  const v0=()=>Math.max(0,Math.min(Math.max(0,total()-span),cur-span/2));   /* 平时黄线在正中；到了开头或结尾，时间轴贴着左边或右边，黄线往两头走 */
   const fx=i=>(i-v0())/span*W();
-  const clampSpan=()=>{span=Math.max(Math.min(minSpan(),total()),Math.min(Math.max(total(),minSpan()),span));};
+  const clampSpan=()=>{span=Math.max(minSpan(),Math.min(Math.max(total(),minSpan()),span));};   /* 帧很少时也不拉宽，排在左边 */
   function thumb(f){
     const t=thumbs.get(f);if(t)return t;
     if(f&&!want.has(f)&&window.createImageBitmap){want.add(f);createImageBitmap(f,{resizeHeight:TH*2,resizeQuality:'low'}).then(bm=>{thumbs.set(f,bm);if(thumbs.size>600){const k=thumbs.keys().next().value;const o=thumbs.get(k);o.close&&o.close();thumbs.delete(k);want.delete(k);}draw();}).catch(()=>{});}
@@ -6136,7 +6148,7 @@ function tlClip(){
     segs.forEach((s,k)=>{
       const L=Math.max(0,X(st[k])),R=Math.min(w,X(st[k]+s.length));if(R<=0||L>=w)return;
       x.save();x.beginPath();x.rect(L+1,top,Math.max(1,R-L-2),h);x.clip();
-      const tile=(sx,ww,f)=>{const bm=thumb(frame(f));if(bm)x.drawImage(bm,sx,top,ww-1,h);else{x.fillStyle='#333';x.fillRect(sx,top,ww-1,h);}};
+      const tile=(sx,ww,f)=>{const bm=thumb(frame(f)),tw2=Math.min(ww,tw);if(ww>tw){x.fillStyle='#222';x.fillRect(sx,top,ww-1,h);}if(bm)x.drawImage(bm,sx,top,tw2-1,h);else{x.fillStyle='#333';x.fillRect(sx,top,tw2-1,h);}};   /* 小图不拉宽：格子比小图宽时，多出来的留深色 */
       if(pf>=tw){for(let f=Math.max(st[k],Math.floor(st[k]+(L-X(st[k]))/pf));f<st[k]+s.length&&X(f)<w;f++)tile(X(f),pf,f);}   /* 一帧一格 */
       else for(let sx=L;sx<R;sx+=tw){const f=Math.min(st[k]+s.length-1,Math.max(st[k],Math.floor(st[k]+(sx+tw/2-X(st[k]))/pf)));tile(sx,tw,f);}   /* 一格放它中间那一帧 */
       x.restore();
@@ -6148,7 +6160,7 @@ function tlClip(){
     const n=total();
     /* 全貌条 */
     let[x,w]=fit(ov,OH);x.fillStyle='#111';x.fillRect(0,0,w,OH);
-    if(n){const pf=w/n;drawStrip(x,w,2,OH-4,i=>i*pf,pf);
+    if(n){const pf=Math.min(w/n,Math.round((OH-4)*TL.w/TL.h));drawStrip(x,w,2,OH-4,i=>i*pf,pf);
       const a=Math.max(0,v0()*pf),b2=Math.min(w,(v0()+span)*pf);x.strokeStyle='#ffd23f';x.lineWidth=2;x.strokeRect(a+1,1,Math.max(3,b2-a-2),OH-2);   /* 下面时间轴正在看的范围 */
       x.fillStyle='#ffd23f';x.fillRect(cur*pf-1,0,2,OH);}
     /* 时间轴：刻度 + 小图 + 段名 */
@@ -6167,7 +6179,7 @@ function tlClip(){
     const st=starts();x.fillStyle='#aaa';x.font='11px sans-serif';
     segs.forEach((s,k)=>{const L=Math.max(4,fx(st[k])+4);if(L<w&&fx(st[k]+s.length)>0)x.fillText('第 '+(k+1)+' 段 · '+sec(s.length),L,RU+TH+14);});
     if(pf>=SLOT){x.fillStyle='rgba(255,255,255,.9)';x.font='10px sans-serif';for(let i=Math.max(0,Math.floor(v0()));i<Math.min(n,v0()+span+1);i++)x.fillText(String(i+1),fx(i)+3,RU+TH-4);}
-    const px=fx(cur);x.fillStyle='#ffd23f';x.fillRect(px-1.5,0,3,H);x.beginPath();x.moveTo(px-6,0);x.lineTo(px+6,0);x.lineTo(px,7);x.fill();   /* 黄线固定在正中，在这一帧的左边：切就切在这里 */
+    const px=fx(cur);x.fillStyle='#ffd23f';x.fillRect(px-1.5,0,3,H);x.beginPath();x.moveTo(px-6,0);x.lineTo(px+6,0);x.lineTo(px,7);x.fill();   /* 黄线在这一帧的左边：切就切在这里 */
   }
   function show(){
     const n=total();
@@ -6231,7 +6243,7 @@ function tlClip(){
     P.delete(e.pointerId);if(P.size<2)pin=null;if(!P.size)drag=null;};
   bar.addEventListener('pointerup',up);bar.addEventListener('pointercancel',up);
   /* 全貌条：点或拖，黄线直接跳到那里 */
-  let ovd=false;const ovGo=e=>{const r=ov.getBoundingClientRect();cur=(e.clientX-r.left)/(ov.clientWidth||1)*total();show();};
+  let ovd=false;const ovGo=e=>{const r=ov.getBoundingClientRect(),pf=Math.min((ov.clientWidth||1)/total(),Math.round((OH-4)*TL.w/TL.h));cur=Math.floor((e.clientX-r.left)/pf);show();};
   ov.addEventListener('pointerdown',e=>{ov.setPointerCapture(e.pointerId);ovd=true;stop();ovGo(e);});
   ov.addEventListener('pointermove',e=>{if(ovd)ovGo(e);});
   ov.addEventListener('pointerup',()=>{ovd=false;});ov.addEventListener('pointercancel',()=>{ovd=false;});
@@ -6293,7 +6305,11 @@ async function tlExport(sec){   /* sec：最长多少秒；不给就是全长 */
     if(sec&&list.length>sec*TLFPS){           /* 超过时长：均匀抽帧 */
       const n=sec*TLFPS,all=list;list=Array.from({length:n},(_,i)=>all[Math.floor(i*all.length/n)]);
     }
-    await mp4Write(list.length,TLFPS,TL.w,TL.h,i=>createImageBitmap(list[i]),'timelapse',tlInfo);
+    await mp4Write(list.length,TLFPS,TL.w,TL.h,async i=>{   /* 以前录的 16:9 帧：放进正方形里，上下留边 */
+      const bm=await createImageBitmap(list[i]);if(bm.width===TL.w&&bm.height===TL.h)return bm;
+      const c=document.createElement('canvas');c.width=TL.w;c.height=TL.h;const y=c.getContext('2d');y.fillStyle=BG;y.fillRect(0,0,TL.w,TL.h);
+      const f=Math.min(TL.w/bm.width,TL.h/bm.height);y.drawImage(bm,(TL.w-bm.width*f)/2,(TL.h-bm.height*f)/2,bm.width*f,bm.height*f);bm.close&&bm.close();return c;
+    },'timelapse',tlInfo);
   }catch(err){tlInfo(tlFail(err));await new Promise(r=>setTimeout(r,2500));}
   TL.exporting=false;tlInfo();
 }
@@ -6303,7 +6319,7 @@ $('tl30').addEventListener('click',()=>tlExport(30));
 $('tlall').addEventListener('click',()=>tlExport(0));
 /* ---------- 旋转动画 ----------
    两种：转一圈（镜头绕当前视角中心的竖轴转）和机位过渡（按顺序在记下的视角之间平滑过渡，每到一个停一下，可以回到第一个做成循环）。
-   导出和缩时动画一样是 1280×720 的 MP4，但每秒 30 帧；一帧一帧离线算，先放大一倍画再缩小，边缘平滑。 */
+   导出和缩时动画一样是 1080×1080 的正方形 MP4，但每秒 30 帧；一帧一帧离线算，先放大一倍画再缩小，边缘平滑。 */
 const ROTFPS=30,ROT={mode:'spin',deg:360,sec:6,dir:1,keys:[],ksec:8,loop:true,grid:true,playing:null};
 function rotOpen(on){
   $('rotbar').hidden=!on;
@@ -6631,6 +6647,11 @@ window.addEventListener('touchstart',e=>{
 /* iPad 的“随手写”（Scribble）：Pencil 一动就想把笔迹认成文字，拖操纵器、调大小时会抢走动作。
    这个程序里不用随手写：Pencil 在场景、画布、数字框和所有文字框上移动时告诉系统“这一下我们自己处理”，它就不插手；画布上连按下也拦掉（画布不需要点击事件）。
    别的地方（滑杆、滚动面板、拖素材）不拦，不然 Pencil 在那里就没反应了。要打字用手指点文字框，弹出键盘。 */
+/* 键盘收起后 iPad 有时把整个页面往上推着不放，顶栏就看不见了：页面永远贴回顶上 */
+const pinTop=()=>{if(window.scrollY||window.scrollX||document.documentElement.scrollTop||document.body.scrollTop){window.scrollTo(0,0);document.documentElement.scrollTop=document.body.scrollTop=0;}};
+window.addEventListener('scroll',pinTop);
+document.addEventListener('focusout',()=>setTimeout(pinTop,60));
+if(window.visualViewport)visualViewport.addEventListener('resize',()=>setTimeout(pinTop,60));
 const stylus=e=>[...e.changedTouches].some(t=>t.touchType==='stylus');
 const ownMove=t=>!!(t&&t.closest&&t.closest('#stage,canvas,label.f,input:not([type=range]):not([type=checkbox]),textarea,select,[contenteditable]'));
 document.addEventListener('touchmove',e=>{if(stylus(e)&&ownMove(e.target))e.preventDefault();},{passive:false});
