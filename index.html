@@ -1575,7 +1575,7 @@ function szUse(it,mat){
 }
 let libQ=Promise.resolve();   /* 一个个写，连着点两次也不会互相盖掉 */
 function libRemember(it,patch,msg){
-  vSibs(it).forEach(s=>{Object.assign(s,patch);libQ=libQ.then(()=>appPut(s.app,patch)).catch(()=>{});});
+  vSibs(it).forEach(s=>{Object.assign(s,patch);libQ=libQ.then(()=>appPut(s.app,patch)).catch(err=>{console.warn(err);libMsg('没记住（'+(err&&(err.message||err.name)||'未知原因')+'），请再试一次');});});
   libMsg('「'+(it.name||'未命名')+'」'+msg);
 }
 function sxSave(g){   /* 记住大小和位置：一起记，同一件的所有颜色都记 */
@@ -1699,7 +1699,9 @@ function dbOpen(){
   });
   return _db;
 }
-async function idb(mode,fn,store){   /* store：'kv'（默认，零散的设置）或 'lib'（内置素材库） */
+let _tidy=null;   /* 正在整理空间（把数据搬到新数据库）：这期间别的读写先等它搬完，免得写进马上要删掉的旧库，素材丢失 */
+async function idb(mode,fn,store){if(_tidy)await _tidy.catch(()=>{});return idbRaw(mode,fn,store);}
+async function idbRaw(mode,fn,store){   /* store：'kv'（默认，零散的设置）或 'lib'（内置素材库） */
   const d=await dbOpen();
   return new Promise((res,rej)=>{
     try{const t=d.transaction(store||'kv',mode),r=fn(t.objectStore(store||'kv'));let v;r.onsuccess=()=>{v=r.result;};r.onerror=()=>rej(r.error);t.oncomplete=()=>res(v);t.onabort=()=>rej(t.error||r.error);}
@@ -1733,7 +1735,7 @@ function importFiles(files,e){
     if(!items.length){old();return;}
     libMsg('存进素材库「'+libCat+(libSub?' / '+libSub:'')+'」'+items.length+' 张');
     if(items.length===1)useItem(items[0],e);   /* 一张：顺便放进场景；一次导入好几张只进素材库 */
-  }).catch(err=>{console.warn(err);old();});
+  }).catch(err=>{console.warn(err);libMsg('没存进素材库（'+(err&&(err.message||err.name)||'未知原因')+'），这次只放进了场景，请再试一次或截图给我');old();});
 }
 
 /* ---------- 文字 ----------
@@ -2142,14 +2144,20 @@ const WARD0=[['身体','Skin',['身体','手臂','腿','脸','妆容','头发','
 let WARD=WARD0.map(([k,en,subs])=>({k,en,subs:subs.slice()}));
 const INBOX='待整理',SETS='搭配',DRAWERS='抽屉',CANVU=0.175;   /* CANVU：原画布 1 像素 = 场景里多少，和普通素材的大小一致 */
 let drawers=[],sets=[];
-const wardSave=()=>idb('readwrite',st=>st.put(WARD,'ward')).catch(()=>{});
-const drSave=()=>idb('readwrite',st=>st.put(drawers,'drawers')).catch(()=>{});
-const setsSave=()=>idb('readwrite',st=>st.put(sets.map(({_url,...s})=>s),'sets')).catch(()=>{});
+const kvFail=what=>err=>{console.warn(err);libMsg(what+'没存上（'+(err&&(err.message||err.name)||'未知原因')+'），请再试一次');};   /* 存不上要说出来，不悄悄丢掉 */
+const wardSave=()=>idb('readwrite',st=>st.put(WARD,'ward')).catch(kvFail('分类'));
+const drSave=()=>idb('readwrite',st=>st.put(drawers,'drawers')).catch(kvFail('抽屉'));
+const setsSave=async()=>{   /* 搭配的缩略图存成原始字节，不存 Blob（iPad Safari 存 Blob 容易出错） */
+  try{
+    const L=await Promise.all(sets.map(async({_url,...x})=>x.thumb instanceof Blob?Object.assign({},x,{thumb:{ab:await x.thumb.arrayBuffer(),type:x.thumb.type}}):x));
+    await idb('readwrite',st=>st.put(L,'sets'));
+  }catch(err){kvFail('搭配')(err);}
+};
 async function wardLoad(){
   try{
     const w=await idb('readonly',st=>st.get('ward'));if(w&&w.length)WARD=w;
     drawers=(await idb('readonly',st=>st.get('drawers')))||[];
-    sets=(await idb('readonly',st=>st.get('sets')))||[];
+    sets=((await idb('readonly',st=>st.get('sets')))||[]).map(x=>x.thumb&&x.thumb.ab?Object.assign({},x,{thumb:new Blob([x.thumb.ab],{type:x.thumb.type||'image/jpeg'})}):x);
   }catch(err){}
 }
 function vKey(it){return it.app!=null&&it.color?it.cat+'|'+(it.sub||'')+'|'+it.name:null;}   /* 颜色版本归在一起的依据 */
@@ -2453,14 +2461,18 @@ async function pcImport(file){
 const LIBSYS=['示例','本作品','带骨架','搭配','抽屉'];   /* 这几个是程序自己的，不能往里存 */
 let appCats=[];
 function libDB(mode,fn){return idb(mode,fn,'lib');}
-function appSaveCats(){return idb('readwrite',st=>st.put(appCats,'appcats')).catch(()=>{});}
+function appSaveCats(){return idb('readwrite',st=>st.put(appCats,'appcats')).catch(kvFail('分类'));}
 function appPersist(){try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();}catch(err){}}   /* 请浏览器别自动清掉这些素材 */
-function appItem(r){const{blob,orig,mask,obx,id,...m}=r;   /* orig、mask、obx 是以前抠图功能留下的，不用了 */
+function appItem(r){const{blob,ab,type,orig,mask,obx,id,...m}=r;   /* orig、mask、obx 是以前抠图功能留下的，不用了 */
   return Object.assign({mat:null,bones:null},m,{sub:r.sub||'',app:id});}   /* 记录里除了图，别的都带上 */
-async function appBlob(id){const r=await libDB('readonly',st=>st.get(id));if(!r)throw new Error('gone');return r.blob;}
+async function appBlob(id){   /* 新存的是 ab（图的原始字节）+ type；以前存的是 blob */
+  const r=await libDB('readonly',st=>st.get(id));if(!r)throw new Error('gone');
+  return r.ab?new Blob([r.ab],{type:r.type||'image/png'}):r.blob;
+}
 function itemFile(it){return appBlob(it.app);}
 async function appAdd(blob,cat,sub,name,extra){
-  const r=Object.assign({},extra||{},{cat,sub:sub||'',name,t:Date.now(),blob});
+  /* 图存成原始字节（ArrayBuffer），不存 Blob：iPad 的 Safari 把 Blob 存进数据库时常出错，或者过一阵读不出来 */
+  const r=Object.assign({},extra||{},{cat,sub:sub||'',name,t:Date.now(),ab:await blob.arrayBuffer(),type:blob.type||'image/png'});
   if(!r.dot)r.dot=await blobDot(blob);
   r.id=await libDB('readwrite',st=>st.add(r));
   const it=appItem(r);libItems.push(it);appPersist();return it;
@@ -2469,12 +2481,21 @@ async function appPut(id,patch){   /* 改一张内置素材：读出来、合并
   const r=await libDB('readonly',st=>st.get(id));if(!r)return null;
   Object.assign(r,patch);await libDB('readwrite',st=>st.put(r));return r;
 }
+async function libEach(fn){   /* 用游标把素材库从头读一遍，每条交给 fn，收集返回值 */
+  if(_tidy)await _tidy.catch(()=>{});
+  const d=await dbOpen(),out=[];
+  return new Promise((res,rej)=>{
+    const t=d.transaction('lib','readonly'),q=t.objectStore('lib').openCursor();
+    q.onsuccess=()=>{const c=q.result;if(c){out.push(fn(c.value));c.continue();}};
+    q.onerror=()=>rej(q.error);t.oncomplete=()=>res(out);t.onabort=()=>rej(t.error||q.error);
+  });
+}
 async function appLoad(){
   try{
     await wardLoad();
-    const all=await libDB('readonly',st=>st.getAll());
+    const all=await libEach(r=>appItem(r));   /* 一条一条读，只留文字信息，图不常驻内存 */
     appCats=(await idb('readonly',st=>st.get('appcats')))||[];
-    all.forEach(r=>libItems.push(appItem(r)));
+    all.forEach(it=>libItems.push(it));
     if(all.length){const last=all.reduce((a,b)=>b.t>a.t?b:a);libCat=last.cat;libSub=null;}   /* 打开时显示最近存过素材的分类 */
     renderLib();
   }catch(err){console.warn('内置素材库读不出来',err);}
@@ -7073,8 +7094,8 @@ pinchOn(amv,{
    6 小时内最多一次，免得系统的数字不准时每次打开都整理。整理时先不读素材库，整理完再读。 */
 const mb=n=>n>=1073741824?(n/1073741824).toFixed(1)+' GB':(n/1048576).toFixed(n<10485760?1:0)+' MB';
 async function spaceInfo(){
-  const lib=await libDB('readonly',st=>st.getAll()),kv=await idb('readonly',st=>st.getAll());
-  let used=0;lib.forEach(r=>{used+=r.blob instanceof Blob?r.blob.size:0;});
+  const sz=await libEach(r=>r.ab?r.ab.byteLength:r.blob instanceof Blob?r.blob.size:0),kv=await idb('readonly',st=>st.getAll());
+  let used=0;sz.forEach(n=>{used+=n;});
   kv.forEach(v=>{used+=v instanceof Blob?v.size:JSON.stringify(v||'').length;});
   const est=navigator.storage&&navigator.storage.estimate?(await navigator.storage.estimate()).usage||0:0;
   return{used,est};
@@ -7087,10 +7108,10 @@ async function rebuildStore(){
   const put=(store,v,k)=>new Promise((res,rej)=>{const t=dst.transaction(store,'readwrite');k===undefined?t.objectStore(store).put(v):t.objectStore(store).put(v,k);t.oncomplete=res;t.onabort=t.onerror=()=>rej(t.error);});
   const count=store=>new Promise((res,rej)=>{const r=dst.transaction(store).objectStore(store).count();r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);});
   try{
-    const libKeys=await libDB('readonly',st=>st.getAllKeys());
-    for(let i=0;i<libKeys.length;i++){$('fileinfo').textContent='整理空间：素材 '+(i+1)+' / '+libKeys.length;await put('lib',await libDB('readonly',st=>st.get(libKeys[i])));}   /* 一条一条来，不一次读进内存 */
-    const kvKeys=await idb('readonly',st=>st.getAllKeys());
-    for(const k of kvKeys)await put('kv',await idb('readonly',st=>st.get(k)),k);
+    const libKeys=await idbRaw('readonly',st=>st.getAllKeys(),'lib');
+    for(let i=0;i<libKeys.length;i++){$('fileinfo').textContent='整理空间：素材 '+(i+1)+' / '+libKeys.length;await put('lib',await idbRaw('readonly',st=>st.get(libKeys[i]),'lib'));}   /* 一条一条来，不一次读进内存 */
+    const kvKeys=await idbRaw('readonly',st=>st.getAllKeys());
+    for(const k of kvKeys)await put('kv',await idbRaw('readonly',st=>st.get(k)),k);
     if(await count('lib')!==libKeys.length||await count('kv')!==kvKeys.length)throw new Error('复制的条数对不上');
   }catch(err){dst.close();await del(nw);fileInfo();throw err;}
   dst.close();
@@ -7129,7 +7150,7 @@ async function autoTidy(){
     if(extra<1073741824)return;
     try{localStorage.setItem('collage-tidy',String(Date.now()));}catch(err){}
     $('fileinfo').textContent='发现 '+mb(extra)+' 没清掉的旧数据，正在自动整理，请稍等…';
-    await rebuildStore();
+    _tidy=rebuildStore();try{await _tidy;}finally{_tidy=null;}
     const S2=await spaceInfo();$('fileinfo').textContent='自动整理完：App 现在占 '+mb(S2.est);
   }catch(err){console.warn('自动整理没成功',err);fileInfo();}
 }
