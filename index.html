@@ -201,6 +201,9 @@ body.touch #tbar button{min-height:44px;min-width:64px;font-size:15px}
 #latbar button{white-space:nowrap}
 #penbar{width:max-content;max-width:calc(100% - 20px);flex-wrap:wrap;justify-content:center}
 #penbar button{white-space:nowrap}
+#tlwarn{position:absolute;top:10px;left:50%;transform:translateX(-50%);z-index:30;display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:center;
+  max-width:calc(100% - 20px);padding:8px 10px;border-radius:12px;background:var(--panel,#fff);box-shadow:0 4px 18px rgba(0,0,0,.18);font-size:13px}
+#tlwarn[hidden]{display:none}
 #tlsq{position:absolute;pointer-events:none;border:1.5px dashed rgba(0,0,0,.35);box-shadow:0 0 0 9999px rgba(0,0,0,.06)}   /* 延时录像录的范围 */
 #hint{position:absolute;left:14px;right:14px;bottom:calc(76px + env(safe-area-inset-bottom));color:var(--muted);font-size:11px;pointer-events:none}
 #err{position:absolute;inset:0;display:none;align-items:center;justify-content:center;padding:24px;text-align:center}
@@ -401,11 +404,6 @@ body.touch #help{width:420px;font-size:13px;max-height:calc(100% - 96px)}   /* �
   <details class="dd"><summary class="b">录像 ▾</summary><div class="ddp">
     <span id="tlinfo" style="font-size:11px;color:var(--muted)">延时录像 0 帧</span>
     <button class="b" id="tlrec" type="button" aria-pressed="true">停止录延时</button>
-    <select id="tlgap" class="b" aria-label="多久存一帧">
-      <option value="1">有变化时最多每 1 秒一帧</option>
-      <option value="3" selected>有变化时最多每 3 秒一帧</option>
-      <option value="10">有变化时最多每 10 秒一帧</option>
-    </select>
     <select id="tlmode" class="b" aria-label="录像机位">
       <option value="follow">跟随我的视角</option>
       <option value="fixed">固定机位</option>
@@ -413,6 +411,7 @@ body.touch #help{width:420px;font-size:13px;max-height:calc(100% - 96px)}   /* �
     <button class="b" id="tlpose" type="button" hidden>把当前视角设为机位</button>
     <button class="b" id="tl30" type="button">导出 30 秒</button>
     <button class="b" id="tlall" type="button">导出全长</button>
+    <button class="b" id="tlclr" type="button">导出全长并清空</button>
     <button class="b" id="tlcut" type="button">剪辑延时录像…</button>
     <hr>
     <button class="b" id="rotopen" type="button">旋转动画…</button>
@@ -431,6 +430,7 @@ body.touch #help{width:420px;font-size:13px;max-height:calc(100% - 96px)}   /* �
   <div id="err">三维组件没有加载成功，请检查网络后刷新页面。</div>
   <div id="hint" hidden></div>
   <div id="tlsq" hidden></div>
+  <div id="tlwarn" hidden><span id="tlwtxt"></span><button class="b" id="tlwgo" type="button">导出这段并清空</button><button class="b" id="tlwno" type="button">稍后</button></div>
   <div id="rotbar" hidden>
     <div class="seg" id="rotmode">
       <button type="button" data-v="spin" aria-pressed="true">转一圈</button>
@@ -5211,7 +5211,7 @@ function spenStyleSet(){   /* 样式栏改了：钢笔开着就改正在画的�
 $('spbm').addEventListener('click',()=>{if(!surf)return;surf.pickBead=!surf.pickBead;spenToUI();});   /* 下一次点左边素材库：不贴上去，而是选成排列的素材 */
 $('sptool').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;penTool=b.dataset.v;if(pen&&pen.sv)pen.tool=penTool;spenUI();});
 $('spok').addEventListener('click',()=>{if(surf&&surf.pen)spenCommit();});
-function closeSurf(){surfPaint.c=null;TL.lastT=0;TL.key='';if(surf.pen)spenEnd();const g=surf.g;surf=null;$('spbar').hidden=true;$('mzbar').hidden=true;$('pcbar').hidden=true;$('erbar').hidden=true;$('surf').hidden=true;applyFaces(g);updatePanel();txUI();}
+function closeSurf(){surfPaint.c=null;if(surf.pen)spenEnd();const g=surf.g;surf=null;$('spbar').hidden=true;$('mzbar').hidden=true;$('pcbar').hidden=true;$('erbar').hidden=true;$('surf').hidden=true;applyFaces(g);updatePanel();txUI();}
 function surfSnap(){markDirty();surf.undo.push(JSON.stringify(surf.g.userData.faces));if(surf.undo.length>60)surf.undo.shift();surf.redo=[];}
 function surfUndo(quiet){   /* quiet：动作作废时退回去，不算一步，不留给重做 */
   const s=surf.undo.pop();if(!s)return;
@@ -6339,7 +6339,7 @@ const HELP=[
  ['文件和备份','打开','“文件 ▾ → 打开（从文件夹）”，在“文件”里选 .collage 作品。'],
  ['文件和备份','新作品','“文件 ▾ → 新作品”：清空场景开始新的。'],
  ['文件和备份','App 存了什么','只存素材库（素材、分类、抽屉、搭配）和几项设置。打开 App 时会自动检查，系统没清掉的旧数据多了就自动整理掉。“文件 ▾”里能看到 App 占了多少空间。'],
- ['录像和动画','延时录像','用一台正方形的镜头直接拍，1080×1080，不是截屏幕：跟随视角时拍到的范围就是屏幕上的虚线框（框外稍暗）。编辑表面时不录，关掉后马上补一帧。导出时每两帧之间柔和过渡，不会一下一下跳。打开 App 就自动在录：场景有变化时存一帧，最多每 3 秒一帧（“录像 ▾”里可以改成 1 秒或 10 秒），最多留 1200 帧，超过就隔一帧删一帧，整个过程都在、只是更快。可以跟随你的视角或用固定机位（画面最稳，转视角不影响录像），导出 30 秒或全长视频。“停止录延时”会记住，下次打开也不录。要删掉一段、只留一段或加速，用“剪辑延时录像”。'],
+ ['录像和动画','延时录像','录屏幕正中的正方形（屏幕上的虚线框，框外稍暗），720×720。打开 App 就自动在录：每 0.3 秒看一次，素材、光照或表面有变化就存一帧，单纯转视角、放大检查不录。编辑表面时录这一面的平面图。机位两种：“跟随我的视角”和“固定机位”。最多留 6000 帧，超过就隔一帧删一帧，整个过程都在、只是更快。帧存进作品。录到 1500 帧（或约 90 MB）时顶上会提醒：点“导出这段并清空”，导出这一段视频，同时把这些帧从作品里删掉，再操作就录新的一段，内存和作品文件都不会越来越大；点“稍后”就再录 500 帧再提醒。“录像 ▾ → 导出全长并清空”随时都能用。导出 30 秒或全长视频（每秒 15 帧）。“停止录延时”会记住，下次打开也不录。要删掉一段、只留一段或加速，用“剪辑延时录像”。'],
  ['录像和动画','剪辑延时录像','“录像 ▾ → 剪辑延时录像…”全屏打开，像 Premiere：先切，再删。手指左右拉时间轴找画面，黄线（播放头）固定在正中；最上面的全貌条显示整段录像，点或拖它直接跳过去；时间轴上方有时间刻度；点“✂ 在这里切”在黄线处切一刀；点一段选中它（白框，可以选好几段），“删除选中的段”删掉，后面的自动接上；“选中的段加速”按选的倍数（×1.5 到 ×16）抽帧；顶上显示剪完的总时长。“上一刀、下一刀”跳到切点，“一帧”逐帧走，“播放”从黄线往后放。两根手指捏合时间轴放大缩小，放到最大一格就是一帧。可以撤销、重做，点“完成”才算数。'],
  ['录像和动画','旋转动画','“录像 ▾ → 旋转动画”：镜头转一圈，或在几个记下的视角之间平滑过渡，导出 MP4。'],
 ];
@@ -6366,52 +6366,70 @@ const HELP=[
   $('helpx').addEventListener('click',()=>show(false));
 })();
 
-/* ---------- 延时录像 ----------
-   每 0.3 秒看一次：场景里的素材、光照或表面贴花有变化，就存一帧。单纯转视角、缩放视图不算变化，不存。
+/* ---------- 延时录像（照旧版的录法） ----------
+   每 0.3 秒看一次：场景里的素材、光照或表面贴花有变化，就存一帧，没有间隔限制。单纯转视角、缩放视图不算变化，不存。
    机位两种：跟随（存的是你当时看到的角度）和固定（始终从同一个机位拍，你怎么转视角都不影响录像）。
-   存的只是画面：不带操纵器、骨架标记、选框和任何界面文字。帧会存进作品，所以不录太密：有变化时最多每几秒一帧（可选），
+   直接用屏幕上刚画好的画面，裁出正中的正方形（屏幕上的虚线框），缩成 720×720；编辑表面时录这一面的平面图。
+   存的只是画面：不带操纵器、骨架标记、选框和任何界面文字。帧存进作品。
    最多留 TLMAX 帧，超过就隔一帧删一帧，整个过程都还在，只是更快。打开 App 就自动在录，关掉会记住。 */
-const TLMAX=1200;   /* 1200 帧 = 成片 80 秒，大约 60～100 MB */
-const TL={on:true,gap:3,lastT:0,frames:[],key:'',busy:false,exporting:false,w:1080,h:1080,   /* 录正方形：画面正中最大的那个正方形 */
+const TLMAX=6000;   /* 6000 帧 = 成片 400 秒；720×720 一帧大约 40～70 KB */
+const TLWARN=1500,TLWARNMB=90;   /* 录到这么多帧或这么多 MB 时，提醒先导出这一段（内存够用、保存也快） */
+const TL={on:true,mode:'follow',warnAt:TLWARN,frames:[],key:'',busy:false,exporting:false,w:720,h:720,
   cv:document.createElement('canvas'),
-  fixed:false,pose:{pos:[-460,200,1000],target:[0,0,0]}};
+  pose:{pos:[-460,200,1000],target:[0,0,0]}};
 TL.cv.width=TL.w;TL.cv.height=TL.h;
 function tlInfo(t){
   const mb=TL.frames.reduce((a,b)=>a+b.size,0)/1048576;
   $('tlinfo').textContent=t||('延时录像 '+TL.frames.length+' 帧'+(mb>=0.1?'，'+mb.toFixed(mb<10?1:0)+' MB':'')+(TL.on?' · 正在录':''));
+  tlWarn();
 }
 function tlRecUI(){$('tlrec').setAttribute('aria-pressed',String(TL.on));$('tlrec').textContent=TL.on?'停止录延时':'开始录延时';tlInfo();}
-try{const v=JSON.parse(localStorage.getItem('collage-tl')||'null');if(v){TL.on=v.on!==false;TL.gap=+v.gap||3;}}catch(err){}
-$('tlgap').value=String(TL.gap);tlRecUI();
-const tlSaveSet=()=>{try{localStorage.setItem('collage-tl',JSON.stringify({on:TL.on,gap:TL.gap}));}catch(err){}};
+try{const v=JSON.parse(localStorage.getItem('collage-tl')||'null');if(v)TL.on=v.on!==false;}catch(err){}
+tlRecUI();
+const tlSaveSet=()=>{try{localStorage.setItem('collage-tl',JSON.stringify({on:TL.on}));}catch(err){}};
 $('tlrec').addEventListener('click',()=>{TL.on=!TL.on;TL.key='';tlSaveSet();tlRecUI();});
-$('tlgap').addEventListener('change',()=>{TL.gap=+$('tlgap').value||3;tlSaveSet();});
 $('tlcut').addEventListener('click',()=>tlClip());
 function tlKey(){
+  if(surf)return'surf'+surf.face+JSON.stringify(surf.g.userData.faces);
   return JSON.stringify([pieces.map(ser),$('lsun').value,$('lamb').value,$('laz').value,$('lel').value,$('lfollow').checked]);
 }
 function tlCapture(){
-  if(!TL.on||TL.busy||TL.exporting||drawing||document.hidden||surf)return;   /* 编辑表面时不录：关掉表面编辑后马上补一帧立体的，画面不会在平面图和立体之间来回跳 */
-  if(performance.now()-TL.lastT<TL.gap*1000)return;   /* 不录太密，也不频繁比较（比较要把整个场景转成文字） */
+  if(!TL.on||TL.busy||TL.exporting||drawing||document.hidden||(surf&&surf.live))return;   /* 正在画一笔时不录，免得卡一下 */
   if(!TL.frames.length&&!pieces.length)return;   /* 场景还是空的，不录 */
-  TL.lastT=performance.now();
   const k=tlKey();if(k===TL.key)return;
   TL.key=k;
-  /* 用一台正方形的镜头直接画一帧（不是截屏幕再裁）：跟随就是你现在的角度，固定就是记下的机位 */
-  const p=TL.fixed?{pos:new THREE.Vector3().fromArray(TL.pose.pos),tgt:new THREE.Vector3().fromArray(TL.pose.target)}:{pos:camera.position.clone(),tgt:orbit.target.clone()};
-  const x=TL.cv.getContext('2d');x.drawImage(rotFrame(p,TL.w,TL.h,1,grid.visible),0,0);
+  const x=TL.cv.getContext('2d');x.fillStyle=BG;x.fillRect(0,0,TL.w,TL.h);
+  if(surf){   /* 编辑表面时录这一面的平面图，放进正方形里 */
+    let src=faceCanvas(surf.g,surf.face,1);const pad=24;
+    if(surf.face==='back'){const c=document.createElement('canvas');c.width=src.width;c.height=src.height;const y=c.getContext('2d');y.translate(c.width,0);y.scale(-1,1);y.drawImage(src,0,0);src=c;}
+    const f=Math.min((TL.w-pad*2)/src.width,(TL.h-pad*2)/src.height),dw=src.width*f,dh=src.height*f;
+    x.drawImage(src,(TL.w-dw)/2,(TL.h-dh)/2,dw,dh);
+  }else{      /* 立体场景：先把操纵器和骨架标记藏起来，在屏幕画布上画一帧，裁出正中的正方形，再放回去 */
+    const tv=tc.visible,tv2=tc2.visible,hid=[];
+    scene.traverse(o=>{if(o.userData&&o.userData.viz&&o.visible)hid.push(o);});
+    tc.visible=false;tc2.visible=false;hid.forEach(o=>{o.visible=false;});
+    if(TL.mode==='fixed'){   /* 固定机位：临时把镜头挪到机位拍一帧，再原样放回去 */
+      const cp=camera.position.clone(),cq=camera.quaternion.clone();
+      camera.position.fromArray(TL.pose.pos);camera.lookAt(new THREE.Vector3().fromArray(TL.pose.target));camera.updateMatrixWorld();
+      renderer.render(scene,camera);
+      camera.position.copy(cp);camera.quaternion.copy(cq);camera.updateMatrixWorld();
+    }else renderer.render(scene,camera);
+    const sq=Math.min(cv.width,cv.height);x.imageSmoothingQuality='high';
+    x.drawImage(cv,(cv.width-sq)/2,(cv.height-sq)/2,sq,sq,0,0,TL.w,TL.h);
+    tc.visible=tv;tc2.visible=tv2;hid.forEach(o=>{o.visible=true;});
+  }
   TL.busy=true;
   TL.cv.toBlob(b=>{
     TL.busy=false;if(!b)return;
     TL.frames.push(b);
     if(TL.frames.length>TLMAX)TL.frames=TL.frames.filter((fr,i)=>i%2===0);   /* 太多时隔一帧留一帧 */
     tlInfo();
-  },'image/jpeg',0.9);
+  },'image/jpeg',0.93);
 }
 setInterval(tlCapture,300);
 function tlSquare(){   /* 屏幕上的录制范围：正中的正方形虚线框，录像开着、不在编辑表面时显示 */
   const q=$('tlsq'),w=stage.clientWidth,h=stage.clientHeight,s=Math.min(w,h);
-  q.hidden=!TL.on||!!surf||TL.fixed;q.style.width=q.style.height=s+'px';q.style.left=(w-s)/2+'px';q.style.top=(h-s)/2+'px';
+  q.hidden=!TL.on||!!surf||TL.mode!=='follow';q.style.width=q.style.height=s+'px';q.style.left=(w-s)/2+'px';q.style.top=(h-s)/2+'px';
 }
 setInterval(tlSquare,500);
 /* 剪辑延时录像（像 Premiere）：全屏打开。先在时间轴上“切”成几段，再点选不要的段“删除”，剩下的自动接上。
@@ -6606,7 +6624,16 @@ async function mp4Write(n,fps,W,H,frame,base,info){
   setTimeout(()=>URL.revokeObjectURL(a.href),60000);
 }
 const tlFail=err=>err&&err.message==='mux'?'导出失败：载入不了导出组件，请检查网络':err&&err.message==='codec'?'这个浏览器不能导出 MP4':'导出失败';
-async function tlExport(sec){   /* sec：最长多少秒；不给就是全长 */
+function tlWarn(){   /* 录到一定量：顶上弹出提醒，可以先导出这一段并清空，再操作就从新的一段开始录 */
+  const n=TL.frames.length,mb=TL.frames.reduce((a,f)=>a+f.size,0)/1048576;
+  if(TL.exporting||!(n>=TL.warnAt||mb>=TLWARNMB*TL.warnAt/TLWARN)){$('tlwarn').hidden=true;return;}
+  $('tlwtxt').textContent='延时录像已经 '+n+' 帧（约 '+Math.round(mb)+' MB），建议先导出这一段';
+  $('tlwarn').hidden=false;
+}
+$('tlwgo').addEventListener('click',()=>tlExport(0,true));
+$('tlwno').addEventListener('click',()=>{TL.warnAt=TL.frames.length+500;$('tlwarn').hidden=true;});   /* 稍后：再录 500 帧再提醒 */
+$('tlclr').addEventListener('click',()=>tlExport(0,true));
+async function tlExport(sec,clear){   /* sec：最长多少秒；不给就是全长。clear：导出成功后把导出的这些帧从作品里删掉，之后录的是新的一段 */
   if(TL.exporting||!TL.frames.length)return;
   if(!window.VideoEncoder){tlInfo('这个浏览器不能导出视频');return;}
   TL.exporting=true;
@@ -6616,34 +6643,28 @@ async function tlExport(sec){   /* sec：最长多少秒；不给就是全长 */
     if(sec&&list.length>sec*TLFPS){           /* 超过时长：均匀抽帧 */
       const n=sec*TLFPS,all=list;list=Array.from({length:n},(_,i)=>all[Math.floor(i*all.length/n)]);
     }
-    /* 柔和过渡：每帧占两格（每秒 30 格，速度不变），第二格是这一帧和下一帧各一半叠在一起，不会一下一下跳 */
-    const c=document.createElement('canvas');c.width=TL.w;c.height=TL.h;const y=c.getContext('2d'),bms=new Map();
-    const bmp=async k=>{
-      if(!bms.has(k)){bms.set(k,await createImageBitmap(list[k]));for(const [kk,v] of bms)if(kk<k-1){v.close&&v.close();bms.delete(kk);}}
-      return bms.get(k);
-    };
-    const put=(bm,a)=>{   /* 铺满正方形；以前录的长方形帧裁掉两边，不留边 */
-      const f=Math.max(TL.w/bm.width,TL.h/bm.height);y.globalAlpha=a;y.drawImage(bm,(TL.w-bm.width*f)/2,(TL.h-bm.height*f)/2,bm.width*f,bm.height*f);
-    };
-    try{
-      await mp4Write(list.length*2,TLFPS*2,TL.w,TL.h,async o=>{
-        const i=o>>1;y.globalAlpha=1;y.fillStyle=BG;y.fillRect(0,0,TL.w,TL.h);
-        put(await bmp(i),1);
-        if(o&1&&i+1<list.length)put(await bmp(i+1),0.5);
-        y.globalAlpha=1;return c;
-      },'timelapse',tlInfo);
-    }finally{bms.forEach(v=>v.close&&v.close());}
+    await mp4Write(list.length,TLFPS,TL.w,TL.h,async i=>{   /* 每帧停 1/15 秒；以前录的别的尺寸的帧：铺满正方形（多出的裁掉） */
+      const bm=await createImageBitmap(list[i]);if(bm.width===TL.w&&bm.height===TL.h)return bm;
+      const c=document.createElement('canvas');c.width=TL.w;c.height=TL.h;const y=c.getContext('2d');y.imageSmoothingQuality='high';
+      const f=Math.max(TL.w/bm.width,TL.h/bm.height);y.drawImage(bm,(TL.w-bm.width*f)/2,(TL.h-bm.height*f)/2,bm.width*f,bm.height*f);bm.close&&bm.close();return c;
+    },'timelapse',tlInfo);
+    if(clear){TL.frames.splice(0,list.length);TL.warnAt=TLWARN;markDirty();}   /* 录像时导出不录新帧，所以删掉的正好是导出的这些 */
   }catch(err){tlInfo(tlFail(err));await new Promise(r=>setTimeout(r,2500));}
   TL.exporting=false;tlInfo();
 }
-$('tlmode').addEventListener('change',()=>{TL.fixed=$('tlmode').value==='fixed';$('tlpose').hidden=!TL.fixed;});
-$('tlpose').addEventListener('click',()=>{TL.pose={pos:camera.position.toArray(),target:orbit.target.toArray()};TL.key='';});   /* 换了机位，下一次检查时补拍一帧 */
+function tlModeUI(){$('tlmode').value=TL.mode;$('tlpose').hidden=TL.mode!=='fixed';}
+$('tlmode').addEventListener('change',()=>{TL.mode=$('tlmode').value;TL.key='';tlModeUI();markDirty();});
+$('tlpose').addEventListener('click',()=>{   /* 换了机位或方向，下一次检查时补拍一帧 */
+  TL.pose={pos:camera.position.toArray(),target:orbit.target.toArray()};
+  TL.key='';markDirty();
+});
+tlModeUI();
 $('tl30').addEventListener('click',()=>tlExport(30));
 $('tlall').addEventListener('click',()=>tlExport(0));
 /* ---------- 旋转动画 ----------
    两种：转一圈（镜头绕当前视角中心的竖轴转）和机位过渡（按顺序在记下的视角之间平滑过渡，每到一个停一下，可以回到第一个做成循环）。
-   导出和缩时动画一样是 1080×1080 的正方形 MP4，但每秒 30 帧；一帧一帧离线算，先放大一倍画再缩小，边缘平滑。 */
-const ROTFPS=30,ROT={mode:'spin',deg:360,sec:6,dir:1,keys:[],ksec:8,loop:true,grid:true,playing:null};
+   导出 1080×1080 的正方形 MP4，但每秒 30 帧；一帧一帧离线算，先放大一倍画再缩小，边缘平滑。 */
+const ROTFPS=30,ROTW=1080,ROT={mode:'spin',deg:360,sec:6,dir:1,keys:[],ksec:8,loop:true,grid:true,playing:null};
 function rotOpen(on){
   $('rotbar').hidden=!on;
   if(on){ROT.grid=grid.visible;$('rotgrid').checked=ROT.grid;rotUI();}
@@ -6722,28 +6743,37 @@ function rotPreview(){
   };
   step();
 }
-function rotFrame(p,W,H,SS=2,gridOn=ROT.grid){   /* 按这个机位画一帧（不动屏幕上的画面），返回画好的 W×H 画布；SS：先放大几倍画 */
-  const RW=W*SS,RH=H*SS;
-  if(!ROT.rt||ROT.rt.width!==RW){if(ROT.rt)ROT.rt.dispose();ROT.rt=new THREE.WebGLRenderTarget(RW,RH,{stencilBuffer:true});   /* 24 位深度，和屏幕一样精细；默认 16 位时离得近的层会互相穿插（穿模） */ROT.px=new Uint8Array(RW*RH*4);
-    ROT.big=document.createElement('canvas');ROT.big.width=RW;ROT.big.height=RH;ROT.out=document.createElement('canvas');ROT.out.width=W;ROT.out.height=H;}
-  const cp=camera.position.clone(),cq=camera.quaternion.clone(),ca=camera.aspect,gv=grid.visible,t1=tc.visible,t2=tc2.visible,hid=[];
+const RTC={};   /* 离屏画布按尺寸各留一份，录延时和导出旋转动画互不打扰 */
+function rotFrame(p,W,H,SS=2,gridOn=ROT.grid){   /* 按这个机位画一帧（不动屏幕上的画面），返回画好的 W×H 画布；SS：先放大几倍画。p.fov：可另给视角 */
+  const RW=W*SS,RH=H*SS,ms=SS===1&&renderer.capabilities.isWebGL2&&THREE.WebGLMultisampleRenderTarget,key=RW+'x'+RH+(ms?'m':'');
+  let C=RTC[key];
+  if(!C){   /* 24 位深度（带模板缓冲才有），和屏幕一样精细，离得近的层不会互相穿插；不放大画时用 4 倍多重采样抗锯齿，边缘一样平滑 */
+    const rt=ms?new THREE.WebGLMultisampleRenderTarget(RW,RH,{stencilBuffer:true}):new THREE.WebGLRenderTarget(RW,RH,{stencilBuffer:true});if(ms)rt.samples=4;
+    C=RTC[key]={rt,px:new Uint8Array(RW*RH*4),big:document.createElement('canvas'),out:document.createElement('canvas')};
+    C.big.width=RW;C.big.height=RH;C.out.width=W;C.out.height=H;
+  }
+  const cp=camera.position.clone(),cq=camera.quaternion.clone(),ca=camera.aspect,cf=camera.fov,cn=camera.near,cfar=camera.far,gv=grid.visible,t1=tc.visible,t2=tc2.visible,hid=[];
   scene.traverse(o=>{if(o.userData&&o.userData.viz&&o.visible)hid.push(o);});   /* 骨架点、网格变形的点这些辅助标记 */
   try{
     tc.visible=false;tc2.visible=false;hid.forEach(o=>{o.visible=false;});grid.visible=gridOn&&+$('gop').value>0;
+    if(p.fov)camera.fov=p.fov;if(p.near)camera.near=p.near;if(p.far)camera.far=p.far;
     camera.position.copy(p.pos);camera.lookAt(p.tgt);camera.aspect=W/H;camera.updateProjectionMatrix();camera.updateMatrixWorld();
-    renderer.setRenderTarget(ROT.rt);renderer.clear();renderer.render(scene,camera);
-    renderer.readRenderTargetPixels(ROT.rt,0,0,RW,RH,ROT.px);
+    renderer.setRenderTarget(C.rt);renderer.clear();renderer.render(scene,camera);
+    renderer.readRenderTargetPixels(C.rt,0,0,RW,RH,C.px);
   }finally{
     renderer.setRenderTarget(null);
+    camera.fov=cf;camera.near=cn;camera.far=cfar;
     camera.position.copy(cp);camera.quaternion.copy(cq);camera.aspect=ca;camera.updateProjectionMatrix();camera.updateMatrixWorld();
     grid.visible=gv;tc.visible=t1;tc2.visible=t2;hid.forEach(o=>{o.visible=true;});
   }
-  const bx=ROT.big.getContext('2d'),id=bx.createImageData(RW,RH);
-  for(let y=0;y<RH;y++)id.data.set(ROT.px.subarray((RH-1-y)*RW*4,(RH-y)*RW*4),y*RW*4);   /* 读出来是上下颠倒的 */
+  const bx=C.big.getContext('2d'),id=bx.createImageData(RW,RH);
+  for(let y=0;y<RH;y++)id.data.set(C.px.subarray((RH-1-y)*RW*4,(RH-y)*RW*4),y*RW*4);   /* 读出来是上下颠倒的 */
   bx.putImageData(id,0,0);
-  const ox=ROT.out.getContext('2d');ox.imageSmoothingQuality='high';ox.drawImage(ROT.big,0,0,W,H);
-  return ROT.out;
+  if(SS===1)return C.big;
+  const ox=C.out.getContext('2d');ox.imageSmoothingQuality='high';ox.drawImage(C.big,0,0,W,H);
+  return C.out;
 }
+function rtFree(){for(const k in RTC){RTC[k].rt.dispose();delete RTC[k];}}
 async function rotExport(){
   if(TL.exporting)return;
   if(!window.VideoEncoder){tlInfo('这个浏览器不能导出视频');return;}
@@ -6751,10 +6781,10 @@ async function rotExport(){
   const plan=rotPlan(),n=Math.max(1,Math.round(plan.sec*ROTFPS));
   TL.exporting=true;$('rotexp').disabled=true;
   try{
-    await mp4Write(n,ROTFPS,TL.w,TL.h,async i=>rotFrame(plan.at(i/ROTFPS),TL.w,TL.h),'turn',t=>{tlInfo(t);$('rotinfo').textContent=t;});
+    await mp4Write(n,ROTFPS,ROTW,ROTW,async i=>rotFrame(plan.at(i/ROTFPS),ROTW,ROTW),'turn',t=>{tlInfo(t);$('rotinfo').textContent=t;});
     $('rotinfo').textContent='导出好了';
   }catch(err){$('rotinfo').textContent=tlFail(err);tlInfo(tlFail(err));await new Promise(r=>setTimeout(r,2500));}
-  if(ROT.rt){ROT.rt.dispose();ROT.rt=null;}
+  for(const k in RTC)if(!k.endsWith('m')){RTC[k].rt.dispose();delete RTC[k];}   /* 导出用的大画布用完就放掉，省内存 */
   TL.exporting=false;tlInfo();rotUI();
 }
 $('rotopen').addEventListener('click',()=>{closeDD();rotOpen(true);});
@@ -6809,7 +6839,7 @@ async function buildFile(){
   const head={v:1,pieces:ps,mats:ms,nextId,
     cam:{pos:camera.position.toArray(),target:orbit.target.toArray()},
     light:{sun:$('lsun').value,amb:$('lamb').value,az:$('laz').value,el:$('lel').value,follow:$('lfollow').checked},
-    tl:{fixed:TL.fixed,pose:TL.pose,frames:TL.frames.map(addBlob)},rot:{keys:ROT.keys,ksec:ROT.ksec,loop:ROT.loop},blobs:[]};
+    tl:{fixed:TL.mode==='fixed',mode:TL.mode,pose:TL.pose,frames:TL.frames.map(addBlob)},rot:{keys:ROT.keys,ksec:ROT.ksec,loop:ROT.loop},blobs:[]};
   {const used=new Set(),uf=T=>{if(T&&T.font&&FONTS.has(T.font))used.add(T.font);};   /* 用到的导入字体存进去，换电脑打开也一样 */
     pieces.forEach(g=>{uf(g.userData.text);['front','back'].forEach(f=>(g.userData.faces[f]||[]).forEach(x=>{uf(x.text);uf(x.tp);}));});
     head.fonts=[...used].map(n=>({n,b:addBlob(FONTS.get(n))}));}
@@ -6848,7 +6878,7 @@ async function saveWork(){
 function newWork(){   /* 新作品：清空场景 */
   if(drawing||surf)return;
   if(dirty&&pieces.length&&!confirm('现在的改动还没存到文件夹，开始新作品吗？'))return;
-  removeAll();undoStack=[];redoStack=[];TL.frames=[];TL.key='';tlInfo();fileName='';dirty=false;savedAt='';fileInfo();updatePanel();
+  removeAll();undoStack=[];redoStack=[];TL.frames=[];TL.key='';TL.warnAt=TLWARN;tlInfo();fileName='';dirty=false;savedAt='';fileInfo();updatePanel();
 }
 async function memBlob(f){return new Blob([await f.arrayBuffer()],{type:f.type});}   /* 硬盘上的文件复制一份到内存：原文件之后被改、被覆盖都不影响 */
 async function readWork(file){
@@ -6878,8 +6908,8 @@ async function readWork(file){
   if(head.cam){camera.position.fromArray(head.cam.pos);orbit.target.fromArray(head.cam.target);orbit.update();}
   if(head.light){$('lsun').value=head.light.sun;$('lamb').value=head.light.amb;$('laz').value=head.light.az;$('lel').value=head.light.el;$('lfollow').checked=head.light.follow;applyLight();}
   if(head.tl){
-    TL.frames=head.tl.frames.map(blob);TL.fixed=!!head.tl.fixed;if(head.tl.pose)TL.pose=head.tl.pose;TL.key='';
-    $('tlmode').value=TL.fixed?'fixed':'follow';$('tlpose').hidden=!TL.fixed;tlInfo();
+    TL.frames=head.tl.frames.map(blob);TL.warnAt=TLWARN;TL.mode=head.tl.fixed?'fixed':'follow';if(head.tl.pose)TL.pose=head.tl.pose;TL.key='';
+    tlModeUI();tlInfo();
     if(head.rot){ROT.keys=head.rot.keys||[];ROT.ksec=head.rot.ksec||8;ROT.loop=head.rot.loop!==false;if(!$('rotbar').hidden)rotUI();}   /* 旋转动画记下的视角 */
   }
   select(null);
