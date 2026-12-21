@@ -166,8 +166,10 @@ body.touch input[type=range]{height:30px}
 body.touch .lr{padding:6px 3px}
 body.touch #tmenu button,body.touch #menu button,body.touch #jmenu button{padding:11px 12px;font-size:15px}
 body.touch #tbar{display:flex;position:absolute;left:50%;bottom:calc(14px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:9;gap:6px;
-  background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:6px;box-shadow:0 4px 18px rgba(0,0,0,.12)}
+  background:rgba(251,252,251,.22);border:1px solid rgba(0,0,0,.06);border-radius:12px;padding:6px;box-shadow:0 4px 18px rgba(0,0,0,.06);
+  -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}   /* 半透明，后面的画面隐约看得到 */
 body.touch #tbar button{min-height:44px;min-width:64px;font-size:15px}
+body.touch #tbar .b:not([aria-pressed="true"]):not(.go){background:rgba(255,255,255,.22);border-color:rgba(0,0,0,.08);text-shadow:0 0 3px rgba(255,255,255,.9)}   /* 没按下的按钮更透，字加一圈淡淡的白边，压在画面上也看得清 */
 /* 收起面板：只留中间 */
 .grp{display:flex;align-items:center;gap:6px}
 .grp>span{color:var(--muted);font-size:11px}
@@ -858,6 +860,8 @@ body.touch #help{width:420px;font-size:13px;max-height:calc(100% - 96px)}   /* �
   <div id="sheetf"><button class="b" id="sheetx" type="button">取消</button><button class="b go" id="sheetok" type="button">好</button></div>
 </div></div>
 <div id="menu" role="menu">
+  <button type="button" data-a="savesx">记住大小和位置</button>
+  <button type="button" data-a="forget">忘掉记住的大小和位置</button>
   <button type="button" data-a="unlock">解锁</button>
   <button type="button" data-a="unlockall">全部解锁</button>
   <button type="button" data-a="lock">锁定</button>
@@ -869,9 +873,6 @@ body.touch #help{width:420px;font-size:13px;max-height:calc(100% - 96px)}   /* �
   <button type="button" data-a="reset">位置和旋转归零</button>
   <button type="button" data-a="surface">编辑表面</button>
   <button type="button" data-a="amask">透明度分区</button>
-  <button type="button" data-a="savesz">记住这个大小</button>
-  <button type="button" data-a="savexy">记住这个位置</button>
-  <button type="button" data-a="forget">忘掉记住的大小和位置</button>
   <button type="button" data-a="del" class="danger">删除</button>
 </div>
 
@@ -1154,7 +1155,7 @@ cv.addEventListener('contextmenu',e=>{
   if(mode==='piece')select(hit.piece);
   menu.querySelectorAll('button').forEach(b=>{
     const a=b.dataset.a;
-    b.hidden=mode==='piece'?(a==='unlock'||a==='unlockall'||(['savesz','savexy','forget'].includes(a)&&!libOf(hit.piece))||(a==='forget'&&!(libOf(hit.piece).sz||libOf(hit.piece).xy))):mode==='locked'?a!=='unlock':a!=='unlockall';   /* 记住大小：只有从内置素材库放进来的才有 */
+    b.hidden=mode==='piece'?(a==='unlock'||a==='unlockall'||(['savesx','forget'].includes(a)&&!libOf(hit.piece))||(a==='forget'&&!(libOf(hit.piece).sz||libOf(hit.piece).xy))):mode==='locked'?a!=='unlock':a!=='unlockall';   /* 记住大小：只有从内置素材库放进来的才有 */
   });
   menu.style.display='block';
   menu.style.left=Math.min(e.clientX,innerWidth-150)+'px';
@@ -1577,15 +1578,12 @@ function libRemember(it,patch,msg){
   vSibs(it).forEach(s=>{Object.assign(s,patch);libQ=libQ.then(()=>appPut(s.app,patch)).catch(()=>{});});
   libMsg('「'+(it.name||'未命名')+'」'+msg);
 }
-function szSave(g){
+function sxSave(g){   /* 记住大小和位置：一起记，同一件的所有颜色都记 */
   const it=libOf(g);if(!it)return;
   const r=v=>Math.round(Math.abs(v)*1000)/1000,sz=[r(g.scale.x),r(g.scale.y)];
-  const keep=!(sz[0]===1&&sz[1]===1);   /* 原大小就等于不用记 */
-  libRemember(it,{sz:keep?sz:null},keep?'记住了大小：'+Math.round(sz[0]*100)+'% × '+Math.round(sz[1]*100)+'%':'改回原大小');
-}
-function xySave(g){
-  const it=libOf(g);if(!it)return;
-  libRemember(it,{xy:[Math.round(g.position.x*10)/10,Math.round(g.position.y*10)/10]},'记住了位置');
+  const keep=!(sz[0]===1&&sz[1]===1);   /* 原大小就等于不用记大小 */
+  libRemember(it,{sz:keep?sz:null,xy:[Math.round(g.position.x*10)/10,Math.round(g.position.y*10)/10]},
+    '记住了位置'+(keep?'和大小：'+Math.round(sz[0]*100)+'% × '+Math.round(sz[1]*100)+'%':'（大小是原大小）'));
 }
 function chip(text,on,fn){
   const b=document.createElement('button');b.type='button';b.className='chip';b.textContent=text;
@@ -6031,8 +6029,7 @@ function act(a){
     updatePanel();return;
   }
   if(!sel||drawing||surf)return;
-  if(a==='savesz'){szSave(sel);return;}
-  if(a==='savexy'){xySave(sel);return;}
+  if(a==='savesx'){sxSave(sel);return;}
   if(a==='forget'){const it=libOf(sel);if(it)libRemember(it,{sz:null,xy:null},'不再记大小和位置');return;}
   if(a==='savemat'){   /* 把当前骨架和姿势存成一个新的素材缩略图 */
     if(hasBones(sel))addThumb(sel.userData.mat,JSON.parse(JSON.stringify(sel.userData.bones)));
@@ -6296,7 +6293,7 @@ const HELP=[
  ['Procreate 导入','改了画再导入','同一个文件改过以后再导入，会更新原来的素材，不会多出一份。'],
  ['摆放和调整','操纵器','选中素材后出现：箭头是移动，圆环是旋转。顶栏“缩放”换成缩放把手。“全局 / 自身”切换按场景方向还是素材自己的方向操纵。'],
  ['摆放和调整','属性抽屉','位置 X Y Z、旋转、大小（宽、高，锁链图标是等比）、厚度、形状、不透明度、侧面颜色、调色、骨架都在这里。'],
- ['摆放和调整','记住大小、位置','把素材缩放、摆好，长按选“记住这个大小”“记住这个位置”。以后从素材库放进来就是这样，同一件的所有颜色一起记。“忘掉记住的大小和位置”清掉。'],
+ ['摆放和调整','记住大小、位置','把素材缩放、摆好，长按选“记住大小和位置”（长按菜单最上面）。以后从素材库放进来就是这样，同一件的所有颜色一起记。“忘掉记住的大小和位置”清掉。'],
  ['摆放和调整','复制、镜像','下方“复制”复制一张。长按菜单的“镜像复制”：以场景中线为镜子，在另一侧做一张，适合左右对称的袖子、鞋子。'],
  ['摆放和调整','锁定','长按选“锁定”：锁住的素材点不中、拖不动，不会误碰。长按它选“解锁”，或在空白处长按“全部解锁”。'],
  ['摆放和调整','回到原位','属性抽屉里：“素材移到中心”“位置和旋转归零”“正对镜头”“水平翻转”。'],
