@@ -506,15 +506,17 @@ body.touch #help{width:420px;font-size:13px;max-height:calc(100% - 96px)}   /* �
       <button type="button" data-v="liq" aria-pressed="false">液化</button>
     </div>
     <div class="seg" id="liqtool">
-      <button type="button" data-v="push" aria-pressed="true">推</button>
+      <button type="button" data-v="grab" aria-pressed="true">抓取拉长</button>
+      <button type="button" data-v="push" aria-pressed="false">推</button>
       <button type="button" data-v="bloat" aria-pressed="false">膨胀</button>
       <button type="button" data-v="pinch" aria-pressed="false">收缩</button>
       <button type="button" data-v="pull" aria-pressed="false">拉出</button>
       <button type="button" data-v="press" aria-pressed="false">压进</button>
       <button type="button" data-v="restore" aria-pressed="false">还原</button>
     </div>
-    <label class="sl" id="liqszl" style="grid-template-columns:auto 80px"><span>大小</span><input id="liqsz" type="range" min="20" max="400" step="5" value="120"></label>
+    <label class="sl" id="liqszl" style="grid-template-columns:auto 80px"><span>大小</span><input id="liqsz" type="range" min="10" max="600" step="5" value="120"></label>
     <label class="sl" id="liqstl" style="grid-template-columns:auto 80px"><span>力度</span><input id="liqst" type="range" min="5" max="100" step="5" value="50"></label>
+    <label class="chk" id="liqonel" style="font-size:12px"><input id="liqone" type="checkbox" checked> 只动按住的那一缕</label>
     <div class="seg" id="latres">
       <button type="button" data-v="2" aria-pressed="true">整体 2×2×2</button>
       <button type="button" data-v="3" aria-pressed="false">中等 3×3×3</button>
@@ -1269,7 +1271,7 @@ $('latfit').addEventListener('click',()=>{   /* 素材换了姿势、厚度以�
   if(!latPristine(L)&&!confirm('重新套网格会清掉现在立体网格的变形，继续吗？'))return;
   snap();L.p=L.p.map(()=>[0,0,0]);L.q=null;latFit(sel);latViz();latUI();
 });
-$('latreset').addEventListener('click',()=>{if(!latEdit||!sel)return;snap();sel.userData.lat.p=sel.userData.lat.p.map(()=>[0,0,0]);sel.userData.lat.q=null;applyT(sel);latViz();});
+$('latreset').addEventListener('click',()=>{if(!latEdit||!sel)return;snap();sel.userData.lat.p=sel.userData.lat.p.map(()=>[0,0,0]);sel.userData.lat.q=null;sel.userData.lq=null;applyT(sel);latViz();});
 $('latlay').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;latLayer=b.dataset.v==='all'?'all':+b.dataset.v;latUI();latViz();});
 $('latd').addEventListener('input',()=>{
   if(!latEdit||!sel)return;const v=parseFloat($('latd').value);if(!(v>0))return;
@@ -1390,7 +1392,7 @@ function makePiece(d){
   const viz=new THREE.Group();   /* 骨架显示，只在选中时有内容 */
   g.add(f,b,s,viz);
   g.userData={id:d.id,mat:d.mat,t:d.t,color:d.color,rig:null,
-    shape:d.shape||'flat',opacity:d.opacity==null?1:d.opacity,sk:d.sk||null,
+    shape:d.shape||'flat',opacity:d.opacity==null?1:d.opacity,sk:d.sk||null,lq:lqLoad(d.lq),
     locked:!!d.locked,hidden:!!d.hidden,mw:d.mw?JSON.parse(JSON.stringify(d.mw)):null,mz:d.mz?d.mz.slice():null,lat:d.lat?JSON.parse(JSON.stringify(d.lat)):null,name:d.name||mats[d.mat].name||'素材',grp:d.grp||null,strand:d.strand?JSON.parse(JSON.stringify(d.strand)):null,lib:d.lib==null?null:d.lib,text:d.text?JSON.parse(JSON.stringify(d.text)):null,am:d.am?JSON.parse(JSON.stringify(d.am)):null,adj:d.adj&&d.adj.length?JSON.parse(JSON.stringify(d.adj)):null,fx:d.fx?Object.assign({},d.fx):null,
     faces:d.faces?JSON.parse(JSON.stringify(d.faces)):{front:[],back:[]},ftex:{front:null,back:null},
     bones:d.bones&&d.bones.pts.length>1?normBones(JSON.parse(JSON.stringify(d.bones))):null};
@@ -1402,7 +1404,7 @@ function makePiece(d){
   scene.add(g);pieces.push(g);return g;
 }
 const ser=g=>({id:g.userData.id,mat:g.userData.mat,t:g.userData.t,color:g.userData.color,bones:g.userData.bones,
-  shape:g.userData.shape,opacity:g.userData.opacity,sk:g.userData.sk||undefined,faces:g.userData.faces,locked:g.userData.locked,hidden:g.userData.hidden,mw:g.userData.mw,mz:g.userData.mz,lat:g.userData.lat,name:g.userData.name,grp:g.userData.grp,adj:g.userData.adj,fx:g.userData.fx,strand:g.userData.strand||undefined,lib:g.userData.lib==null?undefined:g.userData.lib,text:g.userData.text||undefined,am:g.userData.am||undefined,
+  shape:g.userData.shape,opacity:g.userData.opacity,sk:g.userData.sk||undefined,lq:lqSave(g.userData.lq),faces:g.userData.faces,locked:g.userData.locked,hidden:g.userData.hidden,mw:g.userData.mw,mz:g.userData.mz,lat:g.userData.lat,name:g.userData.name,grp:g.userData.grp,adj:g.userData.adj,fx:g.userData.fx,strand:g.userData.strand||undefined,lib:g.userData.lib==null?undefined:g.userData.lib,text:g.userData.text||undefined,am:g.userData.am||undefined,
   pos:g.position.toArray(),quat:g.quaternion.toArray(),scale:g.scale.toArray()});
 function removeAll(){
   gizDetach();$('hint').hidden=true;
@@ -2889,7 +2891,7 @@ function disposeRig(g){
   const r=g.userData.rig;if(!r)return;
   r.parts.forEach(p=>p.geo.dispose());g.userData.rig=null;
 }
-function needsOwn(g){return !!g.userData.lat||!!g.userData.mw||!!g.userData.mz||hasBones(g)||g.userData.shape!=='flat';}   /* 需要自己的细网格，不能用共用的平板 */
+function needsOwn(g){return !!g.userData.lat||!!g.userData.lq||!!g.userData.mw||!!g.userData.mz||hasBones(g)||g.userData.shape!=='flat';}   /* 需要自己的细网格，不能用共用的平板 */
 function unrig(g){applyT(g);}
 function distField(m){   /* 每个像素到轮廓边缘的距离（像素） */
   if(m.df)return;
@@ -3030,7 +3032,7 @@ function rig(g){   /* 给这张纸片建一套自己的细网格，记下每个�
   const G=k&&m.alpha?geoField(m,k):null;
   disposeRig(g);
   if(shape!=='flat')distField(m);
-  const N=k?112:64,nx=Math.max(2,Math.round(N*m.w/Math.max(m.w,m.h))),ny=Math.max(2,Math.round(N*m.h/Math.max(m.w,m.h)));   /* 有骨架的素材网格细一些（原来 64），四肢之间的窄缝两边的点才分得开 */
+  const N=g.userData.lq?Math.max(g.userData.lq.nx,g.userData.lq.ny,k?112:64):k?112:64,nx=Math.max(2,Math.round(N*m.w/Math.max(m.w,m.h))),ny=Math.max(2,Math.round(N*m.h/Math.max(m.w,m.h)));   /* 有骨架的素材网格细一些（原来 64），四肢之间的窄缝两边的点才分得开 */
   const mk=(geo,zf)=>{
     const a=geo.attributes.position.array;
     for(let c=0;c<a.length;c+=3)a[c+2]=zf(a[c],a[c+1],a[c+2],c/3);
@@ -3066,11 +3068,13 @@ function deform(g){
   const r=g.userData.rig;if(!r)return;
   const k=r.k,bn=k?g.userData.bones:null,J=k?bn.j:[],W=k?warpList(k,bn):[],still=restView(g);
   const on=J.map(j=>!!(j&&(j.swing||j.bend||j.twist)));
-  const LT=g.userData.lat,LP=LT?latPads(LT):null;
+  const LT=g.userData.lat&&!latPristine(g.userData.lat)?g.userData.lat:null,LP=LT?latPads(LT):null,LQ=g.userData.lq;   /* 立体网格还没动过：不用逐点算（每个点要取样几十次，很费时） */
   const MW=g.userData.mw||(g.userData.mz?g.userData.mz.map(z=>[0,0,z]):null),mm=mats[g.userData.mat];   /* 编辑中用 mw；平时只剩前后起伏 mz */
+  const fast=liq&&LQ&&g===sel&&!(g.userData.lat&&g.userData.lat.q)&&r.parts.every(p=>p.pre);   /* 正在液化：别的变形都没变，只把液化加到记下的结果上，快很多 */
   r.parts.forEach(part=>{   /* 这张素材自己的形状：网格变形 + 局部变形 + 骨头姿势 */
     const arr=part.geo.attributes.position.array,rest=part.rest,w=part.w;
-    if(!k&&!MW&&!LT){arr.set(rest);return;}
+    if(fast){const P=part.pre;for(let c=0;c<arr.length;c+=3){_v.set(P[c],P[c+1],P[c+2]);lqAdd(LQ,mm,_v,rest[c],rest[c+1]);arr[c]=_v.x;arr[c+1]=_v.y;arr[c+2]=_v.z;}return;}
+    if(!k&&!MW&&!LT&&!LQ){arr.set(rest);return;}
     for(let v=0,c=0;c<arr.length;v++,c+=3){
       _v.set(rest[c],rest[c+1],rest[c+2]);
       if(MW)mwAdd(MW,mm,_v);
@@ -3082,11 +3086,13 @@ function deform(g){
         }
       }
       if(LT)latAdd(LT,mm,_v,LP);   /* 立体网格最后做：按素材现在的样子（摆好姿势以后）在空间里变形 */
+      if(LQ){if(!part.pre||part.pre.length!==arr.length)part.pre=new Float32Array(arr.length);part.pre[c]=_v.x;part.pre[c+1]=_v.y;part.pre[c+2]=_v.z;lqAdd(LQ,mm,_v,rest[c],rest[c+1]);}   /* 液化在最后：按这个点在图上的原位置取挪动量，留在空间里，不跟着以后改的姿势走 */
       arr[c]=_v.x;arr[c+1]=_v.y;arr[c+2]=_v.z;
     }
   });
   for(const part of r.parts){
     part.geo.attributes.position.needsUpdate=true;
+    if(fast)continue;   /* 液化拖动中：光照方向和包围盒等松手再算 */
     part.geo.computeVertexNormals();
     part.geo.computeBoundingSphere();part.geo.computeBoundingBox();
   }
@@ -3286,22 +3292,84 @@ function gridSample(Q,G,u,v,w,axis){   /* 和 latSample 一样的平滑插值，
   const lay=k=>crv(row(j0-1,k),row(j0,k),row(j0+1,k),row(j0+2,k),tv);
   return crv(lay(k0-1),lay(k0),lay(k0+1),lay(k0+2),tw);
 }
-let latMode='pt',liqTool='push',liq=null;   /* liq：正在画的这一笔 */
-function liqLocalPos(g,n){   /* 液化格点 n 现在的位置：原位 + 控制点的变形 + 液化 */
-  const m=mats[g.userData.mat],L=g.userData.lat,a=(n%LG)/(LG-1),b=(Math.floor(n/LG)%LG)/(LG-1),c=Math.floor(n/(LG*LG))/(LG-1);
-  const B=LB(L,m);
-  return[B[0]+a*B[1]+latSample(L.p,a,b,c,0)+L.q[n*3],B[2]+b*B[3]+latSample(L.p,a,b,c,1)+L.q[n*3+1],B[4]+c*B[5]+latSample(L.p,a,b,c,2)+L.q[n*3+2]];
+let latMode='pt',liqTool='grab',liq=null;   /* liq：正在画的这一笔 */
+/* ---------- 自由液化（液化场 lq）----------
+   不再受盒子限制：素材原图上铺一张细格子（长边 LQN 格），每个格点记它挪了多少（素材坐标，x y z），
+   变形的最后一步按每个顶点在图上的原位置取出来加上。用液化时这张素材换成同样细的网格，发束之间的缝隙分得开。
+   “只动按住的那一缕”：笔刷圈里，只动和笔尖落点在图上连着（不透明部分连在一起）的那块，旁边挨着的发束不跟着动。
+   抓取拉长：按下时抓住圈里的部分记下来，之后拖多远就拉多远，不会边拖边抓到别的地方。 */
+const LQN=100;   /* 长边 100 格：粗一点，但拖起来顺（流畅优先） */
+function lqNew(m){const L=Math.max(m.w,m.h),nx=Math.max(2,Math.round(LQN*m.w/L)),ny=Math.max(2,Math.round(LQN*m.h/L));return{nx,ny,d:new Float32Array((nx+1)*(ny+1)*3),b:null};}
+function lqSave(Q){   /* 存成 base64（缓存起来，没改就不重算：撤销、延时录像每次比较都要用） */
+  if(!Q)return undefined;
+  if(!Q.b){const u=new Uint8Array(Q.d.buffer);let t='';for(let i=0;i<u.length;i+=0x8000)t+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));Q.b=btoa(t);}
+  return{nx:Q.nx,ny:Q.ny,b:Q.b};
+}
+function lqLoad(o){
+  if(!o||!o.b)return null;
+  const t=atob(o.b),u=new Uint8Array(t.length);for(let i=0;i<t.length;i++)u[i]=t.charCodeAt(i);
+  return{nx:o.nx,ny:o.ny,d:new Float32Array(u.buffer),b:o.b};
+}
+function lqAdd(Q,m,v,rx,ry){   /* 按原位置 (rx,ry) 在液化场里双线性取样，加到 v 上 */
+  const nx=Q.nx,ny=Q.ny,fx=Math.max(0,Math.min(nx,(rx/m.w+0.5)*nx)),fy=Math.max(0,Math.min(ny,(ry/m.h+0.5)*ny));
+  const i=Math.min(nx-1,fx|0),j=Math.min(ny-1,fy|0),tx=fx-i,ty=fy-j,W=nx+1,d=Q.d;
+  const a=(j*W+i)*3,b=a+3,c=a+W*3,e=c+3,w0=(1-tx)*(1-ty),w1=tx*(1-ty),w2=(1-tx)*ty,w3=tx*ty;
+  v.x+=d[a]*w0+d[b]*w1+d[c]*w2+d[e]*w3;v.y+=d[a+1]*w0+d[b+1]*w1+d[c+1]*w2+d[e+1]*w3;v.z+=d[a+2]*w0+d[b+2]*w1+d[c+2]*w2+d[e+2]*w3;
+}
+function lqCells(g){   /* 每个格点现在在屏幕上的位置：用离它最近的那个顶点（正面那层网格）现在的位置 */
+  const Q=g.userData.lq,m=mats[g.userData.mat],part=g.userData.rig.parts[0],arr=part.geo.attributes.position.array,rest=part.rest;
+  const W=Q.nx+1,n=W*(Q.ny+1);
+  if(!part.cv||part.cv.length!==n){   /* 格点对应哪个顶点：网格重建后才重算 */
+    part.cv=new Int32Array(n).fill(-1);const best=new Float32Array(n).fill(1e9);
+    for(let v=0,c=0;c<rest.length;v++,c+=3){
+      const fx=(rest[c]/m.w+0.5)*Q.nx,fy=(rest[c+1]/m.h+0.5)*Q.ny,i=Math.round(fx),j=Math.round(fy);
+      if(i<0||j<0||i>Q.nx||j>Q.ny)continue;const k=j*W+i,dd=(fx-i)**2+(fy-j)**2;if(dd<best[k]){best[k]=dd;part.cv[k]=v;}
+    }
+  }
+  g.updateMatrixWorld();camera.updateMatrixWorld();
+  const M=new THREE.Matrix4().multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse).multiply(g.children[0].matrixWorld),e=M.elements;
+  const rc=cv.getBoundingClientRect(),S=new Float32Array(n*2).fill(NaN);
+  for(let k=0;k<n;k++){const v=part.cv[k];if(v<0)continue;const x=arr[v*3],y=arr[v*3+1],z=arr[v*3+2],w=e[3]*x+e[7]*y+e[11]*z+e[15];if(w<=0)continue;
+    S[k*2]=rc.left+((e[0]*x+e[4]*y+e[8]*z+e[12])/w+1)/2*rc.width;S[k*2+1]=rc.top+(1-(e[1]*x+e[5]*y+e[9]*z+e[13])/w)/2*rc.height;}
+  return S;
+}
+function lqOpaque(m,Q,k){   /* 这个格点在图上是不是不透明的部分 */
+  if(!m.alpha)return true;
+  const W=Q.nx+1,i=k%W,j=(k/W)|0,x=Math.min(m.aw-1,Math.round(i/Q.nx*(m.aw-1))),y=Math.min(m.ah-1,Math.round((1-j/Q.ny)*(m.ah-1)));
+  return m.alpha[y*m.aw+x]>=64;
+}
+function lqBrush(g,S,cx,cy,Rpx,one){   /* 笔刷圈里各格点的分量（中间最强，往边上平滑减弱）；one：只留和落点连着的那一块 */
+  const Q=g.userData.lq,m=mats[g.userData.mat],W=Q.nx+1,n=S.length/2,in_=new Map();
+  for(let k=0;k<n;k++){const x=S[k*2];if(x!==x)continue;const r=Math.hypot(x-cx,S[k*2+1]-cy)/Rpx;if(r<1)in_.set(k,(1-r*r)*(1-r*r));}
+  if(!one||!in_.size)return in_;
+  let seed=-1,bd=1e9;   /* 落点：圈里离笔尖最近的不透明格点 */
+  in_.forEach((w,k)=>{if(!lqOpaque(m,Q,k))return;const d=Math.hypot(S[k*2]-cx,S[k*2+1]-cy);if(d<bd){bd=d;seed=k;}});
+  if(seed<0)return in_;
+  const keep=new Set([seed]),st=[seed];
+  while(st.length){const k=st.pop(),i=k%W,j=(k/W)|0;
+    for(const[di,dj]of[[1,0],[-1,0],[0,1],[0,-1]]){const i2=i+di,j2=j+dj;if(i2<0||j2<0||i2>Q.nx||j2>Q.ny)continue;const k2=j2*W+i2;
+      if(!keep.has(k2)&&in_.has(k2)&&lqOpaque(m,Q,k2)){keep.add(k2);st.push(k2);}}}
+  const out=new Map();
+  keep.forEach(k=>{out.set(k,in_.get(k));const i=k%W,j=(k/W)|0;   /* 边上外面一圈透明的格点也带上，轮廓不会被扯糊 */
+    for(let dj=-1;dj<=1;dj++)for(let di=-1;di<=1;di++){const i2=i+di,j2=j+dj;if(i2<0||j2<0||i2>Q.nx||j2>Q.ny)continue;const k2=j2*W+i2;
+      if(!keep.has(k2)&&in_.has(k2)&&!lqOpaque(m,Q,k2))out.set(k2,in_.get(k2));}});
+  return out;
 }
 function liqStart(e){   /* 在素材上按下：开始一笔；点在空白就让视角旋转 */
   const g=sel;if(!g||!g.userData.lat)return false;
   let hit=pickAt(e,true);if(hit&&hit.piece!==g)hit=null;
   if(!hit)return false;
-  const w0=hit?hit.point.clone():g.getWorldPosition(new V3());
   snap();orbit.enabled=false;
-  if(!g.userData.lat.q)g.userData.lat.q=new Array(LG*LG*LG*3).fill(0);
+  if(!g.userData.lq){g.userData.lq=lqNew(mats[g.userData.mat]);applyT(g);}   /* 第一次液化：换成细网格 */
   camera.getWorldDirection(tmpV);
-  liq={plane:new THREE.Plane().setFromNormalAndCoplanarPoint(tmpV.clone(),w0),last:[e.clientX,e.clientY],cur:[e.clientX,e.clientY],t:performance.now(),moved:false};
-  if(liqTool!=='push')liqApply(16);
+  liq={plane:new THREE.Plane().setFromNormalAndCoplanarPoint(tmpV.clone(),hit.point.clone()),start:[e.clientX,e.clientY],last:[e.clientX,e.clientY],cur:[e.clientX,e.clientY],
+    t:performance.now(),moved:false,pr:e.pointerType==='pen'&&e.pressure>0?e.pressure:1};
+  if(liqTool==='grab'){   /* 抓取：现在就定下抓住哪些格点、各抓多少 */
+    const S=lqCells(g),Q=g.userData.lq;
+    liq.sel=lqBrush(g,S,e.clientX,e.clientY,+$('liqsz').value/2,$('liqone').checked);
+    liq.base=new Map();liq.sel.forEach((w,k)=>liq.base.set(k,[Q.d[k*3],Q.d[k*3+1],Q.d[k*3+2]]));
+    liq.c0=liqRay(e.clientX,e.clientY);
+  }else liqApply(16);
   return true;
 }
 function liqRay(x,y){   /* 屏幕上的点打到这一笔的平面上，换成素材坐标 */
@@ -3309,49 +3377,52 @@ function liqRay(x,y){   /* 屏幕上的点打到这一笔的平面上，换成�
   raycaster.setFromCamera({x:(x-r.left)/r.width*2-1,y:-(y-r.top)/r.height*2+1},camera);
   const p=new V3();return raycaster.ray.intersectPlane(liq.plane,p)?sel.worldToLocal(p):null;
 }
+function lqMirror(Q,k){const W=Q.nx+1;return(k/W|0)*W+(Q.nx-k%W);}   /* 左右对称的那个格点 */
 function liqApply(dt,from,to){   /* 推：from→to 这一下挪动；其它：按住时每一帧作用一点 */
-  const g=sel,Q=g.userData.lat.q,rc=cv.getBoundingClientRect(),Rpx=+$('liqsz').value/2,st=+$('liqst').value/100,at=from||liq.cur;
-  g.updateMatrixWorld();
-  const N=LG*LG*LG,S=[];
-  for(let n=0;n<N;n++){const p=liqLocalPos(g,n),v=g.localToWorld(new V3(...p)).project(camera);S.push([rc.left+(v.x+1)/2*rc.width,rc.top+(1-v.y)/2*rc.height,p]);}
+  const g=sel,Q=g.userData.lq,Rpx=+$('liqsz').value/2,st=+$('liqst').value/100*liq.pr,at=from||liq.cur,sym=$('mwsym').checked;
+  const S=lqCells(g),Wt=lqBrush(g,S,at[0],at[1],Rpx,$('liqone').checked);if(!Wt.size)return;
   const c0=liqRay(...at);if(!c0)return;
   const e0=liqRay(at[0]+Rpx,at[1]),Rl=e0?e0.distanceTo(c0):1;   /* 笔刷半径换成素材里的长度 */
   const cam=g.worldToLocal(camera.position.clone().add(camera.getWorldDirection(new V3()))).sub(g.worldToLocal(camera.position.clone())).normalize();   /* 视线方向（素材坐标） */
   let mv=null;if(to){const c1=liqRay(...to);if(!c1)return;mv=c1.clone().sub(c0);}
-  const k=dt/16,centers=[[c0,1]];
-  if($('mwsym').checked)centers.push([new V3(-c0.x,c0.y,c0.z),-1]);   /* 对称：在镜像的位置同样刷一下 */
-  centers.forEach(([c,sx])=>{
-    const cs=g.localToWorld(c.clone()).project(camera),cx=rc.left+(cs.x+1)/2*rc.width,cy=rc.top+(1-cs.y)/2*rc.height;
-    const cm=new V3(cam.x*sx,cam.y,cam.z);
-    for(let n=0;n<N;n++){
-      const r=Math.hypot(S[n][0]-cx,S[n][1]-cy)/Rpx;if(r>=1)continue;
-      const f=(1-r*r)*(1-r*r),w=f*st,o=n*3,p=S[n][2];   /* 中间最强，往边上平滑减弱 */
-      if(liqTool==='push'){if(mv){Q[o]+=sx*mv.x*w;Q[o+1]+=mv.y*w;Q[o+2]+=mv.z*w;}}
-      else if(liqTool==='restore'){const a=Math.max(0,1-w*0.12*k);Q[o]*=a;Q[o+1]*=a;Q[o+2]*=a;}
-      else if(liqTool==='pull'||liqTool==='press'){const a=(liqTool==='pull'?-1:1)*w*Rl*0.025*k;Q[o]+=cm.x*a;Q[o+1]+=cm.y*a;Q[o+2]+=cm.z*a;}
-      else{   /* 膨胀、收缩：在正对镜头的平面里，离开或靠近笔刷中心 */
-        const d=new V3(p[0]-c.x,p[1]-c.y,p[2]-c.z);d.addScaledVector(cm,-d.dot(cm));
-        const L2=d.length();if(L2<1e-6)continue;
-        const a=(liqTool==='bloat'?1:-1)*w*Rl*0.02*k*Math.min(1,L2/(Rl*0.3));d.multiplyScalar(a/L2);
-        Q[o]+=d.x;Q[o+1]+=d.y;Q[o+2]+=d.z;
-      }
+  const k=dt/16,D=Q.d,rest=g.userData.rig.parts[0].rest,part=g.userData.rig.parts[0],arr=part.geo.attributes.position.array;
+  const add=(c,x,y,z)=>{D[c*3]+=x;D[c*3+1]+=y;D[c*3+2]+=z;if(sym){const o=lqMirror(Q,c);if(o!==c){D[o*3]-=x;D[o*3+1]+=y;D[o*3+2]+=z;}}};
+  Wt.forEach((f,c)=>{
+    const w=f*st;
+    if(liqTool==='push'){if(mv)add(c,mv.x*w,mv.y*w,mv.z*w);}
+    else if(liqTool==='restore'){const a=Math.max(0,1-w*0.12*k);D[c*3]*=a;D[c*3+1]*=a;D[c*3+2]*=a;if(sym){const o=lqMirror(Q,c)*3;D[o]*=a;D[o+1]*=a;D[o+2]*=a;}}
+    else if(liqTool==='pull'||liqTool==='press'){const a=(liqTool==='pull'?-1:1)*w*Rl*0.025*k;add(c,cam.x*a,cam.y*a,cam.z*a);}
+    else{   /* 膨胀、收缩：在正对镜头的平面里，离开或靠近笔刷中心 */
+      const v=part.cv[c];if(v<0)return;
+      const d=new V3(arr[v*3]-c0.x,arr[v*3+1]-c0.y,arr[v*3+2]-c0.z);d.addScaledVector(cam,-d.dot(cam));
+      const L2=d.length();if(L2<1e-6)return;
+      const a=(liqTool==='bloat'?1:-1)*w*Rl*0.02*k*Math.min(1,L2/(Rl*0.3));d.multiplyScalar(a/L2);add(c,d.x,d.y,d.z);
     }
   });
-  liq.moved=true;deformSoon(g);
+  if(liqTool==='restore'&&g.userData.lat.q){const q=g.userData.lat.q,a=Math.max(0,1-st*0.06*k);for(let i=0;i<q.length;i++)q[i]*=a;}   /* 以前的液化（盒子里的粗格子）也一起慢慢还原 */
+  Q.b=null;liq.moved=true;deformSoon(g);
 }
 function liqMove(e){
   liq.cur=[e.clientX,e.clientY];
+  if(e.pointerType==='pen'&&e.pressure>0)liq.pr=e.pressure;
+  if(liqTool==='grab'){   /* 抓住的格点 = 原来的挪动 + 笔尖从按下到现在走的距离 × 抓住的分量 */
+    if(!liq.c0)return;const c1=liqRay(e.clientX,e.clientY);if(!c1)return;
+    const g=sel,Q=g.userData.lq,D=Q.d,mv=c1.sub(liq.c0),st=Math.min(1,+$('liqst').value/50),sym=$('mwsym').checked;
+    liq.sel.forEach((w,c)=>{const b=liq.base.get(c),f=w*st;D[c*3]=b[0]+mv.x*f;D[c*3+1]=b[1]+mv.y*f;D[c*3+2]=b[2]+mv.z*f;
+      if(sym){const o=lqMirror(Q,c);if(o!==c&&!liq.sel.has(o)){const B=liq.base.get(o)||(liq.base.set(o,[D[o*3],D[o*3+1],D[o*3+2]]),liq.base.get(o));D[o*3]=B[0]-mv.x*f;D[o*3+1]=B[1]+mv.y*f;D[o*3+2]=B[2]+mv.z*f;}}});
+    Q.b=null;liq.moved=true;deformSoon(g);return;
+  }
   if(liqTool==='push'&&Math.hypot(e.clientX-liq.last[0],e.clientY-liq.last[1])>=1){liqApply(16,liq.last,liq.cur);liq.last=liq.cur;}
 }
 function liqTick(){   /* 按住时，膨胀、收缩、拉出、压进、还原持续作用 */
-  if(!liq||liqTool==='push'||!sel)return;
+  if(!liq||liqTool==='push'||liqTool==='grab'||!sel)return;
   const now=performance.now(),dt=Math.min(50,now-liq.t);liq.t=now;liqApply(dt);
 }
 function liqEnd(){
   if(!liq.moved)unsnap();
   const L=sel&&sel.userData.lat;
   if(L&&L.q){for(let i=0;i<L.q.length;i++)L.q[i]=Math.round(L.q[i]*100)/100;if(L.q.every(v=>!v))L.q=null;}
-  liq=null;orbit.enabled=true;updatePanel();
+  liq=null;orbit.enabled=true;if(sel)deform(sel);updatePanel();   /* 松手：完整算一遍（光照、包围盒） */
 }
 function liqCursor(e){   /* 笔刷的圆圈跟着鼠标 */
   const c=$('liqcur'),on=latEdit&&latMode==='liq'&&e.target===cv;
@@ -3457,10 +3528,10 @@ function latUI(){
       b.textContent='第 '+(+b.dataset.v+1)+' 组'+(b.dataset.v==='0'?'（最近）':b.dataset.v===last?'（最远）':'');
     });
     const LQ=latMode==='liq';press('latmode',latMode);press('liqtool',liqTool);
-    ['liqtool','liqszl','liqstl'].forEach(id=>$(id).style.display=LQ?'':'none');
+    ['liqtool','liqszl','liqstl','liqonel'].forEach(id=>$(id).style.display=LQ?'':'none');
     ['latres','latlay','latselall'].forEach(id=>$(id).style.display=LQ?'none':'');
     $('hint').hidden=false;
-    if(LQ)$('hint').textContent='液化：在素材上拖是笔刷，拖空白是转视角 ｜ 推：跟着笔刷挪 ｜ 膨胀、收缩、拉出、压进、还原：按住就持续作用 ｜ 勾“左右对称”两边一起变 ｜ 完成：定下来 ｜ 取消：放弃这次修改';
+    if(LQ)$('hint').textContent='液化：在素材上拖是笔刷，拖空白是转视角 ｜ 抓取拉长：按下时抓住圈里的部分，拖多远就拉多远（拉发束、拉长细节）｜ 推：跟着笔刷边走边推 ｜ 膨胀、收缩、拉出、压进、还原：按住就持续作用 ｜ 勾“左右对称”两边一起变 ｜ 完成：定下来 ｜ 取消：放弃这次修改';
     else $('hint').textContent='立体网格：3×3×3 分 3 组、4×4×4 分 4 组，一次只调一组，上面的数字换组（第 1 组离你最近，跟着你看的方向变）｜ 打开下方“多选”：点点加选，拖空白框选 ｜ “选中这一组”把这一组都选上，拖其中一个一起动 ｜ 点空白：取消选中 ｜ 拖空白转视角 ｜ 完成：定下来 ｜ 取消：放弃';
   }else if(!pen&&!mwEdit)$('hint').hidden=true;
 }
@@ -6355,7 +6426,7 @@ const HELP=[
  ['抠图和变形','改点','闭合后可以拖点改形状；“只编辑”时不会加新点；“删点”或下方“删除”删掉选中的点。撤销撤回上一个点，重做放回来。勾“手柄分开调”时，拖手柄只改这一边的弯度。'],
  ['抠图和变形','平面变形','选中素材，“编辑 ▾ → 平面变形”，拖控制点改轮廓，2×2、3×3、4×4 三档。“复位网格”拉回平整，“完成”画进图里。'],
  ['抠图和变形','立体网格','“编辑 ▾ → 立体网格”：在 3D 里从各个方向捏素材的立体形态，整体、中等、细节三档点。网格按素材现在的实际形状（摆好的姿势、厚度、鼓起）套上，第一次打开时自动套；姿势、厚度改了以后点“按现在的形状重新套”（会清掉网格变形）。“左右对称”时一边捏另一边跟着动。打开下方“多选”：点点加选，拖空白框选，选好的一起拖。'],
- ['抠图和变形','液化','立体网格里切到“液化”：推、膨胀、收缩、拉出、压进、还原，用 Pencil 在素材上刷，可以调大小和力度。'],
+ ['抠图和变形','液化','立体网格里切到“液化”，用 Pencil 在素材上刷。液化不受网格盒子限制，可以拖到任何地方。“抓取拉长”（Grab）：按下时抓住笔刷圈里的部分，拖多远就拉多远，适合拉长发束、拉出细节；“推”边走边推；膨胀、收缩、拉出、压进、还原按住持续作用。“只动按住的那一缕”（默认打开）：只动和笔尖落点连在一起的那块，旁边挨着的发束不跟着动；关掉就像 Photoshop 液化，圈里的都动。可以调大小（10 到 600）和力度，Pencil 按得重作用强。第一次液化时素材会换成更细的网格（粗一点但拖起来顺）；拖的时候只做液化这一步，光照等松手再更新。液化最后才加上，之后再改骨架姿势，液化过的地方留在空间里不跟着动。“复位”连液化一起清掉。'],
  ['抠图和变形','透明度分区','“编辑 ▾ → 透明度分区”：用矩形、椭圆、套索、线性渐变框出区域，各自设不透明度，边缘自然过渡。“选择”工具可以挪动、改大小。区域越后画越在上面。'],
  ['骨架','画骨架','属性抽屉“画骨架”，在素材上一个个点关节，点“完成”。先点一下已有的关节再接着点，就能分叉（两条裤腿、两只袖子）。'],
  ['骨架','摆姿势','拖关节：摆和折。“摆、折、扭”数字框可以细调（扭只能在这里调）。勾“带动后面每一节”时，拖一节后面的都跟着转。“硬折痕”在关节处折出一道折痕。“关节归零、全部归零”复原。'],
