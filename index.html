@@ -718,7 +718,7 @@ body.touch #help{width:420px;font-size:13px;max-height:calc(100% - 96px)}   /* �
   <h1>属性</h1>
   <p id="none">没有选中素材。点一张纸片来修改它。</p>
   <div id="fields" hidden>
-    <div id="vrow" hidden><span>颜色版本</span><div id="vdots"></div></div>
+    <div id="vrow" hidden><span>款式</span><div id="vdots"></div></div>
     <fieldset>
       <legend>位置</legend>
       <div class="row">
@@ -879,6 +879,7 @@ body.touch #help{width:420px;font-size:13px;max-height:calc(100% - 96px)}   /* �
 <div id="menu" role="menu">
   <button type="button" data-a="savesx">记住大小和位置</button>
   <button type="button" data-a="forget">忘掉记住的大小和位置</button>
+  <button type="button" data-a="saveslot">存进这个素材位（新款式）</button>
   <button type="button" data-a="unlock">解锁</button>
   <button type="button" data-a="unlockall">全部解锁</button>
   <button type="button" data-a="lock">锁定</button>
@@ -1172,7 +1173,7 @@ cv.addEventListener('contextmenu',e=>{
   if(mode==='piece')select(hit.piece);
   menu.querySelectorAll('button').forEach(b=>{
     const a=b.dataset.a;
-    b.hidden=mode==='piece'?(a==='unlock'||a==='unlockall'||(['savesx','forget'].includes(a)&&!libOf(hit.piece))||(a==='forget'&&!(libOf(hit.piece).sz||libOf(hit.piece).xy))):mode==='locked'?a!=='unlock':a!=='unlockall';   /* 记住大小：只有从内置素材库放进来的才有 */
+    b.hidden=mode==='piece'?(a==='unlock'||a==='unlockall'||(['savesx','forget','saveslot'].includes(a)&&!libOf(hit.piece))||(a==='forget'&&!(libOf(hit.piece).sz||libOf(hit.piece).xy))):mode==='locked'?a!=='unlock':a!=='unlockall';   /* 记住大小：只有从内置素材库放进来的才有 */
   });
   menu.style.display='block';
   menu.style.left=Math.min(e.clientX,innerWidth-150)+'px';
@@ -1639,7 +1640,7 @@ function renderLib(){   /* 衣橱：上面一排大类，下面一排小类；�
   const done=new Set();
   shown.forEach(([it0,idx])=>{
     const k=vKey(it0);if(k&&done.has(k))return;if(k)done.add(k);
-    const sib=k?vSibs(it0):[it0],it=sib.find(i=>i.app===vPick[k])||it0;   /* 颜色版本只显示一格 */
+    const sib=k?vSibs(it0):[it0],it=sib.find(i=>i.app===vPick[k])||it0;   /* 同一个素材位的几个款式只显示一格 */
     const bt=document.createElement('button');bt.type='button';bt.className='th'+(libSel&&libSel.has(it)?' sel':'');   /* 点一下放进场景 */
     
     const t=document.createElement('img');t.alt=it.name||('素材 '+(idx+1));t.loading='lazy';t.decoding='async';
@@ -1649,7 +1650,15 @@ function renderLib(){   /* 衣橱：上面一排大类，下面一排小类；�
     bt.appendChild(t);
     {const nm=el('span','thn'+(nameless(it.name)?' un':''),it.name||'未命名');bt.appendChild(nm);bt.classList.add('named');}   /* 名字小字显示在格子下面；还没起名的显示成橙色 */
     if(it.bones){const kk=document.createElement('span');kk.className='badge';kk.textContent='骨';bt.appendChild(kk);}
-    if(sib.length>1){   /* 颜色圆点：点一下换成这个颜色 */
+    if(sib.length>1){   /* 左右滑动换款式（像 Everskies）；小圆点：点一下换成这一款 */
+      bt.dataset.v='1';
+      let sw=null;
+      bt.addEventListener('pointerdown',ev=>{sw={x:ev.clientX,y:ev.clientY,id:ev.pointerId};});
+      bt.addEventListener('pointerup',ev=>{
+        if(!sw||ev.pointerId!==sw.id)return;const dx=ev.clientX-sw.x,dy=ev.clientY-sw.y;sw=null;
+        if(Math.abs(dx)<30||Math.abs(dx)<Math.abs(dy)*1.5)return;
+        const i=sib.indexOf(it),n=sib[(i+(dx<0?1:-1)+sib.length)%sib.length];vPick[k]=n.app;bt._swiped=true;renderLib();
+      });
       const dw=el('span','dots');
       sib.forEach(s2=>{const d=el('i');d.style.background=s2.dot||'#bbb';if(s2===it)d.className='on';
         d.addEventListener('click',ev=>{ev.stopPropagation();vPick[k]=s2.app;renderLib();});dw.append(d);});
@@ -1661,6 +1670,7 @@ function renderLib(){   /* 衣橱：上面一排大类，下面一排小类；�
       bt.appendChild(mb);bt.addEventListener('contextmenu',ev=>{ev.preventDefault();thumbMenu(it,ev.clientX,ev.clientY);});
     }
     bt.addEventListener('click',()=>{
+      if(bt._swiped){bt._swiped=false;return;}   /* 刚滑过换款式：这一下不算点 */
       if(libSel){if(it.app==null)return;if(libSel.has(it))libSel.delete(it);else libSel.add(it);renderLib();return;}   /* 多选时：点一下选中或取消 */
       useItem(it,null);if(!surf)drawer(null);
     });
@@ -1989,6 +1999,11 @@ $('txfile').addEventListener('change',async()=>{
 });
 
 /* ---------- 素材库：导入的图存到哪里：现在打开的分类（开着一个抽屉时顺便放进去） ---------- */
+async function autoName(list){   /* 分到小类、还没起名的素材：按小类名字命名（起过名的不动） */
+  let n=0;
+  for(const i of list){if(i.app==null||!i.sub||!nameless(i.name))continue;i.name=i.sub;if(i.mat!=null)mats[i.mat].name=i.name;await appPut(i.app,{name:i.name});n++;}
+  return n;
+}
 function nameless(n){   /* 还没起名：空的、导入时自动给的（粘贴 日期、IMG_1234、截屏、图层 3、纯数字之类） */
   n=(n||'').trim();
   return!n||/^(粘贴 \d{4}-|未命名|image|img[_ -]?\d|dsc|screenshot|截屏|屏幕快照|图层\s*\d|layer\s*\d|untitled|\d+$)/i.test(n);
@@ -2005,6 +2020,7 @@ async function libStore(files,typed){   /* 存进现在打开的地方，返回�
   const D=appDest(),out=[];
   const inDr=libCat===DRAWERS&&libSub?[libSub]:null;   /* 开着一个抽屉时粘贴：顺便放进这个抽屉 */
   for(let i=0;i<files.length;i++)out.push(await appAdd(files[i],D.cat,D.sub,itemName(files[i],typed,i,files.length),inDr?{dr:inDr}:null));
+  await autoName(out);
   if(!inDr){libCat=D.cat;libSub=D.sub||null;}renderLib();
   return out;
 }
@@ -2158,7 +2174,7 @@ async function pcRead(file){   /* 读一个 .procreate：返回 {w,h,layers:[{uu
    素材栏像换装游戏的衣橱：上面一排大类（搭配、身体、头部、上身、下身、鞋袜、配饰、抽屉），下面一排小类。
    内置素材每件 {cat 大类, sub 小类, name 名字, color 颜色, dr 在哪些抽屉, dot 颜色圆点, src 来源（Procreate 文件和图层）,
    cv 原画布大小, bx 在原画布上的位置, ord 在原文件里的前后}。
-   同一个大类、小类、名字，颜色不同的几件是同一件衣服的颜色版本：素材栏里只显示一格，下面一排小圆点切换。
+   同一个素材位（slot 编号相同）的几件是同一件衣服的几个款式：素材栏里只显示一格，左右滑动或点下面的小圆点切换。
    从同一张 Procreate 画布来的，放进场景时按画布上的位置对齐（画布中心就是场景中心），像换装一样自动穿到位。
    搭配：一套衣服（谁在前谁在后、各在哪）；抽屉：自己建的收藏，一件可以放进好几个抽屉；新来的没分好的先进“待整理”。 */
 const WARD0=[['身体','Skin',['身体','手臂','腿','脸','妆容','头发','纹身']],['头部','Head',['头发','帽子','脸部','眼镜','胡子','其他']],
@@ -2183,9 +2199,9 @@ async function wardLoad(){
     sets=((await idb('readonly',st=>st.get('sets')))||[]).map(x=>x.thumb&&x.thumb.ab?Object.assign({},x,{thumb:new Blob([x.thumb.ab],{type:x.thumb.type||'image/jpeg'})}):x);
   }catch(err){}
 }
-function vKey(it){return it.app!=null&&it.color?it.cat+'|'+(it.sub||'')+'|'+it.name:null;}   /* 颜色版本归在一起的依据 */
+function vKey(it){return it.app!=null&&it.slot!=null?'S'+it.slot:null;}   /* 同一个素材位（几个款式）：按 slot 编号归在一起，不再按名字 + 颜色 */
 function vSibs(it){const k=vKey(it);return k?libItems.filter(i=>vKey(i)===k):[it];}
-const vPick={};   /* 每件衣服现在显示哪个颜色 */
+const vPick={};   /* 每个素材位现在显示哪一款 */
 async function blobDot(b){   /* 颜色圆点：图里有颜色部分的平均色 */
   try{
     const bm=await createImageBitmap(b),c=document.createElement('canvas');c.width=c.height=24;
@@ -2215,8 +2231,11 @@ function thumbMenu(it,x,y){
   const L=[];
   if(it.app!=null){
     L.push(['编辑信息（分类、颜色、抽屉）…',()=>infoSheet([it])]);
-    if(vSibs(it).length>1)L.push(['只删这个颜色',()=>itemsDelete([it])]);
-    L.push([vSibs(it).length>1?'删除整件（所有颜色）':'删除',()=>itemsDelete(vSibs(it)),true]);
+    if(vSibs(it).length>1){
+      L.push(['移出这个素材位（单独一格）',async()=>{it.slot=null;await appPut(it.app,{slot:null});renderLib();}]);
+      L.push(['只删这一款',()=>itemsDelete([it])]);
+    }
+    L.push([vSibs(it).length>1?'删除整个素材位（所有款式）':'删除',()=>itemsDelete(vSibs(it)),true]);
   }
   if(L.length)popMenu(x,y,L);
 }
@@ -2257,7 +2276,7 @@ function infoSheet(list){   /* 一件：名字、颜色、分类、抽屉；好�
   sheetOpen(list.length===1?'编辑信息':'编辑 '+list.length+' 件',B=>{
     if(list.length===1){
       const r1=el('label','f');r1.append(el('span',null,'名字'));nm=el('input');nm.value=it.name||'';r1.append(nm);B.append(r1);
-      const r2=el('label','f');r2.append(el('span',null,'颜色'));co=el('input');co.value=it.color||'';co.placeholder='可以不填；同名的几件填不同颜色就成了颜色版本';r2.append(co);B.append(r2);
+      const r2=el('label','f');r2.append(el('span',null,'颜色'));co=el('input');co.value=it.color||'';co.placeholder='可以不填（只用来搜索）';r2.append(co);B.append(r2);
     }
     B.append(el('div','sh',  '大类'));const cr=el('div','chips');B.append(cr);
     B.append(el('div','sh','小类'));const sr=el('div','chips');B.append(sr);
@@ -2277,6 +2296,7 @@ function infoSheet(list){   /* 一件：名字、颜色、分类、抽屉；好�
       await appPut(i.app,{cat:i.cat,sub:i.sub,name:i.name,color:i.color,dr:i.dr});
       if(i.mat!=null)mats[i.mat].name=i.name;
     }
+    await autoName(list);
     libSelOff();libCat=cat;libSub=sub||null;renderLib();
   });
 }
@@ -2521,6 +2541,7 @@ async function appLoad(){
     all.forEach(it=>libItems.push(it));
     if(all.length){const last=all.reduce((a,b)=>b.t>a.t?b:a);libCat=last.cat;libSub=null;}   /* 打开时显示最近存过素材的分类 */
     renderLib();
+    autoName(libItems).then(n=>{if(n){renderLib();libMsg('按小类自动命名了 '+n+' 件');}}).catch(()=>{});
   }catch(err){console.warn('内置素材库读不出来',err);}
 }
 function appDest(){   /* 新素材存到哪：现在打开的分类（和小分类）；搭配、抽屉、示例这些地方就存到“待整理” */
@@ -6123,6 +6144,53 @@ async function mergeSel(){
   select(ng);laySig='';updatePanel();
 }
 $('laymerge').addEventListener('click',mergeSel);
+/* 素材位：把场景里调整过的素材（换了颜色、加了贴花、变了形……）照正面看到的样子画成一张图，存进它原来那一格，成为一个新款式。
+   用一台正对这张素材的平行投影镜头单独拍，只开环境光，颜色和看到的一样；清晰度照原图。 */
+function bakePiece(g){
+  const m=mats[g.userData.mat],sx=g.scale.x,sy=g.scale.y;
+  g.scale.x=Math.abs(sx);g.scale.y=Math.abs(sy);g.updateMatrixWorld(true);   /* 翻转过的先翻回来拍，存的是没翻转的图 */
+  const q=g.quaternion.clone(),qi=q.clone().invert(),B=new THREE.Box3(),b=new THREE.Box3(),v=new THREE.Vector3();
+  for(let i=0;i<3;i++){const c=g.children[i];if(!c.visible)continue;b.setFromObject(c);
+    for(let n=0;n<8;n++){v.set(n&1?b.max.x:b.min.x,n&2?b.max.y:b.min.y,n&4?b.max.z:b.min.z).applyQuaternion(qi);B.expandByPoint(v);}}
+  if(B.isEmpty()){g.scale.x=sx;g.scale.y=sy;return null;}
+  const bw=B.max.x-B.min.x,bh=B.max.y-B.min.y,k=Math.min(m.img.naturalWidth/(m.w*Math.abs(sx)),2048/Math.max(bw,bh));
+  const W=Math.max(1,Math.ceil(bw*k)),H=Math.max(1,Math.ceil(bh*k)),SS=Math.min(2,4096/Math.max(W,H)),RW=Math.round(W*SS),RH=Math.round(H*SS);
+  const rt=new THREE.WebGLRenderTarget(RW,RH,{stencilBuffer:true}),cam=new THREE.OrthographicCamera(-bw/2,bw/2,bh/2,-bh/2,0.1,100000);
+  const cx=(B.min.x+B.max.x)/2,cy=(B.min.y+B.max.y)/2;
+  cam.position.set(cx,cy,B.max.z+1000).applyQuaternion(q);cam.quaternion.copy(q);cam.updateMatrixWorld();
+  const keepVis=pieces.map(p=>p.visible),ga=grid.visible,t1=tc.visible,t2=tc2.visible,ai=amb.intensity,si=sun.intensity,vz=g.children[3].visible;
+  pieces.forEach(p=>{p.visible=p===g;});grid.visible=false;tc.visible=false;tc2.visible=false;g.children[3].visible=false;amb.intensity=1;sun.intensity=0;
+  const px=new Uint8Array(RW*RH*4);
+  try{renderer.setRenderTarget(rt);renderer.setClearColor(0x000000,0);renderer.clear();renderer.render(scene,cam);renderer.readRenderTargetPixels(rt,0,0,RW,RH,px);}
+  finally{
+    renderer.setRenderTarget(null);renderer.setClearColor(BG,1);rt.dispose();
+    pieces.forEach((p,i)=>{p.visible=keepVis[i];});grid.visible=ga;tc.visible=t1;tc2.visible=t2;amb.intensity=ai;sun.intensity=si;g.children[3].visible=vz;
+    g.scale.x=sx;g.scale.y=sy;g.updateMatrixWorld(true);
+  }
+  const big=document.createElement('canvas');big.width=RW;big.height=RH;const id=big.getContext('2d').createImageData(RW,RH);
+  for(let y=0;y<RH;y++)id.data.set(px.subarray((RH-1-y)*RW*4,(RH-y)*RW*4),y*RW*4);
+  big.getContext('2d').putImageData(id,0,0);
+  const C=document.createElement('canvas');C.width=W;C.height=H;C.getContext('2d').drawImage(big,0,0,W,H);
+  const bb=alphaBox(C);if(!bb)return null;
+  const ctr=new THREE.Vector3(B.min.x+(bb.x0+bb.w/2)/k,B.max.y-(bb.y0+bb.h/2)/k,(B.min.z+B.max.z)/2).applyQuaternion(q);   /* 新图正中在空间里的位置 */
+  return{C,bb,k,ctr};
+}
+async function slotSave(g){
+  const it=libOf(g);if(!it||drawing||surf||pen)return;
+  const r=bakePiece(g);if(!r){libMsg('这张素材现在看不到，没法存');return;}
+  try{
+    const blob=await cropBlob(r.C,r.bb),slot=it.slot!=null?it.slot:it.app;
+    if(it.slot==null){it.slot=slot;await appPut(it.app,{slot});}
+    const ni=await appAdd(blob,it.cat,it.sub,it.name,{slot,dr:it.dr?it.dr.slice():undefined,sz:it.sz||undefined,xy:it.xy||undefined});
+    const mat=await ensureMat(ni);if(!pieces.includes(g))return;
+    snap();
+    const d=JSON.parse(JSON.stringify(ser(g))),m=mats[mat];
+    Object.assign(d,{mat,lib:ni.app,color:m.avg,opacity:1,adj:undefined,fx:undefined,am:undefined,mw:null,mz:null,lat:null,lq:undefined,bones:null,faces:{front:[],back:[]},
+      pos:r.ctr.toArray(),scale:[Math.sign(g.scale.x||1)*r.bb.w/r.k/m.w,Math.sign(g.scale.y||1)*r.bb.h/r.k/m.h,g.scale.z]});   /* 调整都已经画进新图里了，这一张换成干净的新款式 */
+    vPick['S'+slot]=ni.app;replacePiece(g,d);renderLib();
+    libMsg('存进了「'+(it.name||'未命名')+'」这个素材位，现在有 '+vSibs(ni).length+' 款；素材库里左右滑动这一格就能换');
+  }catch(err){console.warn(err);libMsg('没存进素材位（'+(err&&(err.message||err.name)||'未知原因')+'）');}
+}
 $('laygroup').addEventListener('click',groupSel);
 $('layungroup').addEventListener('click',ungroupSel);
 $('laysort').addEventListener('click',()=>{
@@ -6145,6 +6213,7 @@ function act(a){
   }
   if(!sel||drawing||surf)return;
   if(a==='savesx'){sxSave(sel);return;}
+  if(a==='saveslot'){slotSave(sel);return;}
   if(a==='forget'){const it=libOf(sel);if(it)libRemember(it,{sz:null,xy:null},'不再记大小和位置');return;}
   if(a==='savemat'){   /* 把当前骨架和姿势存成一个新的素材缩略图 */
     if(hasBones(sel))addThumb(sel.userData.mat,JSON.parse(JSON.stringify(sel.userData.bones)));
@@ -6396,7 +6465,8 @@ const HELP=[
  ['素材库和衣橱','分类和小分类','上面一排是大类（上衣、裙子……），下面一排是小类。“全部”看这一大类的所有件，“未分”是没进小类的。“素材库 ▾”里可以新建、改名、删除分类。'],
  ['素材库和衣橱','待整理','新导入、没指定分类的素材先放在“待整理”。长按缩略图（或点角上的 ⋯）选“编辑信息”归类。'],
  ['素材库和衣橱','编辑信息','长按缩略图或点 ⋯：改名字、颜色、分类、小分类，放进抽屉；删除这个颜色或整件。每格下面小字显示名字；还没起名的（空的、导入时自动给的“粘贴 日期”、IMG_1234、图层 3 之类）显示成橙色斜体，一眼看得出哪些要改。'],
- ['素材库和衣橱','颜色版本','同一个名字、不同颜色的素材算一件衣服。选中场景里的这件，属性抽屉最上面有一排小圆点，点一下换颜色，位置和形态都不变。'],
+ ['素材库和衣橱','素材位和款式','在场景里把一件素材调整过（换颜色、加贴花、变形……），长按它选“存进这个素材位（新款式）”：照正面看到的样子存成一张新图，放进它原来那一格，场景里这张也换成新款式。素材库里一格有几个款式时，在格子上左右滑动就能换（像 Everskies），也可以点下面的小圆点。选中场景里的这件，属性抽屉最上面“款式”那排小圆点点一下就换，位置和大小不变。⋯ 菜单里可以“移出这个素材位”或“只删这一款”。名字相同不会再自动归成一格。'],
+ ['素材库和衣橱','自动命名','分到小类、还没起名的素材（空的、导入时自动给的名字）会自动用小类的名字命名，打开 App、归类、导入时都会做；已经起过名的不动。'],
  ['素材库和衣橱','搭配','“搭配”分类里点“把场景存成搭配”，存下场景里所有从衣橱放进来的素材。以后点一下整套放进场景。'],
  ['素材库和衣橱','抽屉','跨分类收藏一组素材，比如“夏天”“项目 A”。一件可以放进好几个抽屉，删抽屉不会删衣服。'],
  ['素材库和衣橱','多选','点“多选”，再点几件，可以一次编辑信息（归类、放进抽屉）或删除，点“完成”结束。'],
@@ -7069,7 +7139,7 @@ $('drw').addEventListener('click',e=>{const b=e.target.closest('button');if(b)dr
 /* 抽屉往外一划就收起：左边的往左划，右边的往右划；也可以点抽屉顶上的“收起” */
 ['lib','lay','prop'].forEach(id=>{
   const P=$(id);let sw=null;
-  P.addEventListener('pointerdown',e=>{sw=!e.target.closest('input,select,textarea,[contenteditable],canvas')?{x:e.clientX,y:e.clientY,id:e.pointerId}:null;},true);   /* 拖滑杆、在框里打字不算 */
+  P.addEventListener('pointerdown',e=>{sw=!e.target.closest('input,select,textarea,[contenteditable],canvas,.th[data-v]')?{x:e.clientX,y:e.clientY,id:e.pointerId}:null;},true);   /* 拖滑杆、在框里打字、在有几个款式的格子上左右滑（换款式）不算 */
   P.addEventListener('pointermove',e=>{
     if(!sw||e.pointerId!==sw.id)return;
     const dx=e.clientX-sw.x,dy=e.clientY-sw.y;
