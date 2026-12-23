@@ -51,10 +51,10 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--pick);outline-o
 #prop{grid-column:4;border-left:1px solid var(--line)}
 h1{font-size:13px;margin:0;font-weight:600}
 aside p{margin:0;color:var(--muted);font-size:11px}
-#thumbs{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#thumbs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}   /* minmax(0,…)：格子里内容再宽也不把栏撑出侧栏 */
 .th{aspect-ratio:1;border:1px solid var(--line);border-radius:6px;background:#fff;padding:6px;
   display:flex;align-items:center;justify-content:center}
-.th{position:relative}
+.th{position:relative;min-width:0;overflow:hidden}
 #cats,#subs{display:flex;flex-wrap:wrap;gap:4px}
 #subs:empty{display:none}
 #subs{padding-left:8px;border-left:2px solid var(--line)}
@@ -160,7 +160,7 @@ body.touch .drwx{display:block;align-self:flex-end;min-height:34px;padding:4px 1
 body.touch #bar{gap:8px;padding:8px 10px}
 body.touch .b,body.touch .seg button,body.touch summary.b{min-height:38px;padding:7px 12px;font-size:14px}
 body.touch .chip{padding:6px 12px;font-size:13px}
-body.touch #thumbs{grid-template-columns:1fr 1fr 1fr}
+body.touch #thumbs{grid-template-columns:repeat(3,minmax(0,1fr))}
 body.touch .th .thm{display:flex;width:30px;height:30px;font-size:16px}
 body.touch input[type=range]{height:30px}
 body.touch .lr{padding:6px 3px}
@@ -411,6 +411,7 @@ body.touch #help{width:420px;font-size:13px;max-height:calc(100% - 96px)}   /* �
       <option value="fixed">固定机位</option>
     </select>
     <button class="b" id="tlpose" type="button" hidden>把当前视角设为机位</button>
+    <label class="chk" style="font-size:12px"><input id="tlsk" type="checkbox"> 录像里带上草图</label>
     <button class="b" id="tl30" type="button">导出 30 秒</button>
     <button class="b" id="tlall" type="button">导出全长</button>
     <button class="b" id="tlclr" type="button">导出全长并清空</button>
@@ -422,6 +423,8 @@ body.touch #help{width:420px;font-size:13px;max-height:calc(100% - 96px)}   /* �
     <button class="b" id="fopen" type="button">打开（从文件夹）</button>
     <button class="b" id="fsave" type="button">保存（存到文件夹）</button>
     <button class="b" id="fnew" type="button">新作品</button>
+    <button class="b" id="fsketch" type="button">导入图片当草图</button>
+    <input id="skfile" type="file" accept="image/*" hidden>
     <span id="fspace" style="font-size:11px;color:var(--muted)"></span>
     <button class="b" id="helpb" type="button" aria-pressed="false">操作说明</button>
   </div></details>
@@ -453,6 +456,7 @@ body.touch #help{width:420px;font-size:13px;max-height:calc(100% - 96px)}   /* �
       <label class="chk" style="font-size:12px"><input id="rotloop" type="checkbox"> 回到第一个</label>
     </span>
     <label class="chk" style="font-size:12px"><input id="rotgrid" type="checkbox"> 地面网格</label>
+    <label class="chk" style="font-size:12px"><input id="rotsk" type="checkbox"> 带上草图</label>
     <button class="b" type="button" id="rotgo">预览</button>
     <button class="b" type="button" id="rotexp">导出 MP4</button>
     <span id="rotinfo" style="font-size:11px;color:var(--muted)"></span>
@@ -771,6 +775,13 @@ body.touch #help{width:420px;font-size:13px;max-height:calc(100% - 96px)}   /* �
     <fieldset>
       <legend>不透明度</legend>
       <input id="op" type="range" min="5" max="100" step="1" aria-label="不透明度">
+    </fieldset>
+    <fieldset id="skbox" hidden>
+      <legend>草图放在</legend>
+      <div class="seg" id="skpos">
+        <button type="button" data-v="front" aria-pressed="true">所有素材前面</button>
+        <button type="button" data-v="back" aria-pressed="false">所有素材后面</button>
+      </div>
     </fieldset>
     <fieldset data-paper>
       <legend>侧面颜色</legend>
@@ -1296,6 +1307,7 @@ function applyLook(g){   /* 不透明度。有贴花的面：素材的不透明�
     if(i===2&&glass)mt.opacity=o*0.55;   /* 玻璃的侧面（厚度那一圈）也是半透明的 */
     if(i<2)adjU(mt).dcOp.value=o;   /* 有贴花的面：底图的不透明度在着色器里算，贴花用自己的 */
     if(i<2){const at=isModel(g)?0:(F.holes&&F.holes.length?0.01:(g.userData.shape==='flat'?0.5:0.12))*o,u=adjU(mt);u.amCut.value=isModel(g)?0:(g.userData.shape==='flat'?0.5:0.12);mt.alphaTest=u.amOn.value>0.5?0:at;if(u.amOn.value>0.5)mt.transparent=true;}   /* 透明度分区：轮廓在着色器里裁，渐变不会在 50% 处被切断 */   /* 鼓起的形状靠网格本身定轮廓，裁切放宽，免得边缘出小洞；模型不裁 */
+    if(g.userData.sk){mt.transparent=true;mt.depthWrite=false;g.children[i].renderOrder=g.userData.sk==='front'?900:-900;}   /* 草图：半透明纸，不挡后面的深度 */
     mt.needsUpdate=true;
   }
 }
@@ -1378,7 +1390,7 @@ function makePiece(d){
   const viz=new THREE.Group();   /* 骨架显示，只在选中时有内容 */
   g.add(f,b,s,viz);
   g.userData={id:d.id,mat:d.mat,t:d.t,color:d.color,rig:null,
-    shape:d.shape||'flat',opacity:d.opacity==null?1:d.opacity,
+    shape:d.shape||'flat',opacity:d.opacity==null?1:d.opacity,sk:d.sk||null,
     locked:!!d.locked,hidden:!!d.hidden,mw:d.mw?JSON.parse(JSON.stringify(d.mw)):null,mz:d.mz?d.mz.slice():null,lat:d.lat?JSON.parse(JSON.stringify(d.lat)):null,name:d.name||mats[d.mat].name||'素材',grp:d.grp||null,strand:d.strand?JSON.parse(JSON.stringify(d.strand)):null,lib:d.lib==null?null:d.lib,text:d.text?JSON.parse(JSON.stringify(d.text)):null,am:d.am?JSON.parse(JSON.stringify(d.am)):null,adj:d.adj&&d.adj.length?JSON.parse(JSON.stringify(d.adj)):null,fx:d.fx?Object.assign({},d.fx):null,
     faces:d.faces?JSON.parse(JSON.stringify(d.faces)):{front:[],back:[]},ftex:{front:null,back:null},
     bones:d.bones&&d.bones.pts.length>1?normBones(JSON.parse(JSON.stringify(d.bones))):null};
@@ -1390,7 +1402,7 @@ function makePiece(d){
   scene.add(g);pieces.push(g);return g;
 }
 const ser=g=>({id:g.userData.id,mat:g.userData.mat,t:g.userData.t,color:g.userData.color,bones:g.userData.bones,
-  shape:g.userData.shape,opacity:g.userData.opacity,faces:g.userData.faces,locked:g.userData.locked,hidden:g.userData.hidden,mw:g.userData.mw,mz:g.userData.mz,lat:g.userData.lat,name:g.userData.name,grp:g.userData.grp,adj:g.userData.adj,fx:g.userData.fx,strand:g.userData.strand||undefined,lib:g.userData.lib==null?undefined:g.userData.lib,text:g.userData.text||undefined,am:g.userData.am||undefined,
+  shape:g.userData.shape,opacity:g.userData.opacity,sk:g.userData.sk||undefined,faces:g.userData.faces,locked:g.userData.locked,hidden:g.userData.hidden,mw:g.userData.mw,mz:g.userData.mz,lat:g.userData.lat,name:g.userData.name,grp:g.userData.grp,adj:g.userData.adj,fx:g.userData.fx,strand:g.userData.strand||undefined,lib:g.userData.lib==null?undefined:g.userData.lib,text:g.userData.text||undefined,am:g.userData.am||undefined,
   pos:g.position.toArray(),quat:g.quaternion.toArray(),scale:g.scale.toArray()});
 function removeAll(){
   gizDetach();$('hint').hidden=true;
@@ -2622,6 +2634,7 @@ function updatePanel(){
   setVal('sw',r1(Math.abs(sel.scale.x)*100));setVal('sh',r1(Math.abs(sel.scale.y)*100));
   setVal('th',sel.userData.t);setVal('thr',sel.userData.t);setVal('sc',sel.userData.color);
   setVal('op',Math.round(sel.userData.opacity*100));press('shape',sel.userData.shape);
+  $('skbox').hidden=!isSketch(sel);if(isSketch(sel))press('skpos',sel.userData.sk);
   const hb=hasBones(sel)&&!drawing;
   $('jbox').hidden=!hb;
   if(hb){
@@ -5877,6 +5890,7 @@ function setDepth(g,d){g.position.z=-d;}   /* 只改 Z，X 和 Y 不动 */
    4. 被挤到的只有和它重叠、而且挡了路的那几张，顺次往前（或往后）让开；锁定的不动。 */
 const fwdZ=()=>{camera.getWorldDirection(tmpV);return tmpV.z;};
 function isLayer(g){
+  if(g.userData.sk)return false;   /* 草图不参加自动排前后 */
   const n=new THREE.Vector3(0,0,1).applyQuaternion(g.quaternion);
   return Math.abs(n.z)>0.7;
 }
@@ -6314,6 +6328,7 @@ const HELP=[
  ['Procreate 导入','改了画再导入','同一个文件改过以后再导入，会更新原来的素材，不会多出一份。'],
  ['摆放和调整','操纵器','选中素材后出现：箭头是移动，圆环是旋转。顶栏“缩放”换成缩放把手。“全局 / 自身”切换按场景方向还是素材自己的方向操纵。'],
  ['摆放和调整','属性抽屉','位置 X Y Z、旋转、大小（宽、高，锁链图标是等比）、厚度、形状、不透明度、侧面颜色、调色、骨架都在这里。'],
+ ['摆放和调整','草图（Sketch）','“文件 ▾ → 导入图片当草图”：选一张设计稿、构图或参考图（比如 Procreate 画好导出的），它会变成一张半透明的纸，铺满画面高度放在正中。像普通素材一样拖动、缩放、转，在“属性”里调不透明度，选“草图放在：所有素材前面 / 所有素材后面”。放在前面就一直待在最前面那张素材前面，放在后面就一直在最后面那张后面；转到 3D 也看得到它在空间里的位置。摆好后长按选“锁定”，就点不中它，不会挡住下面的素材；要再调，长按它选“解锁”。可以导入好几张。导出旋转动画时勾“带上草图”才会出现在视频里（预览也一样）；延时录像在“录像 ▾”里勾“录像里带上草图”，录的时候就决定了，录好的帧改不了。'],
  ['摆放和调整','记住大小、位置','把素材缩放、摆好，长按选“记住大小和位置”（长按菜单最上面）。以后从素材库放进来就是这样，同一件的所有颜色一起记。“忘掉记住的大小和位置”清掉。'],
  ['摆放和调整','复制、镜像','下方“复制”复制一张。长按菜单的“镜像复制”：以场景中线为镜子，在另一侧做一张，适合左右对称的袖子、鞋子。'],
  ['摆放和调整','锁定','长按选“锁定”：锁住的素材点不中、拖不动，不会误碰。长按它选“解锁”，或在空白处长按“全部解锁”。'],
@@ -6392,7 +6407,7 @@ const HELP=[
    最多留 TLMAX 帧，超过就隔一帧删一帧，整个过程都还在，只是更快。打开 App 就自动在录，关掉会记住。 */
 const TLMAX=6000;   /* 6000 帧 = 成片 400 秒；720×720 一帧大约 40～70 KB */
 const TLWARN=1500,TLWARNMB=90;   /* 录到这么多帧或这么多 MB 时，提醒先导出这一段（内存够用、保存也快） */
-const TL={on:true,mode:'follow',warnAt:TLWARN,frames:[],key:'',busy:false,exporting:false,w:720,h:720,
+const TL={on:true,sk:false,mode:'follow',warnAt:TLWARN,frames:[],key:'',busy:false,exporting:false,w:720,h:720,
   cv:document.createElement('canvas'),
   pose:{pos:[-460,200,1000],target:[0,0,0]}};
 TL.cv.width=TL.w;TL.cv.height=TL.h;
@@ -6402,9 +6417,10 @@ function tlInfo(t){
   tlWarn();
 }
 function tlRecUI(){$('tlrec').setAttribute('aria-pressed',String(TL.on));$('tlrec').textContent=TL.on?'停止录延时':'开始录延时';tlInfo();}
-try{const v=JSON.parse(localStorage.getItem('collage-tl')||'null');if(v)TL.on=v.on!==false;}catch(err){}
-tlRecUI();
-const tlSaveSet=()=>{try{localStorage.setItem('collage-tl',JSON.stringify({on:TL.on}));}catch(err){}};
+try{const v=JSON.parse(localStorage.getItem('collage-tl')||'null');if(v){TL.on=v.on!==false;TL.sk=!!v.sk;}}catch(err){}
+tlRecUI();$('tlsk').checked=TL.sk;
+const tlSaveSet=()=>{try{localStorage.setItem('collage-tl',JSON.stringify({on:TL.on,sk:TL.sk}));}catch(err){}};
+$('tlsk').addEventListener('change',()=>{TL.sk=$('tlsk').checked;tlSaveSet();});
 $('tlrec').addEventListener('click',()=>{TL.on=!TL.on;TL.key='';tlSaveSet();tlRecUI();});
 $('tlcut').addEventListener('click',()=>tlClip());
 function tlKey(){
@@ -6426,6 +6442,7 @@ function tlCapture(){
     const tv=tc.visible,tv2=tc2.visible,hid=[];
     scene.traverse(o=>{if(o.userData&&o.userData.viz&&o.visible)hid.push(o);});
     tc.visible=false;tc2.visible=false;hid.forEach(o=>{o.visible=false;});
+    const skBack=skShow(TL.sk);
     if(TL.mode==='fixed'){   /* 固定机位：临时把镜头挪到机位拍一帧，再原样放回去 */
       const cp=camera.position.clone(),cq=camera.quaternion.clone();
       camera.position.fromArray(TL.pose.pos);camera.lookAt(new THREE.Vector3().fromArray(TL.pose.target));camera.updateMatrixWorld();
@@ -6434,7 +6451,7 @@ function tlCapture(){
     }else renderer.render(scene,camera);
     const sq=Math.min(cv.width,cv.height);x.imageSmoothingQuality='high';
     x.drawImage(cv,(cv.width-sq)/2,(cv.height-sq)/2,sq,sq,0,0,TL.w,TL.h);
-    tc.visible=tv;tc2.visible=tv2;hid.forEach(o=>{o.visible=true;});
+    tc.visible=tv;tc2.visible=tv2;hid.forEach(o=>{o.visible=true;});skBack();
   }
   TL.busy=true;
   TL.cv.toBlob(b=>{
@@ -6745,14 +6762,14 @@ function rotPlan(){   /* 算好整段：总秒数，以及第 t 秒镜头在哪 
 }
 function rotStop(){
   if(!ROT.playing)return;
-  const P=ROT.playing;ROT.playing=null;cancelAnimationFrame(P.raf);
+  const P=ROT.playing;ROT.playing=null;cancelAnimationFrame(P.raf);P.sk();
   camera.position.copy(P.pos);orbit.target.copy(P.tgt);orbit.enabled=true;orbit.update();
   $('rotgo').textContent='预览';
 }
 function rotPreview(){
   if(ROT.playing){rotStop();return;}
   const plan=rotPlan(),t0=performance.now();
-  ROT.playing={pos:camera.position.clone(),tgt:orbit.target.clone(),raf:0};orbit.enabled=false;$('rotgo').textContent='停止';
+  ROT.playing={pos:camera.position.clone(),tgt:orbit.target.clone(),raf:0,sk:skShow($('rotsk').checked)};orbit.enabled=false;$('rotgo').textContent='停止';   /* 预览和导出一样：没勾“带上草图”就先藏起来 */
   const step=()=>{
     if(!ROT.playing)return;
     const t=(performance.now()-t0)/1000;
@@ -6770,7 +6787,7 @@ function rotFrame(p,W,H,SS=2,gridOn=ROT.grid){   /* 按这个机位画一帧（�
     C=RTC[key]={rt,px:new Uint8Array(RW*RH*4),big:document.createElement('canvas'),out:document.createElement('canvas')};
     C.big.width=RW;C.big.height=RH;C.out.width=W;C.out.height=H;
   }
-  const cp=camera.position.clone(),cq=camera.quaternion.clone(),ca=camera.aspect,cf=camera.fov,cn=camera.near,cfar=camera.far,gv=grid.visible,t1=tc.visible,t2=tc2.visible,hid=[];
+  const cp=camera.position.clone(),cq=camera.quaternion.clone(),ca=camera.aspect,cf=camera.fov,cn=camera.near,cfar=camera.far,gv=grid.visible,t1=tc.visible,t2=tc2.visible,hid=[],skBack=skShow($('rotsk').checked);
   scene.traverse(o=>{if(o.userData&&o.userData.viz&&o.visible)hid.push(o);});   /* 骨架点、网格变形的点这些辅助标记 */
   try{
     tc.visible=false;tc2.visible=false;hid.forEach(o=>{o.visible=false;});grid.visible=gridOn&&+$('gop').value>0;
@@ -6782,7 +6799,7 @@ function rotFrame(p,W,H,SS=2,gridOn=ROT.grid){   /* 按这个机位画一帧（�
     renderer.setRenderTarget(null);
     camera.fov=cf;camera.near=cn;camera.far=cfar;
     camera.position.copy(cp);camera.quaternion.copy(cq);camera.aspect=ca;camera.updateProjectionMatrix();camera.updateMatrixWorld();
-    grid.visible=gv;tc.visible=t1;tc2.visible=t2;hid.forEach(o=>{o.visible=true;});
+    grid.visible=gv;tc.visible=t1;tc2.visible=t2;hid.forEach(o=>{o.visible=true;});skBack();
   }
   const bx=C.big.getContext('2d'),id=bx.createImageData(RW,RH);
   for(let y=0;y<RH;y++)id.data.set(C.px.subarray((RH-1-y)*RW*4,(RH-y)*RW*4),y*RW*4);   /* 读出来是上下颠倒的 */
@@ -7168,8 +7185,49 @@ function resize(){
 }
 new ResizeObserver(resize).observe(stage);resize();
 let _dq=null;function deformSoon(g){_dq=g;}   /* 拖动时一帧只重算一次形状 */
+/* ---------- 草图（Sketch）----------
+   导入一张图当草图：设计稿、构图、参考图。它是场景里一张半透明的纸（userData.sk = 'front' 或 'back'），
+   “所有素材前面”就自动待在最前面那张素材的前面，“所有素材后面”就待在最后面那张的后面；转到 3D 也看得到它在空间里的位置。
+   不参加自动排前后。导出旋转动画、录延时时可以选带不带。摆好后长按“锁定”，就点不中它，不会挡住下面的素材。 */
+const isSketch=g=>!!(g&&g.userData.sk);
+let skT=0;
+function skPlace(now){   /* 草图的前后位置跟着素材走：最多每半秒算一次 */
+  const S=pieces.filter(isSketch);if(!S.length)return;
+  const t=performance.now();if(!now&&t-skT<500)return;skT=t;
+  const L=pieces.filter(g=>!isSketch(g)&&!g.userData.hidden&&isLayer(g));
+  let lo=Infinity,hi=-Infinity;
+  L.forEach(g=>{const e=zExt(g);lo=Math.min(lo,g.position.z-e.b);hi=Math.max(hi,g.position.z+e.f);});
+  if(!L.length){lo=hi=0;}
+  S.forEach(g=>{
+    if(Math.abs(new THREE.Vector3(0,0,1).applyQuaternion(g.quaternion).z)<0.7)return;   /* 在 3D 里转过方向的草图：不动它 */
+    const z=g.userData.sk==='front'?hi+15:lo-15;
+    if(Math.abs(g.position.z-z)>0.5)g.position.z=z;
+  });
+}
+function skShow(on){   /* 导出、录像时临时藏起草图；返回一个恢复用的函数 */
+  const H=on?[]:pieces.filter(g=>isSketch(g)&&g.visible);H.forEach(g=>{g.visible=false;});
+  return()=>H.forEach(g=>{g.visible=true;});
+}
+async function skImport(f){
+  try{
+    const b=await memBlob(f),id=await loadMat(URL.createObjectURL(b),false,true),m=mats[id];
+    m.name='草图';
+    snap();
+    const dist=camera.position.distanceTo(orbit.target),vh=2*dist*Math.tan(camera.fov/2*Math.PI/180),k=0.85*vh/m.h;   /* 铺满画面高度的 85% */
+    const g=makePiece({id:nextId++,mat:id,t:0,color:'#ffffff',sk:'front',opacity:0.5,name:'草图',
+      pos:orbit.target.toArray(),quat:camera.quaternion.toArray(),scale:[k,k,1]});
+    skPlace(true);select(g);updatePanel();markDirty();
+    $('fileinfo').textContent='草图放好了：先摆好大小位置，再长按“锁定”，就不会挡住下面的素材';
+  }catch(err){console.warn(err);$('fileinfo').textContent='这张图读不出来，换一张试试';}
+}
+$('fsketch').addEventListener('click',()=>{$('skfile').value='';$('skfile').click();});
+$('skfile').addEventListener('change',()=>{const f=$('skfile').files[0];if(f)skImport(f);});
+$('skpos').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b||!isSketch(sel))return;
+  snap();sel.userData.sk=b.dataset.v;applyLook(sel);skPlace(true);press('skpos',b.dataset.v);markDirty();
+});
 (function loop(){
-  requestAnimationFrame(loop);
+  requestAnimationFrame(loop);skPlace();
   if(_dq){const g=_dq;_dq=null;deform(g);if(latEdit&&g===sel)latViz();}camStep();cubeStep();liqTick();boneFit();nearFit();strandTick();
   if(latEdit&&sel){const k=latAxis().join();if(k!==latKey){latKey=k;latUI();latViz();}}   /* 转了视角，“层”换方向 */
   if(!surf&&!amE)renderer.render(scene,camera);   /* 编辑表面、透明度分区时 3D 画面被盖住，不用每帧画，省下来给编辑 */
