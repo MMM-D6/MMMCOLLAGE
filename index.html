@@ -105,6 +105,10 @@ aside p{margin:0;color:var(--muted);font-size:11px}
 #libsort button{white-space:nowrap;padding-left:2px;padding-right:2px}
 #libselbar{display:flex;gap:6px;flex-wrap:wrap;align-items:center;font-size:12px}#libselbar[hidden]{display:none}
 .th.sel{outline:2px solid var(--ink);outline-offset:1px}
+.th.named{padding-bottom:16px}
+.th .thn{position:absolute;left:3px;right:3px;bottom:2px;font-size:10px;line-height:13px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center;pointer-events:none}
+.th .thn.un{color:#c46a12;font-style:italic}
+.th.named .dots{bottom:16px}
 .th .dots{position:absolute;left:0;right:0;bottom:3px;display:flex;justify-content:center;gap:3px;flex-wrap:wrap}
 .th .dots i{width:11px;height:11px;border-radius:50%;border:1px solid rgba(0,0,0,.25);display:block}
 .th .dots i.on{outline:1.5px solid var(--ink);outline-offset:1px}
@@ -1643,6 +1647,7 @@ function renderLib(){   /* 衣橱：上面一排大类，下面一排小类；�
     else if(it.thumbUrl)t.src=it.thumbUrl;
     else thumbQueue(it,t);
     bt.appendChild(t);
+    {const nm=el('span','thn'+(nameless(it.name)?' un':''),it.name||'未命名');bt.appendChild(nm);bt.classList.add('named');}   /* 名字小字显示在格子下面；还没起名的显示成橙色 */
     if(it.bones){const kk=document.createElement('span');kk.className='badge';kk.textContent='骨';bt.appendChild(kk);}
     if(sib.length>1){   /* 颜色圆点：点一下换成这个颜色 */
       const dw=el('span','dots');
@@ -1984,6 +1989,10 @@ $('txfile').addEventListener('change',async()=>{
 });
 
 /* ---------- 素材库：导入的图存到哪里：现在打开的分类（开着一个抽屉时顺便放进去） ---------- */
+function nameless(n){   /* 还没起名：空的、导入时自动给的（粘贴 日期、IMG_1234、截屏、图层 3、纯数字之类） */
+  n=(n||'').trim();
+  return!n||/^(粘贴 \d{4}-|未命名|image|img[_ -]?\d|dsc|screenshot|截屏|屏幕快照|图层\s*\d|layer\s*\d|untitled|\d+$)/i.test(n);
+}
 function itemName(f,typed,i,n){   /* 名字：填了用填的；没有名字的图（截图常叫 image.png）用时间 */
   const now=new Date(),stamp=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0')+'-'+String(now.getDate()).padStart(2,'0')+' '+now.toTimeString().slice(0,8).replace(/:/g,'.');
   let base=typed||(f.name&&!/^image\.\w+$/i.test(f.name)?f.name.replace(/\.\w+$/,''):'粘贴 '+stamp);
@@ -6386,7 +6395,7 @@ const HELP=[
  ['素材库和衣橱','放进场景','点一下缩略图就放进场景。从 Procreate 来的素材会照原画布上的位置放，几件衣服能直接对齐。'],
  ['素材库和衣橱','分类和小分类','上面一排是大类（上衣、裙子……），下面一排是小类。“全部”看这一大类的所有件，“未分”是没进小类的。“素材库 ▾”里可以新建、改名、删除分类。'],
  ['素材库和衣橱','待整理','新导入、没指定分类的素材先放在“待整理”。长按缩略图（或点角上的 ⋯）选“编辑信息”归类。'],
- ['素材库和衣橱','编辑信息','长按缩略图或点 ⋯：改名字、颜色、分类、小分类，放进抽屉；删除这个颜色或整件。'],
+ ['素材库和衣橱','编辑信息','长按缩略图或点 ⋯：改名字、颜色、分类、小分类，放进抽屉；删除这个颜色或整件。每格下面小字显示名字；还没起名的（空的、导入时自动给的“粘贴 日期”、IMG_1234、图层 3 之类）显示成橙色斜体，一眼看得出哪些要改。'],
  ['素材库和衣橱','颜色版本','同一个名字、不同颜色的素材算一件衣服。选中场景里的这件，属性抽屉最上面有一排小圆点，点一下换颜色，位置和形态都不变。'],
  ['素材库和衣橱','搭配','“搭配”分类里点“把场景存成搭配”，存下场景里所有从衣橱放进来的素材。以后点一下整套放进场景。'],
  ['素材库和衣橱','抽屉','跨分类收藏一组素材，比如“夏天”“项目 A”。一件可以放进好几个抽屉，删抽屉不会删衣服。'],
